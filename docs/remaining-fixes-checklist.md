@@ -123,9 +123,10 @@
 - [x] Add the missing `SharedPreferences.setMockInitialValues({})` to the five suites that drive the app state without a preference mock.
 - [x] Extend `.github/scripts/verify_apk.py` to require the packaged `base_intelligence.json` and `clan_castle_defence.json`, to reject an intelligence entry without a verification status or a design explanation, and to recompute every Clan Castle housing total against the verified capacity (heroes are checked separately: no housing space, never in the roster, never in a composition).
 - [x] Android debug build: **170,755,546 bytes**, SHA-256 `7eaa033515488253a070caedbfab98b59b9881f33d845fa59aa1bf30f5fabd82`; `verify_apk.py` passes with 5,345 catalogue bases, 2 cleared sources, 56 curated intelligence entries, 22 Clan Castle compositions, 49 standard troops and 6 heroes.
+- [x] Published and CI-green: commit `bb3a636` on `main`, CI run [47102386354](https://github.com/mir-majid01/fortiq/actions/runs/47102386354) — analyze, tests, debug APK build, APK rights/integrity verification, SHA-256 and the artifact upload all succeeded.
 - [x] Add the real issue tracker (`https://github.com/mir-majid01/fortiq/issues`) to About, so "report an incorrect listing" has a destination that actually exists.
 - [x] Coverage actually shipped — **56** bases carry reviewed intelligence (9 FWA "Rising Dawn" layouts + 47 creator-published defensive compositions, all "Fortiq reviewed" with a design explanation); **165** further catalogue bases carry a specific upstream anti-star/air/everything tag, so they show a derived defensive priority and resisted strategy; the remaining bases show "Unavailable". Clan Castle: **22** compositions (20 source-published, 2 Fortiq-inferred) covering TH 3, 4, 5, 6, 7, 8, 13, 15 and 17; every other hall shows the empty-state string.
-- [ ] Publish the third-pass build: the repository copy is synced, but the commit, the CI run and the private test release are the owner's call.
+- [ ] Publish the third-pass build: the repository copy is synced, the commit `bb3a636` is on `main` and CI run 47102386354 is green. The private test release is still the owner's call.
 
 ## Final verification and delivery
 
