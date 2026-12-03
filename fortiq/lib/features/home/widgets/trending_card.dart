@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_palette.dart';
+import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/widgets/badges.dart';
 import '../../../core/widgets/state_scope.dart';
@@ -30,19 +31,19 @@ class TrendingCard extends StatelessWidget {
             Container(
               height: 192,
               decoration: BoxDecoration(
-                color: AppColors.card,
+                color: context.palette.card,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.palette.border),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(13),
                 child: Stack(
                   children: [
                     Positioned.fill(child: LayoutPreview(base: base)),
-                    const Positioned.fill(
+                     Positioned.fill(
                       child: PreviewScrim(
-                        colors: [Colors.transparent, AppColors.previewScrim80],
-                        stops: [0.62, 1.0],
+                        colors: [Colors.transparent, context.palette.previewScrim80],
+                        stops: const [0.62, 1.0],
                       ),
                     ),
                     Positioned(
@@ -65,24 +66,24 @@ class TrendingCard extends StatelessWidget {
                       bottom: 9,
                       child: Text(
                         base.copiesLabel(),
-                        style: AppTypography.copiesLabel,
+                        style: context.typography.copiesLabel,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: context.spacing.gap(10)),
             Text(
               base.name,
-              style: AppTypography.cardTitle,
+              style: context.typography.cardTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
             Text(
               base.categoriesLabel,
-              style: AppTypography.cardSubtitle,
+              style: context.typography.cardSubtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

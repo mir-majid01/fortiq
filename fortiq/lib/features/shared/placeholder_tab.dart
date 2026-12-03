@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_emblem.dart';
 import '../../core/widgets/tab_page.dart';
@@ -18,16 +18,16 @@ class CatalogueLoading extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(
-              color: AppColors.gold,
-              backgroundColor: AppColors.border,
+             CircularProgressIndicator(
+              color: context.palette.gold,
+              backgroundColor: context.palette.border,
             ),
             const SizedBox(height: 16),
-            Text('Loading bases…', style: AppTypography.screenTitle),
+            Text('Loading bases…', style: context.typography.screenTitle),
             const SizedBox(height: 6),
             Text(
               'Fetching rights-cleared layouts…',
-              style: AppTypography.cardSubtitle,
+              style: context.typography.cardSubtitle,
               textAlign: TextAlign.center,
             ),
           ],
@@ -59,11 +59,11 @@ class PlaceholderTab extends StatelessWidget {
               children: [
                 const FortiqEmblem(width: 46, height: 59),
                 const SizedBox(height: 18),
-                Text(title, style: AppTypography.screenTitle),
+                Text(title, style: context.typography.screenTitle),
                 const SizedBox(height: 8),
                 Text(
                   message,
-                  style: AppTypography.cardSubtitle.copyWith(height: 1.5),
+                  style: context.typography.cardSubtitle.copyWith(height: 1.5),
                   textAlign: TextAlign.center,
                 ),
               ],

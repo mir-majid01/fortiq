@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import 'svg_path.dart';
 
 /// The Fortiq emblem — the three-path shield crest from the reference
@@ -18,12 +18,16 @@ class FortiqEmblem extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: CustomPaint(painter: _EmblemPainter()),
+      child: CustomPaint(painter: _EmblemPainter(context.palette)),
     );
   }
 }
 
 class _EmblemPainter extends CustomPainter {
+  _EmblemPainter(this.palette);
+
+  final FortiqPalette palette;
+
   // Path data copied verbatim from the reference markup.
   static final Path _crestTop = parseSvgPath(
     'M21.05 24.5V9H31.55V14.5H36.85V3.5H47.35V14.5H52.65V3.5H63.15V14.5H68.45V9H78.95V24.5Z',
@@ -47,8 +51,8 @@ class _EmblemPainter extends CustomPainter {
     );
     canvas.scale(scale);
 
-    final bright = Paint()..color = AppColors.goldBright;
-    final gold = Paint()..color = AppColors.gold;
+    final bright = Paint()..color = palette.goldBright;
+    final gold = Paint()..color = palette.gold;
     canvas.drawPath(_crestTop, bright);
     canvas.drawPath(_shield, gold);
     canvas.drawPath(_innerCrest, bright);
@@ -56,5 +60,6 @@ class _EmblemPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _EmblemPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _EmblemPainter oldDelegate) =>
+      oldDelegate.palette != palette;
 }

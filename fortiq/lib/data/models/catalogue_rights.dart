@@ -74,6 +74,61 @@ class CatalogueSourceRights {
   }
 }
 
+/// Rights evidence for one non-catalogue dataset Fortiq ships.
+///
+/// Fortiq's curated datasets (Base Intelligence and Defending Clan Castle)
+/// are not part of the upstream base catalogue, so they carry their own
+/// attribution record rather than the catalogue's per-source manifest.
+class DatasetSourceRights {
+  /// Creates a dataset source record.
+  const DatasetSourceRights({
+    required this.id,
+    required this.name,
+    required this.upstreamUrl,
+    required this.license,
+    required this.licenseNotice,
+    required this.evidence,
+  });
+
+  /// Stable identifier for this dataset source.
+  final String id;
+
+  /// Human-readable name of the source.
+  final String name;
+
+  /// Canonical location of the source.
+  final String upstreamUrl;
+
+  /// Licence or reuse terms recorded for the source.
+  final String license;
+
+  /// Exactly what Fortiq takes from the source and what it does not copy.
+  final String licenseNotice;
+
+  /// The evidence behind the record: the revision read, and what was checked.
+  final String evidence;
+
+  /// Parses one dataset source entry from JSON.
+  factory DatasetSourceRights.fromJson(Map<String, Object?> json) {
+    String required(String key) {
+      final value = json[key];
+      if (value is! String || value.isEmpty) {
+        throw FormatException('Dataset source rights is missing "$key"');
+      }
+      return value;
+    }
+
+    return DatasetSourceRights(
+      id: required('id'),
+      name: required('name'),
+      upstreamUrl: required('upstreamUrl'),
+      license: required('license'),
+      licenseNotice: required('licenseNotice'),
+      evidence: required('evidence'),
+    );
+  }
+}
+
 /// Packaged, per-source rights evidence. Parsing is fail-closed: malformed
 /// manifests prevent catalogue publication instead of silently allowing data.
 class CatalogueRightsManifest {
@@ -81,11 +136,16 @@ class CatalogueRightsManifest {
     required this.schemaVersion,
     required this.sources,
     required this.unofficialDisclosure,
+    this.datasetSources = const [],
   });
 
   final int schemaVersion;
   final List<CatalogueSourceRights> sources;
   final String unofficialDisclosure;
+
+  /// Rights evidence for the curated datasets Fortiq ships alongside the
+  /// catalogue.
+  final List<DatasetSourceRights> datasetSources;
 
   Iterable<CatalogueSourceRights> get clearedSources =>
       sources.where((source) => source.isCleared);
@@ -101,6 +161,7 @@ class CatalogueRightsManifest {
     final version = json['schemaVersion'];
     final rawSources = json['sources'];
     final disclosure = json['unofficialDisclosure'];
+    final rawDatasetSources = json['datasetSources'];
     if (version is! int || version != 1) {
       throw const FormatException('Unsupported catalogue rights schema');
     }
@@ -122,10 +183,30 @@ class CatalogueRightsManifest {
       throw const FormatException('Duplicate catalogue source rights IDs');
     }
 
+    final datasetSources = <DatasetSourceRights>[];
+    if (rawDatasetSources != null) {
+      if (rawDatasetSources is! List) {
+        throw const FormatException('Dataset source rights must be a list');
+      }
+      for (final source in rawDatasetSources) {
+        if (source is! Map) {
+          throw const FormatException('Invalid dataset source rights entry');
+        }
+        datasetSources.add(
+          DatasetSourceRights.fromJson(Map<String, Object?>.from(source)),
+        );
+      }
+      final datasetIds = datasetSources.map((source) => source.id).toSet();
+      if (datasetIds.length != datasetSources.length) {
+        throw const FormatException('Duplicate dataset source rights IDs');
+      }
+    }
+
     return CatalogueRightsManifest(
       schemaVersion: version,
       sources: sources,
       unofficialDisclosure: disclosure,
+      datasetSources: List<DatasetSourceRights>.unmodifiable(datasetSources),
     );
   }
 }

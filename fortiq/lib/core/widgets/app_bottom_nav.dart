@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../icons/fortiq_icons.dart';
 
@@ -60,9 +60,9 @@ class AppBottomNav extends StatelessWidget {
           height: heightFor(context),
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: AppColors.navBackground,
+            color: context.palette.navBackground,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.borderNav),
+            border: Border.all(color: context.palette.borderNav),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -116,7 +116,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.gold : AppColors.textSecondary;
+    final color = selected ? context.palette.gold : context.palette.textSecondary;
     return Semantics(
       button: true,
       selected: selected,
@@ -135,7 +135,7 @@ class _NavItem extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 label,
-                style: AppTypography.navLabel.copyWith(color: color),
+                style: context.typography.navLabel.copyWith(color: color),
               ),
               const SizedBox(height: 4),
               Container(
@@ -143,7 +143,7 @@ class _NavItem extends StatelessWidget {
                 height: 4,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? AppColors.gold : Colors.transparent,
+                  color: selected ? context.palette.gold : Colors.transparent,
                 ),
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fortiq/app/state/app_state.dart';
 import 'package:fortiq/app/theme/app_theme.dart';
 import 'package:fortiq/core/widgets/chips.dart';
@@ -11,6 +12,8 @@ import 'package:fortiq/data/sources/sample_base_source.dart';
 import 'package:fortiq/features/explore/explore_screen.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   setUpAll(() async {
     final fonts = <String, List<String>>{
       'Manrope': [

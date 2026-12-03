@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import 'app_bottom_nav.dart';
 import 'state_scope.dart';
@@ -32,7 +32,7 @@ class TabPage extends StatelessWidget {
     final loadError = state.loadError;
     return ScaffoldMessenger(
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.palette.background,
         resizeToAvoidBottomInset: resizeToAvoidBottomInset,
         body: Stack(
           children: [
@@ -75,13 +75,13 @@ class _CatalogueErrorBanner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Material(
-        color: AppColors.surface,
+        color: context.palette.surface,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
           child: Row(
             children: [
               Expanded(
-                child: Text(message, style: AppTypography.cardSubtitle),
+                child: Text(message, style: context.typography.cardSubtitle),
               ),
               SizedBox(
                 height: 44,
@@ -89,7 +89,7 @@ class _CatalogueErrorBanner extends StatelessWidget {
                   onPressed: loading ? null : onRetry,
                   child: Text(
                     loading ? 'Loading…' : 'Retry',
-                    style: AppTypography.sectionAction.copyWith(fontSize: 14),
+                    style: context.typography.sectionAction.copyWith(fontSize: 14),
                   ),
                 ),
               ),

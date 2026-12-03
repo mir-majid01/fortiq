@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../icons/fortiq_icons.dart';
 import 'buttons.dart';
@@ -19,13 +19,13 @@ class HallBadge extends StatelessWidget {
       height: compact ? 22 : 26,
       padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
       decoration: BoxDecoration(
-        color: AppColors.badgeBackdrop,
+        color: context.palette.badgeBackdrop,
         borderRadius: BorderRadius.circular(compact ? 6 : 7),
       ),
       alignment: Alignment.center,
       child: Text(
         label,
-        style: compact ? AppTypography.exploreBadge : AppTypography.hallBadge,
+        style: compact ? context.typography.exploreBadge : context.typography.hallBadge,
       ),
     );
   }
@@ -58,7 +58,7 @@ class HeartButton extends StatelessWidget {
       child: FortiqIcon(
         FortiqIcons.heart,
         size: iconSize,
-        color: favorited ? AppColors.gold : AppColors.textPrimary,
+        color: favorited ? context.palette.gold : context.palette.textPrimary,
         filled: favorited,
       ),
     );

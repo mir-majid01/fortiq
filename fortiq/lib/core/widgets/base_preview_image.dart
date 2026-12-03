@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/settings/app_settings.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../icons/fortiq_icons.dart';
+import 'state_scope.dart';
 
 class BasePreviewImage extends StatelessWidget {
   const BasePreviewImage({
@@ -42,19 +44,31 @@ class BasePreviewImage extends StatelessWidget {
     }
     final thumbnail = thumbnailUrl?.trim();
     final full = imageUrl?.trim();
-    final url = (!useFullSize && thumbnail != null && thumbnail.isNotEmpty)
-        ? thumbnail
-        : full;
+    final mode = StateScope.maybeOf(context)?.settings.imageLoading ??
+        ImageLoadingMode.automatic;
+    // "Reduced" always takes the lighter rendition, "Full quality" always
+    // takes the original, "Automatic" follows the caller's intent.
+    final preferFull = mode == ImageLoadingMode.full;
+    final url = switch (mode) {
+      ImageLoadingMode.reduced =>
+        (thumbnail != null && thumbnail.isNotEmpty) ? thumbnail : full,
+      ImageLoadingMode.full => full ?? thumbnail,
+      ImageLoadingMode.automatic =>
+        (!useFullSize && thumbnail != null && thumbnail.isNotEmpty)
+            ? thumbnail
+            : full,
+    };
     if (url == null || url.isEmpty) {
       return const FortiqPreviewError(
         message: 'No cleared preview is available.',
         showRetry: false,
       );
     }
-    final usingThumbnail = !useFullSize &&
+    final usingThumbnail = !preferFull &&
         thumbnail != null &&
         thumbnail.isNotEmpty &&
-        thumbnail != full;
+        thumbnail != full &&
+        url == thumbnail;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Decode at the size the preview is actually painted at. Decoding a
@@ -62,8 +76,9 @@ class BasePreviewImage extends StatelessWidget {
         // catalogue preview, so the decode width follows the layout box.
         final pixelRatio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
         final width = constraints.maxWidth;
+        final maxDecode = mode == ImageLoadingMode.reduced ? 720 : 1600;
         final decodeWidth = width.isFinite && width > 0
-            ? (width * pixelRatio).ceil().clamp(240, 1600)
+            ? (width * pixelRatio).ceil().clamp(240, maxDecode)
             : null;
         return CachedNetworkImage(
           imageUrl: url,
@@ -110,7 +125,7 @@ class FortiqPreviewPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.card,
+      color: context.palette.card,
       child: Center(
         child: SizedBox(
           width: 32,
@@ -118,8 +133,8 @@ class FortiqPreviewPlaceholder extends StatelessWidget {
           child: CircularProgressIndicator(
             value: progress,
             strokeWidth: 2,
-            color: AppColors.gold,
-            backgroundColor: AppColors.border,
+            color: context.palette.gold,
+            backgroundColor: context.palette.border,
           ),
         ),
       ),
@@ -142,7 +157,7 @@ class FortiqPreviewError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.card,
+      color: context.palette.card,
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxHeight < 120 || constraints.maxWidth < 120) {
@@ -150,7 +165,7 @@ class FortiqPreviewError extends StatelessWidget {
               label: 'Preview unavailable. $message',
               child: Center(
                 child: FortiqIcon(FortiqIcons.expand,
-                    size: 20, color: AppColors.textSecondary),
+                    size: 20, color: context.palette.textSecondary),
               ),
             );
           }
@@ -161,17 +176,17 @@ class FortiqPreviewError extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   FortiqIcon(FortiqIcons.expand,
-                      size: 24, color: AppColors.textSecondary),
+                      size: 24, color: context.palette.textSecondary),
                   const SizedBox(height: 8),
                   Text(
                     'Preview unavailable',
-                    style: AppTypography.sectionTitle,
+                    style: context.typography.sectionTitle,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     message,
-                    style: AppTypography.cardSubtitle,
+                    style: context.typography.cardSubtitle,
                     textAlign: TextAlign.center,
                   ),
                   if (showRetry && onRetry != null) ...[

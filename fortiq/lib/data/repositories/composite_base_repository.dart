@@ -39,6 +39,15 @@ class CompositeBaseRepository implements BaseRepository {
     return _cache!;
   }
 
+  /// Drops both the merged catalogue and the remote source cache so the next
+  /// [loadAll] re-reads the upstream data and rebuilds the recent index.
+  @override
+  Future<void> refresh() async {
+    _cache = null;
+    _recent = null;
+    await remote.refresh();
+  }
+
   Future<BaseLayout> importBase({
     required String link,
     required String name,

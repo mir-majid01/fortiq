@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_emblem.dart';
 
@@ -40,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen> {
     // Reference: content column starts at 318px of 844 (~37.7% from top).
     // Proportional so it stays balanced on shorter and taller screens.
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.palette.background,
       body: LayoutBuilder(builder: (context, constraints) {
         return Stack(
           children: [
@@ -56,13 +56,13 @@ class _SplashScreenState extends State<SplashScreen> {
                   // left padding keeps the wordmark optically centred.
                   Padding(
                     padding: const EdgeInsets.only(left: 7.68), // .24em @ 32
-                    child: Text('FORTIQ', style: AppTypography.brand(32)),
+                    child: Text('FORTIQ', style: context.typography.brand(32)),
                   ),
                   const SizedBox(height: 10),
                   Padding(
                     padding: const EdgeInsets.only(left: 2.64), // .24em @ 11
                     child: Text('BUILD. DEFEND. DOMINATE.',
-                        style: AppTypography.splashTagline),
+                        style: context.typography.splashTagline),
                   ),
                 ],
               ),
@@ -79,10 +79,10 @@ class _SplashScreenState extends State<SplashScreen> {
                     width: 96,
                     height: 2,
                     color: const Color(0x14FFFFFF), // rgba(255,255,255,.08)
-                    child: const FractionallySizedBox(
+                    child:  FractionallySizedBox(
                       alignment: Alignment.centerLeft,
                       widthFactor: 0.42,
-                      child: ColoredBox(color: AppColors.gold),
+                      child: ColoredBox(color: context.palette.gold),
                     ),
                   ),
                 ),

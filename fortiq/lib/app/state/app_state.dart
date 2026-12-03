@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -5,32 +6,77 @@ import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
 import 'package:flutter/widgets.dart' show FocusManager, TextEditingController;
 
 import '../../core/storage/local_store.dart';
+import '../../data/clan_castle/clan_castle_dataset.dart';
+import '../../data/intelligence/base_intelligence_builder.dart';
+import '../../data/intelligence/intelligence_repository.dart';
+import '../../data/models/base_intelligence.dart';
 import '../../data/models/base_layout.dart';
+import '../../data/models/clan_castle_defence.dart';
 import '../../data/models/filters.dart';
 import '../../data/repositories/base_repository.dart';
 import '../../data/repositories/composite_base_repository.dart';
 import '../../data/repositories/queries.dart';
 import '../../features/updates/controllers/update_controller.dart';
 import '../../features/updates/services/update_service.dart';
+import '../settings/app_settings.dart';
 import '../tabs.dart';
+import '../theme/app_palette.dart';
 
 /// Session state for the whole app: loaded data, navigation tab, persisted
 /// favourites, and the Explore search/filter/sort pipeline. Lightweight
 /// `ChangeNotifier` — no external state-management dependency needed.
 class AppState extends ChangeNotifier {
-  AppState({BaseRepository? repository, LocalStore? store})
-      : repository = repository ?? repositoryProvider(),
-        _store = store ?? const LocalStore();
+  AppState({
+    BaseRepository? repository,
+    LocalStore? store,
+    IntelligenceRepository? intelligenceRepository,
+    ClanCastleDatasetLoader? clanCastleLoader,
+  })  : repository = repository ?? repositoryProvider(),
+        _store = store ?? const LocalStore(),
+        _intelligenceRepository =
+            intelligenceRepository ?? IntelligenceRepository(),
+        _clanCastleLoader = clanCastleLoader ?? const ClanCastleDatasetLoader();
 
   final BaseRepository repository;
   final LocalStore _store;
+
+  /// Fortiq's curated Base Intelligence dataset.
+  ///
+  /// It is deliberately separate from the upstream catalogue: a catalogue
+  /// sync never overwrites a reviewed intelligence entry.
+  final IntelligenceRepository _intelligenceRepository;
+
+  /// Loads the packaged Clan Castle dataset.
+  final ClanCastleDatasetLoader _clanCastleLoader;
+
+  /// The packaged Clan Castle dataset, once it has loaded.
+  ///
+  /// It stays null when the asset cannot be read, so the detail screen shows
+  /// an honest unavailable state rather than invented numbers.
+  ClanCastleDataset? _clanCastleDataset;
   bool _disposed = false;
   bool _loading = false;
+  bool _refreshingCatalogue = false;
+  DateTime? _lastCatalogueSync;
   bool _loadingPersistedState = false;
   bool _persistedStateLoaded = false;
   Future<void>? _persistedStateRestoration;
   Future<void> _favouriteWriteQueue = Future<void>.value();
   UpdateController? _updateController;
+
+  // ---- Settings -----------------------------------------------------------
+  AppSettings _settings = AppSettings.defaults;
+  final ValueNotifier<AppSettings> _settingsNotifier =
+      ValueNotifier<AppSettings>(AppSettings.defaults);
+
+  /// The user's appearance and behaviour preferences.
+  AppSettings get settings => _settings;
+
+  /// Publishes settings changes to the app root, which owns the theme.
+  ///
+  /// A dedicated listenable keeps a theme switch from rebuilding the whole
+  /// shell on every unrelated state change (search, tabs, favourites).
+  ValueListenable<AppSettings> get settingsListenable => _settingsNotifier;
 
   UpdateController get updateController =>
       _updateController ??= UpdateController(updateService: UpdateService());
@@ -39,6 +85,7 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _updateController?.dispose();
+    _settingsNotifier.dispose();
     searchController.dispose();
     super.dispose();
   }
@@ -59,8 +106,45 @@ class AppState extends ChangeNotifier {
   List<BaseLayout> get bases => _bases;
   bool get isLoaded => _loaded;
   bool get isLoading => _loading;
+  bool get isRefreshingCatalogue => _refreshingCatalogue;
   String? get loadError => _loadError;
   bool get catalogueUnavailable => _loaded && repository.isCatalogueUnavailable;
+
+  /// When the catalogue was last read successfully.
+  DateTime? get lastCatalogueSync => _lastCatalogueSync;
+
+  /// The evidence-backed intelligence for [base].
+  ///
+  /// Source metadata always contributes; the curated dataset adds anything
+  /// Fortiq has reviewed. A catalogue refresh never changes this.
+  BaseIntelligence intelligenceFor(BaseLayout base) => buildBaseIntelligence(
+        base: base,
+        curated: _intelligenceRepository.lookup(base.id),
+      );
+
+  /// Number of curated intelligence entries currently loaded.
+  int get curatedIntelligenceCount => _intelligenceRepository.curatedCount;
+
+  /// The packaged Clan Castle dataset, when it is available.
+  ClanCastleDataset? get clanCastleDataset => _clanCastleDataset;
+
+  /// Number of Clan Castle compositions in the packaged dataset.
+  int get clanCastleCompositionCount =>
+      _clanCastleDataset?.compositions.length ?? 0;
+
+  /// The upstream sources represented in the loaded catalogue.
+  ///
+  /// Derived from the records themselves, so it always reflects what is
+  /// actually on screen rather than a hard-coded label.
+  List<String> get catalogueSources {
+    final sources = <String>{};
+    for (final base in _bases) {
+      final id = base.sourceId?.trim();
+      if (id != null && id.isNotEmpty) sources.add(id);
+    }
+    final ordered = sources.toList()..sort();
+    return List.unmodifiable(ordered);
+  }
 
   BaseLayout? baseById(String? id) {
     if (id == null) return null;
@@ -93,6 +177,7 @@ class AppState extends ChangeNotifier {
       _bases = bases;
       _loaded = true;
       _invalidateCatalogueCaches();
+      _recordCatalogueSync();
     } catch (e) {
       if (_disposed) return;
       _bases = const [];
@@ -105,6 +190,111 @@ class AppState extends ChangeNotifier {
         _invalidateResults();
         notifyListeners();
       }
+    }
+    // The curated datasets are packaged assets, not part of the catalogue.
+    // They load behind the catalogue so a slow or unavailable asset never
+    // delays the first screenful of bases, and the detail screen refreshes
+    // when the data arrives.
+    unawaited(_loadCuratedDatasets());
+  }
+
+  /// Loads Fortiq's curated datasets and publishes them when they arrive.
+  ///
+  /// Each loader is failure-tolerant: an unreadable asset leaves that dataset
+  /// unavailable rather than taking the catalogue down with it.
+  Future<void> _loadCuratedDatasets() async {
+    await _loadIntelligence();
+    await _loadClanCastleDataset();
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Re-reads the catalogue and rebuilds Fortiq's local index.
+  ///
+  /// The catalogue ships inside the app, so this re-reads the bundled
+  /// rights-cleared snapshot rather than downloading bases at runtime. The
+  /// screen keeps showing the current data while the refresh runs, and the
+  /// timestamp only advances when the read actually succeeded.
+  Future<bool> refreshCatalogue() async {
+    if (_disposed || _refreshingCatalogue) return false;
+    _refreshingCatalogue = true;
+    notifyListeners();
+    var succeeded = false;
+    try {
+      await repository.refresh();
+      final bases = await repository.loadAll();
+      if (_disposed) return false;
+      _bases = bases;
+      _loaded = true;
+      _loadError = null;
+      _invalidateCatalogueCaches();
+      _invalidateResults();
+      _recordCatalogueSync();
+      succeeded = true;
+    } catch (e) {
+      if (_disposed) return false;
+      _loadError = 'The base catalogue could not be refreshed.';
+      debugPrint('Fortiq: catalogue refresh failed — $e');
+    } finally {
+      if (!_disposed) {
+        _refreshingCatalogue = false;
+        notifyListeners();
+      }
+    }
+    return succeeded;
+  }
+
+  /// Loads the curated intelligence dataset once per session.
+  ///
+  /// A failure here must never stop the catalogue from working: the detail
+  /// screen then shows source metadata only.
+  Future<void> _loadIntelligence() async {
+    try {
+      await _intelligenceRepository.load();
+    } catch (e) {
+      debugPrint('Fortiq: curated intelligence could not be loaded — $e');
+    }
+  }
+
+  /// Loads the packaged Clan Castle dataset once per session.
+  ///
+  /// Like the intelligence dataset, a failure here must never stop the
+  /// catalogue: the detail screen then reports the Clan Castle information as
+  /// unavailable rather than guessing at it.
+  Future<void> _loadClanCastleDataset() async {
+    try {
+      final dataset = await _clanCastleLoader.load();
+      if (_disposed) return;
+      final problems = dataset.validate();
+      if (problems.isNotEmpty) {
+        debugPrint(
+          'Fortiq: Clan Castle dataset failed validation — '
+          '${problems.join('; ')}',
+        );
+        return;
+      }
+      _clanCastleDataset = dataset;
+    } catch (e) {
+      debugPrint('Fortiq: Clan Castle dataset could not be loaded — $e');
+    }
+  }
+
+  /// Records the timestamp of the last successful catalogue read.
+  ///
+  /// The in-memory timestamp is published immediately so the interface can
+  /// report the real read time. The disk write is best-effort and never
+  /// blocks the catalogue: a slow or unavailable preference store must not
+  /// hold the first screenful of bases hostage.
+  void _recordCatalogueSync() {
+    final now = DateTime.now().toUtc();
+    _lastCatalogueSync = now;
+    unawaited(_persistCatalogueSyncTime(now));
+  }
+
+  Future<void> _persistCatalogueSyncTime(DateTime value) async {
+    try {
+      await _store.saveCatalogueSyncTime(value);
+    } catch (_) {
+      // The in-memory timestamp is still accurate for this session.
     }
   }
 
@@ -175,11 +365,21 @@ class AppState extends ChangeNotifier {
     try {
       final complete = await _store.loadOnboardingComplete();
       final favouriteIds = await _store.loadFavouriteIds();
+      final storedSettings = await _store.loadSettings();
+      final lastSync = await _store.loadCatalogueSyncTime();
       if (_disposed) return;
       _onboarded = complete;
       _favoriteIds
         ..clear()
         ..addAll(favouriteIds);
+      _lastCatalogueSync = lastSync;
+      // Restoring the stored preferences must not undo a choice the user
+      // already made in this session: the lazy restore can be triggered by a
+      // favourite edit long after the app is on screen.
+      _applySettings(
+        AppSettings.fromMap(storedSettings),
+        applySelectionDefaults: !_sessionSelectionTouched,
+      );
       _persistedStateLoaded = true;
       notifyListeners();
     } finally {
@@ -206,8 +406,89 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- Settings -----------------------------------------------------------
+
+  /// True once the user has picked a village, a hall or a sort in this
+  /// session. A later restore of the stored preferences must not undo it.
+  bool _sessionSelectionTouched = false;
+
+  /// Applies settings to the live state.
+  ///
+  /// The stored preferences are published immediately. The *default* village
+  /// and the *default* Explore sort only reach the live session when they
+  /// actually changed — changing an unrelated preference (haptics, image
+  /// quality, …) must not reset what the user is currently looking at.
+  void _applySettings(
+    AppSettings next, {
+    AppSettings? previous,
+    bool applySelectionDefaults = false,
+  }) {
+    _settings = next;
+    _settingsNotifier.value = next;
+    if (!applySelectionDefaults) return;
+
+    final villageChanged =
+        previous == null || previous.defaultVillage != next.defaultVillage;
+    if (villageChanged && _village != next.defaultVillage) {
+      _village = next.defaultVillage;
+      _hallLevel = _village.maxHall;
+      _invalidateFeedCaches();
+    }
+
+    final sortChanged = previous == null ||
+        previous.defaultExploreSort != next.defaultExploreSort;
+    if (sortChanged && _sort != next.defaultExploreSort) {
+      _sort = next.defaultExploreSort;
+      _invalidateResults();
+    }
+  }
+
+  /// Persists [next] and publishes it once the write has been accepted.
+  ///
+  /// The preference only changes in the interface when it was actually
+  /// stored, so the UI never claims a setting the device refused to keep.
+  Future<void> _commitSettings(AppSettings next) async {
+    if (next == _settings) return;
+    await _store.saveSettings(next.toMap());
+    if (_disposed) return;
+    _applySettings(next, previous: _settings, applySelectionDefaults: true);
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(FortiqThemeMode mode) =>
+      _commitSettings(_settings.copyWith(themeMode: mode));
+
+  Future<void> setAccent(AppAccent accent) =>
+      _commitSettings(_settings.copyWith(accent: accent));
+
+  Future<void> setDensity(FortiqDensity density) =>
+      _commitSettings(_settings.copyWith(density: density));
+
+  Future<void> setReducedMotion(bool enabled) =>
+      _commitSettings(_settings.copyWith(reducedMotion: enabled));
+
+  Future<void> setHapticsEnabled(bool enabled) =>
+      _commitSettings(_settings.copyWith(hapticsEnabled: enabled));
+
+  Future<void> setConfirmExternalLinks(bool enabled) =>
+      _commitSettings(_settings.copyWith(confirmExternalLinks: enabled));
+
+  Future<void> setImageLoading(ImageLoadingMode mode) =>
+      _commitSettings(_settings.copyWith(imageLoading: mode));
+
+  Future<void> setDefaultExploreSort(BaseSort sort) =>
+      _commitSettings(_settings.copyWith(defaultExploreSort: sort));
+
+  Future<void> setDefaultVillage(Village village) =>
+      _commitSettings(_settings.copyWith(defaultVillage: village));
+
+  /// Restores every preference to its factory default.
+  Future<void> restoreDefaultSettings() =>
+      _commitSettings(AppSettings.defaults);
+
   int _tabIndex = 0;
   int get tabIndex => _tabIndex;
+
   set tabIndex(int i) {
     final clamped = i < AppTab.home
         ? AppTab.home
@@ -228,6 +509,7 @@ class AppState extends ChangeNotifier {
 
   void selectVillage(Village v) {
     if (_village == v) return;
+    _sessionSelectionTouched = true;
     _village = v;
     _hallLevel = v.maxHall;
     _invalidateFeedCaches();
@@ -236,6 +518,7 @@ class AppState extends ChangeNotifier {
 
   void selectHallLevel(int level) {
     if (_hallLevel == level) return;
+    _sessionSelectionTouched = true;
     _hallLevel = level;
     _invalidateFeedCaches();
     notifyListeners();
@@ -329,6 +612,7 @@ class AppState extends ChangeNotifier {
 
   void setSort(BaseSort s) {
     if (_sort == s) return;
+    _sessionSelectionTouched = true;
     _sort = s;
     _invalidateResults();
     notifyListeners();

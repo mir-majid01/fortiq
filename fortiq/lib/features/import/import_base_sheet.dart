@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/state_scope.dart';
@@ -89,10 +89,10 @@ class _ImportBaseSheetState extends State<ImportBaseSheet> {
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.9,
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          border: Border(top: BorderSide(color: AppColors.borderStrong)),
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(top: BorderSide(color: context.palette.borderStrong)),
         ),
         child: SafeArea(
           top: false,
@@ -104,17 +104,17 @@ class _ImportBaseSheetState extends State<ImportBaseSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.chipInactive,
+                    color: context.palette.chipInactive,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Text('Import a base', style: AppTypography.filtersTitle),
+              Text('Import a base', style: context.typography.filtersTitle),
               const SizedBox(height: 6),
               Text(
                 'Paste an official Clash of Clans OpenLayout link and choose your own preview. Fortiq does not scrape third-party catalogues. The game remains the authority on whether the link imports successfully.',
-                style: AppTypography.verifiedLine.copyWith(height: 1.5),
+                style: context.typography.verifiedLine.copyWith(height: 1.5),
               ),
               const SizedBox(height: 16),
               _Field(
@@ -149,11 +149,11 @@ class _ImportBaseSheetState extends State<ImportBaseSheet> {
                 const SizedBox(height: 10),
                 Semantics(
                   label: 'Selected preview: ${_preview!.path}',
-                  child: const SizedBox(
+                  child:  SizedBox(
                     height: 44,
                     child: ColoredBox(
-                      color: AppColors.card,
-                      child: Center(child: Text('Preview selected')),
+                      color: context.palette.card,
+                      child: const Center(child: Text('Preview selected')),
                     ),
                   ),
                 ),
@@ -163,8 +163,8 @@ class _ImportBaseSheetState extends State<ImportBaseSheet> {
                 Semantics(
                   liveRegion: true,
                   child: Text(_error!,
-                      style: AppTypography.cardSubtitle
-                          .copyWith(color: AppColors.error)),
+                      style: context.typography.cardSubtitle
+                          .copyWith(color: context.palette.error)),
                 ),
               ],
               const SizedBox(height: 18),
@@ -200,19 +200,19 @@ class _Field extends StatelessWidget {
       key: key,
       controller: controller,
       keyboardType: keyboardType,
-      style: AppTypography.cardTitle,
+      style: context.typography.cardTitle,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
         filled: true,
-        fillColor: AppColors.card,
+        fillColor: context.palette.card,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderStrong),
+          borderSide: BorderSide(color: context.palette.borderStrong),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderStrong),
+          borderSide: BorderSide(color: context.palette.borderStrong),
         ),
       ),
     );

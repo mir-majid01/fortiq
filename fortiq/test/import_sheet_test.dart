@@ -243,4 +243,7 @@ class _EmptyBaseRepository implements BaseRepository {
 
   @override
   List<String> get recentIds => const [];
+
+  @override
+  Future<void> refresh() async {}
 }

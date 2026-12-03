@@ -7,6 +7,8 @@ from pathlib import Path
 
 RIGHTS_ENTRY = "assets/flutter_assets/assets/data/catalogue_rights.json"
 CATALOGUE_ENTRY = "assets/flutter_assets/assets/data/cleared_catalogue.json"
+INTELLIGENCE_ENTRY = "assets/flutter_assets/assets/data/base_intelligence.json"
+CLAN_CASTLE_ENTRY = "assets/flutter_assets/assets/data/clan_castle_defence.json"
 REQUIRED_ENTRIES = {
     "AndroidManifest.xml",
     "classes.dex",
@@ -14,6 +16,8 @@ REQUIRED_ENTRIES = {
     "lib/arm64-v8a/libflutter.so",
     RIGHTS_ENTRY,
     CATALOGUE_ENTRY,
+    INTELLIGENCE_ENTRY,
+    CLAN_CASTLE_ENTRY,
 }
 FORBIDDEN_SUFFIX = "clash_bases_catalog.json"
 # Hosts that publish one multi-megabyte original and no smaller rendition.
@@ -80,6 +84,107 @@ def verify_catalogue(rights: dict, catalogue: dict) -> tuple[int, int]:
     return len(bases), len(cleared)
 
 
+def verify_intelligence(intelligence: dict) -> int:
+    if intelligence.get("schemaVersion") != 1:
+        fail("curated intelligence has an unsupported schema version")
+    if not isinstance(intelligence.get("datasetVersion"), str):
+        fail("curated intelligence has no datasetVersion")
+    entries = intelligence.get("entries")
+    if not isinstance(entries, list) or not entries:
+        fail("curated intelligence contains zero entries")
+    ids: set[str] = set()
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            fail(f"curated intelligence entry {index} is not an object")
+        base_id = entry.get("baseId")
+        if not isinstance(base_id, str) or not base_id:
+            fail(f"curated intelligence entry {index} has no baseId")
+        if base_id in ids:
+            fail(f"duplicate curated intelligence base id: {base_id}")
+        ids.add(base_id)
+        if not entry.get("verificationStatus"):
+            fail(f"curated intelligence entry {index} has no verificationStatus")
+        if not entry.get("designExplanation"):
+            fail(f"curated intelligence entry {index} has no designExplanation")
+    return len(entries)
+
+
+def verify_clan_castle(dataset: dict) -> tuple[int, int, int]:
+    if dataset.get("schemaVersion") != 1:
+        fail("Clan Castle dataset has an unsupported schema version")
+    if not isinstance(dataset.get("datasetVersion"), str):
+        fail("Clan Castle dataset has no datasetVersion")
+
+    troops = dataset.get("troops")
+    if not isinstance(troops, list) or not troops:
+        fail("Clan Castle dataset contains zero troops")
+    housing: dict[str, int] = {}
+    heroes: set[str] = set()
+    for index, troop in enumerate(troops):
+        if not isinstance(troop, dict):
+            fail(f"Clan Castle troop {index} is not an object")
+        troop_id = troop.get("id")
+        if not isinstance(troop_id, str) or not troop_id:
+            fail(f"Clan Castle troop {index} has no id")
+        space = troop.get("housingSpace")
+        if troop.get("kind") == "hero":
+            # A hero occupies a Hero Banner, not housing space, so it must
+            # not declare a housing cost and must stay out of the roster.
+            if space is not None:
+                fail(f"Clan Castle hero {index} declares a housing space")
+            if troop.get("includeInRoster"):
+                fail(f"Clan Castle hero {index} is included in the roster")
+            heroes.add(troop_id)
+            continue
+        if not isinstance(space, int) or space <= 0:
+            fail(f"Clan Castle troop {index} has an invalid housingSpace")
+        housing[troop_id] = space
+
+    capacities = dataset.get("capacities")
+    if not isinstance(capacities, list) or not capacities:
+        fail("Clan Castle dataset contains zero capacities")
+    capacity: dict[int, int] = {}
+    for index, record in enumerate(capacities):
+        if not isinstance(record, dict):
+            fail(f"Clan Castle capacity {index} is not an object")
+        town_hall = record.get("townHall")
+        space = record.get("housingCapacity")
+        if not isinstance(town_hall, int) or not isinstance(space, int):
+            fail(f"Clan Castle capacity {index} is invalid")
+        capacity[town_hall] = space
+
+    compositions = dataset.get("compositions")
+    if not isinstance(compositions, list) or not compositions:
+        fail("Clan Castle dataset contains zero compositions")
+    for index, composition in enumerate(compositions):
+        if not isinstance(composition, dict):
+            fail(f"Clan Castle composition {index} is not an object")
+        town_hall = composition.get("townHall")
+        units = composition.get("units")
+        if not isinstance(town_hall, int) or not isinstance(units, list):
+            fail(f"Clan Castle composition {index} is invalid")
+        if town_hall not in capacity:
+            fail(f"Clan Castle composition {index} has no verified capacity")
+        total = 0
+        for unit in units:
+            if not isinstance(unit, dict):
+                fail(f"Clan Castle composition {index} has an invalid unit")
+            troop_id = unit.get("troopId")
+            quantity = unit.get("quantity")
+            if troop_id in heroes:
+                fail(f"Clan Castle composition {index} contains a hero")
+            if troop_id not in housing:
+                fail(f"Clan Castle composition {index} references an unknown troop")
+            if not isinstance(quantity, int) or quantity <= 0:
+                fail(f"Clan Castle composition {index} has an invalid quantity")
+            total += housing[troop_id] * quantity
+        if total != composition.get("totalHousingSpace"):
+            fail(f"Clan Castle composition {index} has a wrong housing total")
+        if total > capacity[town_hall]:
+            fail(f"Clan Castle composition {index} exceeds the verified capacity")
+    return len(compositions), len(housing), len(heroes)
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         fail("usage: verify_apk.py <apk-path>")
@@ -103,6 +208,8 @@ def main() -> None:
                 fail(f"missing required entries: {', '.join(missing)}")
             rights = load_json(archive, RIGHTS_ENTRY)
             catalogue = load_json(archive, CATALOGUE_ENTRY)
+            intelligence = load_json(archive, INTELLIGENCE_ENTRY)
+            clan_castle = load_json(archive, CLAN_CASTLE_ENTRY)
     except zipfile.BadZipFile as error:
         fail(str(error))
 
@@ -113,12 +220,18 @@ def main() -> None:
     base_count, cleared_count = verify_catalogue(rights, catalogue)
     if base_count < 1000:
         fail(f"packaged catalogue looks incomplete ({base_count} bases)")
+    intelligence_count = verify_intelligence(intelligence)
+    composition_count, troop_count, hero_count = verify_clan_castle(clan_castle)
 
     print(f"APK verification passed: {apk}")
     print(f"size={apk.stat().st_size}")
     print(f"sha256={digest.hexdigest()}")
     print(f"catalogue_bases={base_count}")
     print(f"cleared_sources={cleared_count}")
+    print(f"curated_intelligence_entries={intelligence_count}")
+    print(f"clan_castle_compositions={composition_count}")
+    print(f"clan_castle_troops={troop_count}")
+    print(f"clan_castle_heroes={hero_count}")
     print("catalogue_thumbnails=verified")
     print("rights_uncleared_catalogue=absent")
 

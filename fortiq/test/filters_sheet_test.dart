@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsAction, SemanticsFlag;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fortiq/app/state/app_state.dart';
 import 'package:fortiq/app/theme/app_theme.dart';
 import 'package:fortiq/core/widgets/buttons.dart';
@@ -13,6 +14,8 @@ import 'package:fortiq/data/sources/sample_base_source.dart';
 import 'package:fortiq/features/filters/filters_sheet.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   Future<AppState> pumpHost(WidgetTester tester) async {
     final state = AppState(repository: SampleBaseRepository());
     await state.load();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Fortiq design-system colour tokens.
 ///
@@ -27,7 +27,7 @@ abstract final class AppColors {
   static const Color success = Color(0xFF6DAE8B);
   static const Color error = Color(0xFFE36B6B);
 
-  // Borders — rgba(255,255,255,x)
+  // Borders ΓÇö rgba(255,255,255,x)
   static const Color border = Color(0x0FFFFFFF); // .06
   static const Color borderStrong = Color(0x14FFFFFF); // .08
   static const Color borderEmphasis = Color(0x1AFFFFFF); // .10
@@ -35,7 +35,7 @@ abstract final class AppColors {
   static const Color borderNav = Color(0x12FFFFFF); // .07 (bottom nav)
   static const Color borderGoldSoft = Color(0x73D6A84F); // rgba(214,168,79,.45)
 
-  // Gold washes — rgba(214,168,79,x)
+  // Gold washes ΓÇö rgba(214,168,79,x)
   static const Color goldWash10 = Color(0x1AD6A84F); // .10
   static const Color goldWash12 = Color(0x1FD6A84F); // .12
   static const Color goldWash18 = Color(0x2ED6A84F); // .18

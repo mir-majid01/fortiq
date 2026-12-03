@@ -12,6 +12,7 @@ fortiq/test/failures/
 
 # Android
 fortiq/android/.gradle/
+fortiq/android/.kotlin/
 fortiq/android/app/build/
 fortiq/android/build/
 fortiq/android/local.properties

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_palette.dart';
+import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/icons/fortiq_icons.dart';
 import '../../../core/widgets/badges.dart';
@@ -29,9 +30,9 @@ class ExploreBaseCard extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.card,
+                color: context.palette.card,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.palette.border),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(13),
@@ -60,7 +61,7 @@ class ExploreBaseCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.spacing.gap(8)),
           Row(
             children: [
               Expanded(
@@ -69,14 +70,14 @@ class ExploreBaseCard extends StatelessWidget {
                   children: [
                     Text(
                       base.name,
-                      style: AppTypography.resultName,
+                      style: context.typography.resultName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 1),
                     Text(
                       base.categoriesLabel,
-                      style: AppTypography.cardSubtitle,
+                      style: context.typography.cardSubtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -88,11 +89,11 @@ class ExploreBaseCard extends StatelessWidget {
                 Row(
                   children: [
                     FortiqIcon(FortiqIcons.starFilled,
-                        size: 11, filled: true, color: AppColors.gold),
+                        size: 11, filled: true, color: context.palette.gold),
                     const SizedBox(width: 3),
                     Text(
                       base.rating!.toStringAsFixed(1),
-                      style: AppTypography.ratingLabel,
+                      style: context.typography.ratingLabel,
                     ),
                   ],
                 ),

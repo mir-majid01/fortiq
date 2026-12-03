@@ -1,0 +1,1353 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "2026-11-27",
+  "asOf": "2026-11-27",
+  "entries": [
+    {
+      "baseId": "th10-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 10.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th11-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 11.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th12-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 12.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th13-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 13.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th14-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 14.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th15-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 15.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th16-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 16.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th17-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 17.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-1",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-10",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-11",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-12",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-13",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 1 Rage Tower, 1 Poison Tower, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-14",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-15",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-2",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-3",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus",
+        "Single Inferno — single-target damage over time with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 3 Ground Bows, 1 Multi Bow, 2 Multi Inferno towers and 1 Single Inferno tower.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-4",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-5",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-6",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 2 Ground Bows, 2 Multi Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-7",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-8",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-apr25-9",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Apr '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-jun25-1",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Jun '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-jun25-2",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Jun '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-jun25-3",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (Jun '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-1",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-10",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 3 Ground Bows, 1 Multi Bow and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-11",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 2 Ground Bows, 2 Multi Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-12",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-13",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-14",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-15",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-16",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus",
+        "Single Inferno — single-target damage over time with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 2 Ground Bows, 2 Multi Bows, 2 Multi Inferno towers and 1 Single Inferno tower.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-17",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Multi Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-18",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-19",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-2",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-20",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-21",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-22",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-23",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 2 Ground Bows, 2 Multi Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-24",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-25",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-26",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-27",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-28",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-29",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-3",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-4",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-5",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Bow — long-range defence against ground and air troops",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 2 Ground Bows, 2 Multi Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-6",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-7",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Rage Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-8",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Rage Tower — ground damage over time in a radius around the tower",
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 1 Rage Tower, 1 Poison Tower, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th17-isa-may25-9",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [
+        "Poison Tower — damage over time that ignores hit points",
+        "Ground Bow — medium-range ground defence",
+        "Multi Inferno — single-target splash damage with a rage bonus"
+      ],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator lists 2 Poison Towers, 4 Ground Bows and 3 Multi Inferno towers.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: isabelle1309/COCBaseShowcase (May '25)"
+      ]
+    },
+    {
+      "baseId": "th18-fwa-risingdawn",
+      "layoutArchetype": null,
+      "defensiveStrategy": null,
+      "townHallPlacement": null,
+      "defensivePositioning": null,
+      "compartmentPathing": null,
+      "intendedUse": [
+        "War",
+        "Farming"
+      ],
+      "defensivePriorities": [],
+      "resistedAttackStrategies": [],
+      "strengths": [],
+      "weaknesses": [],
+      "vulnerabilities": [],
+      "placementConsiderations": [],
+      "designExplanation": "The creator identifies this as a Farm War Alliance Rising Dawn layout for Town Hall 18.",
+      "verificationStatus": "Fortiq reviewed",
+      "sourceRefs": [
+        "creator: tonykslee/ClashCookies (FWA seed data)"
+      ]
+    }
+  ]
+}

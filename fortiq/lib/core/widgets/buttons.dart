@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import 'expanded_tap_area.dart';
 
@@ -22,13 +22,13 @@ class PrimaryButton extends StatelessWidget {
   final double height;
   final bool expanded;
 
-  TextStyle get _style {
-    if (height >= 54) return AppTypography.buttonLarge;
+  TextStyle _style(BuildContext context) {
+    if (height >= 54) return context.typography.buttonLarge;
     if (height >= 52) {
-      return AppTypography.buttonReset.copyWith(
-          fontWeight: FontWeight.w700, color: AppColors.onGold);
+      return context.typography.buttonReset.copyWith(
+          fontWeight: FontWeight.w700, color: context.palette.onGold);
     }
-    return AppTypography.buttonMedium;
+    return context.typography.buttonMedium;
   }
 
   @override
@@ -36,7 +36,7 @@ class PrimaryButton extends StatelessWidget {
     final button = Semantics(
       button: true,
       child: Material(
-        color: AppColors.gold,
+        color: context.palette.gold,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -47,7 +47,7 @@ class PrimaryButton extends StatelessWidget {
             alignment: Alignment.center,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(label, style: _style, maxLines: 1),
+              child: Text(label, style: _style(context), maxLines: 1),
             ),
           ),
         ),
@@ -78,7 +78,7 @@ class GhostButton extends StatelessWidget {
         color: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.borderAction),
+          side: BorderSide(color: context.palette.borderAction),
         ),
         child: InkWell(
           onTap: onTap,
@@ -87,7 +87,7 @@ class GhostButton extends StatelessWidget {
             height: height,
             padding: const EdgeInsets.symmetric(horizontal: 22),
             alignment: Alignment.center,
-            child: Text(label, style: AppTypography.buttonReset, maxLines: 1),
+            child: Text(label, style: context.typography.buttonReset, maxLines: 1),
           ),
         ),
       ),
@@ -109,7 +109,7 @@ class OverlayIconButton extends StatelessWidget {
     this.onTap,
     this.size = 34,
     this.borderRadius = 10,
-    this.color = AppColors.badgeBackdrop,
+    this.color,
   });
 
   final Widget child;
@@ -120,7 +120,9 @@ class OverlayIconButton extends StatelessWidget {
   final VoidCallback? onTap;
   final double size;
   final double borderRadius;
-  final Color color;
+
+  /// Fill behind the icon. Defaults to the shared overlay backdrop.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +132,7 @@ class OverlayIconButton extends StatelessWidget {
         button: true,
         label: label,
         child: Material(
-          color: color,
+          color: color ?? context.palette.badgeBackdrop,
           borderRadius: BorderRadius.circular(borderRadius),
           child: InkWell(
             onTap: onTap,

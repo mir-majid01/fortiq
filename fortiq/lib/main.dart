@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 import 'app/app.dart';
+import 'app/theme/app_theme.dart';
 
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +18,7 @@ Future<void> main() async {
 /// Startup work that must finish before the first branded Flutter frame.
 /// The root remains the sole owner of catalogue loading and session state.
 Future<void> initializeFortiq() async {
-  SystemChrome.setSystemUIOverlayStyle(fortiqSystemUi);
+  SystemChrome.setSystemUIOverlayStyle(fortiqSystemUiFor(Brightness.dark));
   const fonts = <String, List<String>>{
     'Manrope': [
       'assets/fonts/Manrope-500.ttf',

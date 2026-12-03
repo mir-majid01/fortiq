@@ -1,0 +1,1595 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "2026-11-27",
+  "asOf": "2026-11-27",
+  "gameVersion": null,
+  "sources": [
+    {
+      "id": "clashofclans-wiki-clan-castle",
+      "name": "Clash of Clans Wiki — Clan Castle",
+      "url": "https://clashofclans.fandom.com/wiki/Clan_Castle",
+      "revision": "626623",
+      "timestamp": "2026-11-19",
+      "authority": "community wiki",
+      "license": "Community wiki text — attribution required",
+      "note": "Clan Castle level and housing-space capacity per Town Hall. Fortiq stores the factual capacity figures only."
+    },
+    {
+      "id": "clashofclans-wiki-guide-winter1203",
+      "name": "Clash of Clans Wiki — Clan Castle Guide: Winter1203",
+      "url": "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Winter1203",
+      "revision": "587940",
+      "timestamp": "2022-05-03",
+      "authority": "community guide",
+      "license": "Community wiki text — attribution required",
+      "note": "Clan Castle troop compositions for Town Hall 3 to 6. Fortiq stores the troop counts only and writes its own suitability notes."
+    },
+    {
+      "id": "clashofclans-wiki-guide-vexmania",
+      "name": "Clash of Clans Wiki — Clan Castle Guide: VexMania",
+      "url": "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/VexMania",
+      "revision": "557934",
+      "timestamp": "2020-09-10",
+      "authority": "community guide",
+      "license": "Community wiki text — attribution required",
+      "note": "Clan Castle troop compositions for Town Hall 6 to 13. Fortiq stores the troop counts only and writes its own suitability notes."
+    },
+    {
+      "id": "clashofclans-wiki-guide-micah-martins-4july",
+      "name": "Clash of Clans Wiki — Clan Castle Guide: Micah Martins (4 July)",
+      "url": "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Micah_Martins_4_July",
+      "revision": "588370",
+      "timestamp": "2022-05-09",
+      "authority": "community guide",
+      "license": "Community wiki text — attribution required",
+      "note": "Clan Castle troop compositions for Town Hall 8 to 13. Fortiq stores the troop counts only and writes its own suitability notes."
+    },
+    {
+      "id": "supercell-clan-castle-troops-and-spells",
+      "name": "Supercell Support — Clan Castle troops and spells",
+      "url": "https://supercell.com/en/games/clashofclans/blog/2023/01/10/clan-castle-troops-and-spells/",
+      "revision": "4980406",
+      "timestamp": null,
+      "authority": "official",
+      "license": "Supercell support article — quoted facts with attribution",
+      "note": "Official Clan Castle behaviour: troops with a lower housing cost are deployed first, troops with the same housing cost are chosen at random, and Guard and Sleep modes change when the Clan Castle activates."
+    },
+    {
+      "id": "supercell-clan-castle-heroes-and-pets",
+      "name": "Supercell Support — Clan Castle heroes and pets",
+      "url": "https://supercell.com/en/games/clashofclans/blog/2019/05/08/heroes-and-pets/",
+      "revision": "5646949",
+      "timestamp": null,
+      "authority": "official",
+      "license": "Supercell support article — quoted facts with attribution",
+      "note": "Heroes can be placed in the Clan Castle on a Hero Banner. A Clan Castle holds up to four Hero Banners, and a hero occupies no housing space."
+    }
+  ],
+  "capacities": [
+    {
+      "townHall": 1,
+      "clanCastleLevel": 0,
+      "housingCapacity": 0,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 2,
+      "clanCastleLevel": 1,
+      "housingCapacity": 10,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 3,
+      "clanCastleLevel": 1,
+      "housingCapacity": 10,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 4,
+      "clanCastleLevel": 2,
+      "housingCapacity": 15,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 5,
+      "clanCastleLevel": 3,
+      "housingCapacity": 15,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 6,
+      "clanCastleLevel": 4,
+      "housingCapacity": 20,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 7,
+      "clanCastleLevel": 5,
+      "housingCapacity": 20,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 8,
+      "clanCastleLevel": 6,
+      "housingCapacity": 25,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 9,
+      "clanCastleLevel": 7,
+      "housingCapacity": 30,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 10,
+      "clanCastleLevel": 8,
+      "housingCapacity": 35,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 11,
+      "clanCastleLevel": 9,
+      "housingCapacity": 35,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 12,
+      "clanCastleLevel": 10,
+      "housingCapacity": 40,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 13,
+      "clanCastleLevel": 11,
+      "housingCapacity": 45,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 14,
+      "clanCastleLevel": 12,
+      "housingCapacity": 45,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 15,
+      "clanCastleLevel": 13,
+      "housingCapacity": 50,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 16,
+      "clanCastleLevel": 14,
+      "housingCapacity": 50,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 17,
+      "clanCastleLevel": 15,
+      "housingCapacity": 55,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 18,
+      "clanCastleLevel": 15,
+      "housingCapacity": 55,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "townHall": 19,
+      "clanCastleLevel": 15,
+      "housingCapacity": 60,
+      "evidenceStatus": "verified",
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    }
+  ],
+  "troops": [
+    {
+      "id": "barbarian",
+      "dataId": 1000000,
+      "name": "Barbarian",
+      "kind": "troop",
+      "housingSpace": 1,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "archer",
+      "dataId": 1000001,
+      "name": "Archer",
+      "kind": "troop",
+      "housingSpace": 1,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "giant",
+      "dataId": 1000002,
+      "name": "Giant",
+      "kind": "troop",
+      "housingSpace": 5,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "goblin",
+      "dataId": 1000003,
+      "name": "Goblin",
+      "kind": "troop",
+      "housingSpace": 1,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "wall-breaker",
+      "dataId": 1000004,
+      "name": "Wall Breaker",
+      "kind": "troop",
+      "housingSpace": 2,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "balloon",
+      "dataId": 1000005,
+      "name": "Balloon",
+      "kind": "troop",
+      "housingSpace": 5,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "wizard",
+      "dataId": 1000006,
+      "name": "Wizard",
+      "kind": "troop",
+      "housingSpace": 4,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "healer",
+      "dataId": 1000007,
+      "name": "Healer",
+      "kind": "troop",
+      "housingSpace": 14,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "dragon",
+      "dataId": 1000008,
+      "name": "Dragon",
+      "kind": "troop",
+      "housingSpace": 20,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "pekka",
+      "dataId": 1000009,
+      "name": "P.E.K.K.A",
+      "kind": "troop",
+      "housingSpace": 25,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "baby-dragon",
+      "dataId": 1000010,
+      "name": "Baby Dragon",
+      "kind": "troop",
+      "housingSpace": 10,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "miner",
+      "dataId": 1000011,
+      "name": "Miner",
+      "kind": "troop",
+      "housingSpace": 6,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "electro-dragon",
+      "dataId": 1000012,
+      "name": "Electro Dragon",
+      "kind": "troop",
+      "housingSpace": 30,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "yeti",
+      "dataId": 1000013,
+      "name": "Yeti",
+      "kind": "troop",
+      "housingSpace": 18,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "minion",
+      "dataId": 0,
+      "name": "Minion",
+      "kind": "troop",
+      "housingSpace": 2,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "hog-rider",
+      "dataId": 0,
+      "name": "Hog Rider",
+      "kind": "troop",
+      "housingSpace": 5,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "valkyrie",
+      "dataId": 0,
+      "name": "Valkyrie",
+      "kind": "troop",
+      "housingSpace": 8,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "golem",
+      "dataId": 0,
+      "name": "Golem",
+      "kind": "troop",
+      "housingSpace": 30,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "witch",
+      "dataId": 0,
+      "name": "Witch",
+      "kind": "troop",
+      "housingSpace": 12,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "lava-hound",
+      "dataId": 0,
+      "name": "Lava Hound",
+      "kind": "troop",
+      "housingSpace": 30,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "bowler",
+      "dataId": 0,
+      "name": "Bowler",
+      "kind": "troop",
+      "housingSpace": 6,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "ice-golem",
+      "dataId": 0,
+      "name": "Ice Golem",
+      "kind": "troop",
+      "housingSpace": 15,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "ice-hound",
+      "dataId": 0,
+      "name": "Ice Hound",
+      "kind": "troop",
+      "housingSpace": 40,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "dragon-rider",
+      "dataId": 0,
+      "name": "Dragon Rider",
+      "kind": "troop",
+      "housingSpace": 25,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "electro-titan",
+      "dataId": 0,
+      "name": "Electro Titan",
+      "kind": "troop",
+      "housingSpace": 32,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "root-rider",
+      "dataId": 0,
+      "name": "Root Rider",
+      "kind": "troop",
+      "housingSpace": 20,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "druid",
+      "dataId": 0,
+      "name": "Druid",
+      "kind": "troop",
+      "housingSpace": 16,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "thrower",
+      "dataId": 0,
+      "name": "Thrower",
+      "kind": "troop",
+      "housingSpace": 16,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "apprentice-warden",
+      "dataId": 0,
+      "name": "Apprentice Warden",
+      "kind": "troop",
+      "housingSpace": 20,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "furnace",
+      "dataId": 0,
+      "name": "Furnace",
+      "kind": "troop",
+      "housingSpace": 18,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "meteor-golem",
+      "dataId": 0,
+      "name": "Meteor Golem",
+      "kind": "troop",
+      "housingSpace": 40,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "headhunter",
+      "dataId": 0,
+      "name": "Headhunter",
+      "kind": "troop",
+      "housingSpace": 6,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "ruin-witch",
+      "dataId": 0,
+      "name": "Ruin Witch",
+      "kind": "troop",
+      "housingSpace": 26,
+      "eligibility": "limited",
+      "eligibilityNote": "Clan Castle eligibility is not independently verified. Fortiq recommends avoiding the Ruin Witch in a Clan Castle composition.",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-barbarian",
+      "dataId": 0,
+      "name": "Super Barbarian",
+      "kind": "troop",
+      "housingSpace": 5,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "sneaky-goblin",
+      "dataId": 0,
+      "name": "Sneaky Goblin",
+      "kind": "troop",
+      "housingSpace": 3,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-archer",
+      "dataId": 0,
+      "name": "Super Archer",
+      "kind": "troop",
+      "housingSpace": 12,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-giant",
+      "dataId": 0,
+      "name": "Super Giant",
+      "kind": "troop",
+      "housingSpace": 10,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-wizard",
+      "dataId": 0,
+      "name": "Super Wizard",
+      "kind": "troop",
+      "housingSpace": 10,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-wall-breaker",
+      "dataId": 0,
+      "name": "Super Wall Breaker",
+      "kind": "troop",
+      "housingSpace": 8,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "rocket-balloon",
+      "dataId": 0,
+      "name": "Rocket Balloon",
+      "kind": "troop",
+      "housingSpace": 8,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-valkyrie",
+      "dataId": 0,
+      "name": "Super Valkyrie",
+      "kind": "troop",
+      "housingSpace": 20,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-minion",
+      "dataId": 0,
+      "name": "Super Minion",
+      "kind": "troop",
+      "housingSpace": 12,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-hog-rider",
+      "dataId": 0,
+      "name": "Super Hog Rider",
+      "kind": "troop",
+      "housingSpace": 12,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "inferno-dragon",
+      "dataId": 0,
+      "name": "Inferno Dragon",
+      "kind": "troop",
+      "housingSpace": 15,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-miner",
+      "dataId": 0,
+      "name": "Super Miner",
+      "kind": "troop",
+      "housingSpace": 24,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-bowler",
+      "dataId": 0,
+      "name": "Super Bowler",
+      "kind": "troop",
+      "housingSpace": 30,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-yeti",
+      "dataId": 0,
+      "name": "Super Yeti",
+      "kind": "troop",
+      "housingSpace": 35,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-dragon",
+      "dataId": 0,
+      "name": "Super Dragon",
+      "kind": "troop",
+      "housingSpace": 40,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "super-witch",
+      "dataId": 0,
+      "name": "Super Witch",
+      "kind": "troop",
+      "housingSpace": 40,
+      "eligibility": "eligible",
+      "eligibilityNote": "",
+      "includeInRoster": true,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ],
+      "dataIdNote": "The game data identifier was not independently verified, so Fortiq does not record one."
+    },
+    {
+      "id": "barbarian-king",
+      "dataId": 28000000,
+      "name": "Barbarian King",
+      "kind": "hero",
+      "housingSpace": null,
+      "eligibility": "heroBanner",
+      "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
+      "includeInRoster": false,
+      "sourceRefs": [
+        "supercell-clan-castle-heroes-and-pets"
+      ]
+    },
+    {
+      "id": "archer-queen",
+      "dataId": 28000001,
+      "name": "Archer Queen",
+      "kind": "hero",
+      "housingSpace": null,
+      "eligibility": "heroBanner",
+      "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
+      "includeInRoster": false,
+      "sourceRefs": [
+        "supercell-clan-castle-heroes-and-pets"
+      ]
+    },
+    {
+      "id": "grand-warden",
+      "dataId": 28000002,
+      "name": "Grand Warden",
+      "kind": "hero",
+      "housingSpace": null,
+      "eligibility": "heroBanner",
+      "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
+      "includeInRoster": false,
+      "sourceRefs": [
+        "supercell-clan-castle-heroes-and-pets"
+      ]
+    },
+    {
+      "id": "royal-champion",
+      "dataId": 28000004,
+      "name": "Royal Champion",
+      "kind": "hero",
+      "housingSpace": null,
+      "eligibility": "heroBanner",
+      "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
+      "includeInRoster": false,
+      "sourceRefs": [
+        "supercell-clan-castle-heroes-and-pets"
+      ]
+    },
+    {
+      "id": "minion-prince",
+      "dataId": 28000006,
+      "name": "Minion Prince",
+      "kind": "hero",
+      "housingSpace": null,
+      "eligibility": "heroBanner",
+      "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
+      "includeInRoster": false,
+      "sourceRefs": [
+        "supercell-clan-castle-heroes-and-pets"
+      ]
+    },
+    {
+      "id": "dragon-duke",
+      "dataId": 28000007,
+      "name": "Dragon Duke",
+      "kind": "hero",
+      "housingSpace": null,
+      "eligibility": "heroBanner",
+      "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
+      "includeInRoster": false,
+      "sourceRefs": [
+        "supercell-clan-castle-heroes-and-pets"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "id": "winter1203-th3-balloons",
+      "title": "Anti-Air Defence",
+      "purpose": "A small Clan Castle that answers air troops first.",
+      "townHall": 3,
+      "units": [
+        {
+          "troopId": "balloon",
+          "quantity": 2
+        }
+      ],
+      "totalHousingSpace": 10,
+      "capacityHousingSpace": 10,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "Balloons ignore ground defences and only have to survive air defences, which makes them the cheapest way to fill a small Clan Castle.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "winter1203-th3-baby-dragon",
+      "title": "Standard Defence",
+      "purpose": "A single-tank Clan Castle for an early Town Hall.",
+      "townHall": 3,
+      "units": [
+        {
+          "troopId": "baby-dragon",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 10,
+      "capacityHousingSpace": 10,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "A Baby Dragon fills the whole Clan Castle at Town Hall 3 and hits both ground and air targets.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "winter1203-th4-balloons",
+      "title": "Anti-Air Defence",
+      "purpose": "A small Clan Castle that answers air troops first.",
+      "townHall": 4,
+      "units": [
+        {
+          "troopId": "balloon",
+          "quantity": 2
+        }
+      ],
+      "totalHousingSpace": 10,
+      "capacityHousingSpace": 15,
+      "quantityStatus": "published",
+      "totalStatus": "underfills-capacity",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "The published pair fills ten of the fifteen available housing spaces, so the remaining five are left empty on purpose.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "winter1203-th4-baby-dragon",
+      "title": "Standard Defence",
+      "purpose": "A single-tank Clan Castle for an early Town Hall.",
+      "townHall": 4,
+      "units": [
+        {
+          "troopId": "baby-dragon",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 10,
+      "capacityHousingSpace": 15,
+      "quantityStatus": "published",
+      "totalStatus": "underfills-capacity",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "The published single Baby Dragon fills ten of the fifteen available housing spaces.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "winter1203-th5-ice-golem",
+      "title": "Anti-Ground Defence",
+      "purpose": "A Clan Castle built around one very tough ground tank.",
+      "townHall": 5,
+      "units": [
+        {
+          "troopId": "ice-golem",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 15,
+      "capacityHousingSpace": 15,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "An Ice Golem absorbs a great deal of damage before it dies, which buys time for the rest of the Clan Castle.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "winter1203-th5-hog-riders",
+      "title": "War Defence",
+      "purpose": "A fast Clan Castle that reaches the Town Hall quickly.",
+      "townHall": 5,
+      "units": [
+        {
+          "troopId": "hog-rider",
+          "quantity": 3
+        }
+      ],
+      "totalHousingSpace": 15,
+      "capacityHousingSpace": 15,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "Hog Riders jump straight to the Town Hall and ignore walls, so three of them fill a Town Hall 5 Clan Castle exactly.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "winter1203-th6-dragon",
+      "title": "Anti-Air Defence",
+      "purpose": "A Clan Castle that answers air troops first.",
+      "townHall": 6,
+      "units": [
+        {
+          "troopId": "dragon",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 20,
+      "capacityHousingSpace": 20,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "A Dragon fills the whole Town Hall 6 Clan Castle and its splash damage punishes grouped air troops.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "winter1203-th6-wizards-archers",
+      "title": "Alternative Composition",
+      "purpose": "A spread-out Clan Castle made of cheap ranged troops.",
+      "townHall": 6,
+      "units": [
+        {
+          "troopId": "wizard",
+          "quantity": 3
+        },
+        {
+          "troopId": "archer",
+          "quantity": 3
+        }
+      ],
+      "totalHousingSpace": 15,
+      "capacityHousingSpace": 20,
+      "quantityStatus": "published",
+      "totalStatus": "underfills-capacity",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "The published composition uses fifteen of the twenty available housing spaces. Fortiq keeps it exactly as written rather than filling the remaining five.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-winter1203"
+      ]
+    },
+    {
+      "id": "vexmania-th6-dragon",
+      "title": "Anti-Air Defence",
+      "purpose": "A Clan Castle that answers air troops first.",
+      "townHall": 6,
+      "units": [
+        {
+          "troopId": "dragon",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 20,
+      "capacityHousingSpace": 20,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "A Dragon fills the whole Town Hall 6 Clan Castle and its splash damage punishes grouped air troops.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "vexmania-th6-balloons",
+      "title": "Alternative Composition",
+      "purpose": "Four air units that fill the Clan Castle exactly.",
+      "townHall": 6,
+      "units": [
+        {
+          "troopId": "balloon",
+          "quantity": 4
+        }
+      ],
+      "totalHousingSpace": 20,
+      "capacityHousingSpace": 20,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "Four Balloons use the whole Town Hall 6 Clan Castle and keep the clan castle cheap to keep alive.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "vexmania-th7-dragon",
+      "title": "Anti-Air Defence",
+      "purpose": "A Clan Castle that answers air troops first.",
+      "townHall": 7,
+      "units": [
+        {
+          "troopId": "dragon",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 20,
+      "capacityHousingSpace": 20,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "A single Dragon is the published choice for a Town Hall 7 Clan Castle.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "vexmania-th7-balloons",
+      "title": "Alternative Composition",
+      "purpose": "Four air units that fill the Clan Castle exactly.",
+      "townHall": 7,
+      "units": [
+        {
+          "troopId": "balloon",
+          "quantity": 4
+        }
+      ],
+      "totalHousingSpace": 20,
+      "capacityHousingSpace": 20,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "Four Balloons use the whole Town Hall 7 Clan Castle.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "vexmania-th13-dragon-balloons",
+      "title": "War Defence",
+      "purpose": "A heavy Town Hall 13 Clan Castle for war attacks.",
+      "townHall": 13,
+      "units": [
+        {
+          "troopId": "dragon",
+          "quantity": 1
+        },
+        {
+          "troopId": "balloon",
+          "quantity": 5
+        }
+      ],
+      "totalHousingSpace": 45,
+      "capacityHousingSpace": 45,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "One Dragon anchors the Clan Castle while five Balloons cover the air troops that get through.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "vexmania-th13-two-dragons-balloon",
+      "title": "Anti-Air Defence",
+      "purpose": "A Town Hall 13 Clan Castle built around two Dragons.",
+      "townHall": 13,
+      "units": [
+        {
+          "troopId": "dragon",
+          "quantity": 2
+        },
+        {
+          "troopId": "balloon",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 45,
+      "capacityHousingSpace": 45,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "Two Dragons give the Clan Castle the strongest single-target damage available at Town Hall 13.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "vexmania-th13-dragon-balloons-headhunter-minions",
+      "title": "Alternative Composition",
+      "purpose": "A mixed Town Hall 13 Clan Castle with a different balance.",
+      "townHall": 13,
+      "units": [
+        {
+          "troopId": "dragon",
+          "quantity": 1
+        },
+        {
+          "troopId": "balloon",
+          "quantity": 3
+        },
+        {
+          "troopId": "headhunter",
+          "quantity": 1
+        },
+        {
+          "troopId": "minion",
+          "quantity": 2
+        }
+      ],
+      "totalHousingSpace": 45,
+      "capacityHousingSpace": 45,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "The Headhunter reaches the unprotected side of the base while the Dragon and the Balloons hold the centre.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "vexmania-th13-lava-hound-balloons",
+      "title": "Anti-Ground Defence",
+      "purpose": "A tank-heavy Town Hall 13 Clan Castle.",
+      "townHall": 13,
+      "units": [
+        {
+          "troopId": "lava-hound",
+          "quantity": 1
+        },
+        {
+          "troopId": "balloon",
+          "quantity": 3
+        }
+      ],
+      "totalHousingSpace": 45,
+      "capacityHousingSpace": 45,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "The Lava Hound soaks damage while the Balloons destroy the support troops behind it.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-vexmania"
+      ]
+    },
+    {
+      "id": "micah-martins-th8-dragon-balloon",
+      "title": "War Defence",
+      "purpose": "A Town Hall 8 Clan Castle for war attacks.",
+      "townHall": 8,
+      "units": [
+        {
+          "troopId": "dragon",
+          "quantity": 1
+        },
+        {
+          "troopId": "balloon",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 25,
+      "capacityHousingSpace": 25,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "A Dragon and a Balloon split the Clan Castle between heavy single-target damage and splash damage.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-micah-martins-4july"
+      ]
+    },
+    {
+      "id": "micah-martins-th8-baby-dragon-witch-archers",
+      "title": "Standard Defence",
+      "purpose": "A Town Hall 8 Clan Castle that spreads its damage.",
+      "townHall": 8,
+      "units": [
+        {
+          "troopId": "baby-dragon",
+          "quantity": 1
+        },
+        {
+          "troopId": "witch",
+          "quantity": 1
+        },
+        {
+          "troopId": "archer",
+          "quantity": 3
+        }
+      ],
+      "totalHousingSpace": 25,
+      "capacityHousingSpace": 25,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "The Witch splashes over several troops at once while the Archers keep shooting from behind.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-micah-martins-4july"
+      ]
+    },
+    {
+      "id": "micah-martins-th13-baby-dragon-ice-golem-witch-valkyrie",
+      "title": "Anti-Ground Defence",
+      "purpose": "A durable Town Hall 13 Clan Castle against ground troops.",
+      "townHall": 13,
+      "units": [
+        {
+          "troopId": "baby-dragon",
+          "quantity": 1
+        },
+        {
+          "troopId": "ice-golem",
+          "quantity": 1
+        },
+        {
+          "troopId": "witch",
+          "quantity": 1
+        },
+        {
+          "troopId": "valkyrie",
+          "quantity": 1
+        }
+      ],
+      "totalHousingSpace": 45,
+      "capacityHousingSpace": 45,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "The Ice Golem and the Valkyrie hold the line while the Baby Dragon and the Witch work through the middle of the base.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-micah-martins-4july"
+      ]
+    },
+    {
+      "id": "micah-martins-th13-archers",
+      "title": "Alternative Composition",
+      "purpose": "A Town Hall 13 Clan Castle made entirely of Archers.",
+      "townHall": 13,
+      "units": [
+        {
+          "troopId": "archer",
+          "quantity": 45
+        }
+      ],
+      "totalHousingSpace": 45,
+      "capacityHousingSpace": 45,
+      "quantityStatus": "published",
+      "totalStatus": "exact",
+      "verificationStatus": "source-published",
+      "gameVersion": null,
+      "explanation": "Forty-five Archers fill the Clan Castle exactly. Cheap troops survive longer against splash damage than a single big tank.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-guide-micah-martins-4july"
+      ]
+    },
+    {
+      "id": "fortiq-th15-electro-titan-inferno-dragon-archers",
+      "title": "War Defence",
+      "purpose": "A Town Hall 15 Clan Castle built around an Electro Titan.",
+      "townHall": 15,
+      "units": [
+        {
+          "troopId": "electro-titan",
+          "quantity": 1
+        },
+        {
+          "troopId": "inferno-dragon",
+          "quantity": 1
+        },
+        {
+          "troopId": "archer",
+          "quantity": 3
+        }
+      ],
+      "totalHousingSpace": 50,
+      "capacityHousingSpace": 50,
+      "quantityStatus": "inferred",
+      "totalStatus": "exact",
+      "verificationStatus": "fortiq-inferred",
+      "gameVersion": null,
+      "explanation": "Fortiq inferred this pairing from the published Clan Castle capacity and the housing cost of each troop. It is not a published recommendation.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    },
+    {
+      "id": "fortiq-th17-electro-titan-inferno-dragon-headhunter-archers",
+      "title": "War Defence",
+      "purpose": "A Town Hall 17 Clan Castle built around an Electro Titan.",
+      "townHall": 17,
+      "units": [
+        {
+          "troopId": "electro-titan",
+          "quantity": 1
+        },
+        {
+          "troopId": "inferno-dragon",
+          "quantity": 1
+        },
+        {
+          "troopId": "headhunter",
+          "quantity": 1
+        },
+        {
+          "troopId": "archer",
+          "quantity": 2
+        }
+      ],
+      "totalHousingSpace": 55,
+      "capacityHousingSpace": 55,
+      "quantityStatus": "inferred",
+      "totalStatus": "exact",
+      "verificationStatus": "fortiq-inferred",
+      "gameVersion": null,
+      "explanation": "Fortiq inferred this pairing from the published Clan Castle capacity and the housing cost of each troop. It is not a published recommendation.",
+      "spellRecommendation": null,
+      "siegeMachine": null,
+      "sourceRefs": [
+        "clashofclans-wiki-clan-castle"
+      ]
+    }
+  ]
+}

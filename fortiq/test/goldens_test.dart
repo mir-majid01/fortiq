@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fortiq/app/state/app_state.dart';
 import 'package:fortiq/app/theme/app_theme.dart';
 import 'package:fortiq/core/widgets/state_scope.dart';
@@ -20,6 +21,8 @@ import 'package:fortiq/features/splash/splash_screen.dart';
 /// Run:  flutter test test/goldens_test.dart --update-goldens
 /// Output: test/goldens/*.png
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('capture screens', (tester) async {
     // Load the real bundled fonts so captures match the design.
     final fonts = <String, List<String>>{

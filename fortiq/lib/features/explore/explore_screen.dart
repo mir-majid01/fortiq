@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show MatrixUtils;
 
 import '../../app/state/app_state.dart';
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_emblem.dart';
 import '../../core/icons/fortiq_icons.dart';
@@ -31,7 +31,7 @@ class ExploreScreen extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: AppColors.scrim.withValues(alpha: 0.86),
+      barrierColor: context.palette.scrim.withValues(alpha: 0.86),
       builder: (_) => const FiltersSheet(),
     );
   }
@@ -41,7 +41,7 @@ class ExploreScreen extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: AppColors.scrim.withValues(alpha: 0.86),
+      barrierColor: context.palette.scrim.withValues(alpha: 0.86),
       builder: (_) => const ImportBaseSheet(),
     );
   }
@@ -57,7 +57,7 @@ class ExploreScreen extends StatelessWidget {
           const SizedBox(height: 2),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text('Explore', style: AppTypography.screenTitle),
+            child: Text('Explore', style: context.typography.screenTitle),
           ),
           const SizedBox(height: 14),
           _SearchField(controller: state.searchController),
@@ -130,27 +130,27 @@ class _SearchFieldState extends State<_SearchField> {
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: context.palette.card,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.palette.border),
         ),
         child: Row(
           children: [
             FortiqIcon(FortiqIcons.search,
-                size: 18, color: AppColors.textSecondary),
+                size: 18, color: context.palette.textSecondary),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
                 controller: widget.controller,
-                style: AppTypography.searchField,
+                style: context.typography.searchField,
                 onChanged: state.setQuery,
                 textInputAction: TextInputAction.search,
-                cursorColor: AppColors.gold,
+                cursorColor: context.palette.gold,
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
                   hintMaxLines: 1,
-                  hintStyle: AppTypography.searchHint,
+                  hintStyle: context.typography.searchHint,
                   hintText: 'Search bases, creators, tags',
                   suffixIcon: state.query.isEmpty
                       ? null
@@ -166,7 +166,7 @@ class _SearchFieldState extends State<_SearchField> {
                               child: FortiqIcon(
                                 FortiqIcons.close,
                                 size: 16,
-                                color: AppColors.textSecondary,
+                                color: context.palette.textSecondary,
                               ),
                             ),
                           ),
@@ -263,7 +263,7 @@ class _ResultToolbar extends StatelessWidget {
     final count = state.exploreResults.length;
     final activeFilters = state.filters.activeGroupCount;
 
-    final countLabel = Text('$count bases', style: AppTypography.resultCount);
+    final countLabel = Text('$count bases', style: context.typography.resultCount);
     final sortControl = Semantics(
       key: const Key('explore-sort'),
       container: true,
@@ -271,11 +271,11 @@ class _ResultToolbar extends StatelessWidget {
       button: true,
       label: 'Sort bases, ${state.sort.label}',
       child: PopupMenuButton<BaseSort>(
-        color: AppColors.card,
+        color: context.palette.card,
         position: PopupMenuPosition.under,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.borderStrong),
+          side: BorderSide(color: context.palette.borderStrong),
         ),
         onSelected: state.setSort,
         itemBuilder: (_) => [
@@ -285,9 +285,9 @@ class _ResultToolbar extends StatelessWidget {
               child: Text(
                 s.label,
                 style: s == state.sort
-                    ? AppTypography.chipUnselected.copyWith(
-                        color: AppColors.gold, fontWeight: FontWeight.w700)
-                    : AppTypography.chipUnselected,
+                    ? context.typography.chipUnselected.copyWith(
+                        color: context.palette.gold, fontWeight: FontWeight.w700)
+                    : context.typography.chipUnselected,
               ),
             ),
         ],
@@ -298,20 +298,20 @@ class _ResultToolbar extends StatelessWidget {
               height: 34,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: AppColors.card,
+                color: context.palette.card,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.borderStrong),
+                border: Border.all(color: context.palette.borderStrong),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(state.sort.label, style: AppTypography.chipUnselected),
+                  Text(state.sort.label, style: context.typography.chipUnselected),
                   const SizedBox(width: 6),
                   FortiqIcon(
                     FortiqIcons.chevronDown,
                     size: 13,
                     strokeWidth: 2,
-                    color: AppColors.textPrimary,
+                    color: context.palette.textPrimary,
                   ),
                 ],
               ),
@@ -339,9 +339,9 @@ class _ResultToolbar extends StatelessWidget {
               height: 34,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: AppColors.card,
+                color: context.palette.card,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.borderStrong),
+                border: Border.all(color: context.palette.borderStrong),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -349,10 +349,10 @@ class _ResultToolbar extends StatelessWidget {
                   FortiqIcon(
                     FortiqIcons.sliders,
                     size: 15,
-                    color: AppColors.textPrimary,
+                    color: context.palette.textPrimary,
                   ),
                   const SizedBox(width: 7),
-                  Text('Filters', style: AppTypography.chipUnselected),
+                  Text('Filters', style: context.typography.chipUnselected),
                   if (activeFilters > 0) ...[
                     const SizedBox(width: 7),
                     Container(
@@ -361,12 +361,12 @@ class _ResultToolbar extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.goldWash18,
+                        color: context.palette.goldWash18,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         '$activeFilters',
-                        style: AppTypography.countBadge,
+                        style: context.typography.countBadge,
                       ),
                     ),
                   ],
@@ -476,11 +476,11 @@ class _CatalogueUnavailable extends StatelessWidget {
           children: [
             const FortiqEmblem(width: 46, height: 59),
             const SizedBox(height: 18),
-            Text('Catalogue unavailable', style: AppTypography.screenTitle),
+            Text('Catalogue unavailable', style: context.typography.screenTitle),
             const SizedBox(height: 8),
             Text(
               'No rights-cleared bases are available.',
-              style: AppTypography.cardSubtitle.copyWith(height: 1.5),
+              style: context.typography.cardSubtitle.copyWith(height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
@@ -510,11 +510,11 @@ class _EmptyResults extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             FortiqIcon(FortiqIcons.search,
-                size: 30, color: AppColors.textSecondary),
+                size: 30, color: context.palette.textSecondary),
             const SizedBox(height: 14),
             Text(
               query.isEmpty ? 'No bases match these filters' : 'No bases found',
-              style: AppTypography.sectionTitle,
+              style: context.typography.sectionTitle,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
@@ -522,7 +522,7 @@ class _EmptyResults extends StatelessWidget {
               query.isEmpty
                   ? 'Try loosening a filter or two.'
                   : 'Nothing matched "$query". Try another search.',
-              style: AppTypography.cardSubtitle,
+              style: context.typography.cardSubtitle,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
@@ -537,7 +537,7 @@ class _EmptyResults extends StatelessWidget {
               },
               child: Text(
                 query.isEmpty ? 'Reset filters' : 'Clear search',
-                style: AppTypography.sectionAction.copyWith(fontSize: 14),
+                style: context.typography.sectionAction.copyWith(fontSize: 14),
               ),
             ),
           ],

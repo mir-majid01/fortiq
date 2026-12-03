@@ -33,6 +33,9 @@ class _RemoteRepository implements BaseRepository {
 
   @override
   List<String> get recentIds => bases.map((base) => base.id).toList();
+
+  @override
+  Future<void> refresh() async {}
 }
 
 void main() {

@@ -7,18 +7,9 @@ import '../core/widgets/state_scope.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/splash/splash_screen.dart';
 import 'router.dart';
+import 'settings/app_settings.dart';
 import 'state/app_state.dart';
-import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
-
-/// Status-bar / navigation-bar styling for the dark Fortiq canvas.
-const SystemUiOverlayStyle fortiqSystemUi = SystemUiOverlayStyle(
-  statusBarColor: Colors.transparent,
-  statusBarIconBrightness: Brightness.light, // Android
-  statusBarBrightness: Brightness.dark, // iOS
-  systemNavigationBarColor: AppColors.background,
-  systemNavigationBarIconBrightness: Brightness.light,
-);
 
 /// Root widget: splash → persisted onboarding/main route, cross-faded.
 class FortiqApp extends StatefulWidget {
@@ -88,38 +79,72 @@ class _FortiqAppState extends State<FortiqApp> {
 
   void _to(_Phase phase) => setState(() => _phase = phase);
 
+  /// Maps the stored preference onto Flutter's theme modes.
+  ThemeMode _themeMode(FortiqThemeMode mode) => switch (mode) {
+        FortiqThemeMode.dark => ThemeMode.dark,
+        FortiqThemeMode.light => ThemeMode.light,
+        FortiqThemeMode.system => ThemeMode.system,
+      };
+
   @override
   Widget build(BuildContext context) {
     return StateScope(
       state: _state,
-      child: MaterialApp(
-        title: 'Fortiq',
-        debugShowCheckedModeBanner: false,
-        theme: buildFortiqTheme(),
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: fortiqSystemUi,
-          child: child ?? const SizedBox.shrink(),
-        ),
-        home: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 380),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          child: KeyedSubtree(
-            key: ValueKey<_Phase>(_phase),
-            child: switch (_phase) {
-              _Phase.splash => SplashScreen(
-                  onDone: () => unawaited(_splashDone()),
+      child: ValueListenableBuilder<AppSettings>(
+        valueListenable: _state.settingsListenable,
+        builder: (context, settings, _) {
+          final reducedMotion = settings.reducedMotion;
+          return MaterialApp(
+            title: 'Fortiq',
+            debugShowCheckedModeBanner: false,
+            theme: buildFortiqTheme(
+              brightness: Brightness.light,
+              accent: settings.accent,
+              density: settings.density,
+            ),
+            darkTheme: buildFortiqTheme(
+              brightness: Brightness.dark,
+              accent: settings.accent,
+              density: settings.density,
+            ),
+            themeMode: _themeMode(settings.themeMode),
+            builder: (context, child) {
+              final media = MediaQuery.of(context);
+              final scoped = reducedMotion
+                  ? media.copyWith(disableAnimations: true)
+                  : media;
+              return MediaQuery(
+                data: scoped,
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: fortiqSystemUiFor(Theme.of(context).brightness),
+                  child: child ?? const SizedBox.shrink(),
                 ),
-              _Phase.onboarding => OnboardingScreen(
-                  onFinished: () => unawaited(_onboardingFinished()),
-                ),
-              _Phase.main => MainShell(
-                  listenable: _state,
-                  tabIndex: () => _state.tabIndex,
-                ),
+              );
             },
-          ),
-        ),
+            home: AnimatedSwitcher(
+              duration: reducedMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 380),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: KeyedSubtree(
+                key: ValueKey<_Phase>(_phase),
+                child: switch (_phase) {
+                  _Phase.splash => SplashScreen(
+                      onDone: () => unawaited(_splashDone()),
+                    ),
+                  _Phase.onboarding => OnboardingScreen(
+                      onFinished: () => unawaited(_onboardingFinished()),
+                    ),
+                  _Phase.main => MainShell(
+                      listenable: _state,
+                      tabIndex: () => _state.tabIndex,
+                    ),
+                },
+              ),
+            ),
+          );
+        },
       ),
     );
   }

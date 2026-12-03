@@ -33,6 +33,8 @@ flutter:
   assets:
     - assets/data/catalogue_rights.json
     - assets/data/cleared_catalogue.json
+    - assets/data/base_intelligence.json
+    - assets/data/clan_castle_defence.json
     - assets/branding/
   fonts:
     - family: Manrope

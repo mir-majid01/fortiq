@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_emblem.dart';
 import '../../core/widgets/badges.dart';
@@ -104,7 +104,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final page = _pages[_page];
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.palette.background,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(
@@ -175,7 +175,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           const FortiqEmblem(width: 22, height: 28),
           const SizedBox(width: 8),
-          Text('FORTIQ', style: AppTypography.brand(14)),
+          Text('FORTIQ', style: context.typography.brand(14)),
           const Spacer(),
           Semantics(
             button: true,
@@ -186,7 +186,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 height: 40,
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text('Skip', style: AppTypography.skipLabel),
+                child: Text('Skip', style: context.typography.skipLabel),
               ),
             ),
           ),
@@ -215,7 +215,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 opacity: 0.5,
                 child: _PreviewCard(
                   seed: page.backSeed,
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.palette.border),
                 ),
               ),
             ),
@@ -226,7 +226,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             heightFactor: _frontHeight / _stackHeight,
             child: _PreviewCard(
               seed: page.frontSeed,
-              border: Border.all(color: AppColors.borderEmphasis),
+              border: Border.all(color: context.palette.borderEmphasis),
               badge: page.frontHall,
               name: page.frontName,
               meta: page.frontMeta,
@@ -243,11 +243,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(page.kicker, style: AppTypography.onboardingKicker),
+          Text(page.kicker, style: context.typography.onboardingKicker),
           const SizedBox(height: 10),
-          Text(page.title, style: AppTypography.onboardingTitle),
+          Text(page.title, style: context.typography.onboardingTitle),
           const SizedBox(height: 10),
-          Text(page.body, style: AppTypography.onboardingBody),
+          Text(page.body, style: context.typography.onboardingBody),
         ],
       ),
     );
@@ -285,7 +285,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             height: 4,
             margin: const EdgeInsets.only(right: 6),
             decoration: BoxDecoration(
-              color: i == _page ? AppColors.gold : AppColors.chipInactive,
+              color: i == _page ? context.palette.gold : context.palette.chipInactive,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -314,7 +314,7 @@ class _PreviewCard extends StatelessWidget {
     const radius = BorderRadius.all(Radius.circular(16));
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.palette.card,
         borderRadius: radius,
         border: border,
       ),
@@ -327,13 +327,13 @@ class _PreviewCard extends StatelessWidget {
           children: [
             BasePreview(seed: seed),
             if (name != null)
-              const PreviewScrim(
+               PreviewScrim(
                 colors: [
-                  AppColors.previewScrim30,
+                  context.palette.previewScrim30,
                   Colors.transparent,
-                  AppColors.previewScrim85,
+                  context.palette.previewScrim85,
                 ],
-                stops: [0.0, 0.25, 1.0],
+                stops: const [0.0, 0.25, 1.0],
               ),
             if (badge != null)
               Positioned(left: 12, top: 12, child: HallBadge(label: badge!)),
@@ -350,7 +350,7 @@ class _PreviewCard extends StatelessWidget {
                       name!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.featuredTitle
+                      style: context.typography.featuredTitle
                           .copyWith(fontSize: 18, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
@@ -358,7 +358,7 @@ class _PreviewCard extends StatelessWidget {
                       meta ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.featuredSubtle,
+                      style: context.typography.featuredSubtle,
                     ),
                   ],
                 ),

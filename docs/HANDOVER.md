@@ -192,6 +192,211 @@ Three defects reported against the live catalogue are fixed and verified.
   follow-up commits touch documentation and one test-file line break only, so
   the published APK corresponds to the same application sources.
 
+### Feature pass — 2026-12-02: Base Intelligence, Defending Clan Castle, Settings
+
+Three additions landed on top of the existing app. Nothing was removed: the
+catalogue, favourites, Collections, Explore filters, importer and updater all
+behave exactly as before, the bottom navigation is still Home / Explore /
+Collections, and no Profile tab was reintroduced.
+
+#### 1. Theme foundation (prerequisite for Settings)
+
+The palette and typography moved from static classes to context-driven theme
+extensions so a theme change repaints every screen at once:
+
+| File | What it holds |
+|---|---|
+| `lib/app/theme/app_palette.dart` | `FortiqPalette`, `AppAccent`, `FortiqPaletteExtension`, `context.palette` |
+| `lib/app/theme/app_typography.dart` | `FortiqTypography`, `FortiqTypographyExtension`, `context.typography` |
+| `lib/app/theme/app_theme.dart` | `buildFortiqTheme({brightness, accent, density})`, `fortiqSystemUiFor(brightness)` |
+| `lib/app/theme/app_spacing.dart` | `FortiqSpacing`, `context.spacing` (0.8 scale in compact) |
+
+`lib/app/theme/app_colors.dart` was deleted and all 26 files that referenced
+it were migrated (184 colour and 116 typography references). The dark palette
+is pixel-identical to the approved design, and the light palette is a separate
+design (background `#F3F5F8`, white surfaces, text `#13161B` / `#59616D`,
+gold accent `#8A6212`, jade `#1F6B4B`, azure `#245C9E`) — not an inverted dark
+screen. Accents available: gold, jade, azure.
+
+`tool/gen_theme_contract.py` generates `test/theme_contract_test.dart`, which
+locks 35 colour tokens and 42 text styles so a future refactor cannot silently
+move a value. The approved pre-refactor source it reads is frozen in
+`tool/fixtures/pre-refactor-theme/` (as `.txt`, so the analyzer never sees a
+second copy of the deleted classes), and
+`tool/freeze_pre_refactor_theme.py` refreshes it from git history. The
+generator therefore runs from a clean checkout with no private path.
+
+A light-theme audit after the migration found exactly two colours that were
+still hardcoded and would have broken on a white surface: the Home hairline
+border (`0x0DFFFFFF`) and the default icon colour (`0xFFF2F4F7`). The border is
+now the `borderHairline` token — the exact same value in dark mode, a visible
+dark hairline in light mode — and an icon without an explicit colour now
+resolves to `context.palette.textPrimary` through
+`FortiqIcon.resolveColor(context, color)`. Both are locked by tests.
+
+#### 2. Base Intelligence
+
+`lib/data/models/base_intelligence.dart` +
+`lib/data/intelligence/base_intelligence_builder.dart` +
+`lib/data/intelligence/intelligence_repository.dart` +
+`assets/data/base_intelligence.json` (56 curated entries, dataset version
+`2026-11-27`).
+
+The builder merges evidence in strict priority order: **source metadata →
+creator-supplied → reviewed editorial → unavailable**. Fields that no source
+supports are `null` and render as "Unavailable"; Fortiq never invents a trap,
+Tesla, coverage or anti-attack claim.
+
+The curated dataset is stored separately from the upstream catalogue and joined
+by stable base ID, so a catalogue refresh can never overwrite it.
+
+Facts for the current catalogue (5,345 bases):
+
+- **56 bases carry reviewed intelligence**: 9 Farm War Alliance "Rising Dawn"
+  layouts (TH10–TH18) and 47 community layouts whose creator published a
+  defensive composition in the upstream description.
+- Every one of the 56 has a design explanation and the verification status
+  "Fortiq reviewed"; 47 carry strengths; 9 carry an intended use
+  (War / Farming); 0 carry invented defensive-priority or resisted-strategy
+  claims, because the upstream tag vocabulary does not support them.
+- A further **165 catalogue bases** carry a specific upstream tag
+  (`anti-2-star` 56, `anti-3-star` 58, `anti-everything` 56 — no overlap with
+  the 56 curated entries), so the builder derives a real defensive priority and
+  resisted strategy for them. Every other base shows "Unavailable" for the
+  unsupported fields rather than a generic answer.
+
+The panel is rendered by
+`lib/features/base_detail/widgets/base_intelligence_section.dart` inside the
+existing expandable-section component, between the verified/community line and
+the fixed bottom bar.
+
+#### 3. Defending Clan Castle
+
+`lib/data/models/clan_castle_defence.dart` +
+`lib/data/clan_castle/clan_castle_dataset.dart` +
+`assets/data/clan_castle_defence.json` (dataset version `2026-11-27`) +
+`lib/core/widgets/troop_glyph.dart` +
+`lib/features/base_detail/widgets/clan_castle_section.dart`.
+
+The dataset holds 55 roster entries (48 regular troops, 17 super troops and
+6 heroes), 19 verified Town Hall capacities, 6 attributed sources and **22
+compositions**:
+
+- **20 source-published** — troop counts exactly as published by the
+  Winter1203, VexMania and Micah Martins community guides, including the
+  TH6 guide composition that underfills the Clan Castle (15 of 20 housing
+  spaces), which Fortiq preserves as written rather than "correcting".
+- **2 Fortiq-inferred** — TH15 and TH17 pairings that Fortiq derived from the
+  published capacity and housing costs. They are labelled "Inferred", never
+  "Published".
+
+Rules the code enforces: the housing total is computed from the roster and
+never exceeds the verified capacity for that Town Hall; unknown values are
+`null`, never `0`; heroes use a Hero Banner and occupy no housing space; no
+composition claims a game version, because no authoritative static
+game-version catalogue exists. Town Halls 1–2, 14, 16, 18 and 19 have **no**
+attributable composition and therefore show the exact empty-state string:
+
+> No verified defensive Clan Castle composition has been added for this base yet.
+
+The panel also states plainly that a Clash of Clans share link does not carry
+the defending troops, so the published presets are never presented as a
+reading of this particular layout's Clan Castle.
+
+Troop icons are original geometric glyphs painted from the app palette.
+Fortiq does not bundle or hotlink any third-party troop artwork.
+
+#### 4. Settings
+
+Reachable from the gear in the Home header (key `home-settings`, semantics
+label "Open settings"). The bottom navigation is unchanged and no Profile tab
+exists (`home-profile` / "Open profile" stay absent).
+
+| Section | What it offers |
+|---|---|
+| Appearance | Theme (Dark / Light / System), accent colour (gold / jade / azure), density (comfortable / compact), reduced motion |
+| Catalogue & sync | Current source, base count, last successful sync, sync status, network state, preview-cache and temporary-file sizes, refresh catalogue, clear cached images, clear temporary files (both with confirmation) |
+| App behaviour | Haptics, confirm before opening external links, preview image quality (Automatic / Reduced / Full), default Explore sorting, default village, restore defaults |
+| About Fortiq | Version, build, developer, credits, licences, legal notices |
+
+Everything is persisted under `fortiq.settings.v1` in `LocalStore` and applied
+through the single `ValueListenableBuilder<AppSettings>` in `FortiqApp`, so one
+change repaints the shell, the bottom navigation, dialogs and bottom sheets at
+once. No notification controls are shown because the app has no notification
+service.
+
+"Refresh catalogue" is honest about what it does: it re-reads the **bundled**
+rights-cleared snapshot and rebuilds the local index. The sync timestamp only
+advances when the read succeeded, and a failure leaves the previous data in
+place with an explicit error.
+
+Cache clearing never touches favourites, collections or imported previews.
+"Clear cached images" deletes the `flutter_cache_manager` image files;
+"Clear temporary files" deletes Fortiq's working files and superseded update
+downloads but keeps a verified, install-ready APK.
+
+`lib/features/settings/about_screen.dart` credits the developer
+(`mir-majid01`), links to <https://github.com/mir-majid01> and to the public
+repository <https://github.com/mir-majid01/fortiq>, lists every open-source
+package with its licence, keeps the developer credit separate from the
+upstream catalogue authors, and repeats the unofficial fan-content /
+no-affiliation disclosure. The six Clan Castle dataset sources are recorded in
+`assets/data/catalogue_rights.json` under the new `datasetSources` section and
+acknowledged in About. "Report an issue" opens the real tracker at
+<https://github.com/mir-majid01/fortiq/issues>, so an incorrect listing has a
+destination that actually exists.
+
+#### 5. Verification
+
+- `flutter analyze --no-fatal-infos`: **0 errors, 0 warnings** (113 info-level
+  diagnostics only: the pre-existing `package:flutter/material.dart`
+  deprecation notes and style hints).
+- New tests: `test/base_intelligence_test.dart` (8),
+  `test/clan_castle_test.dart` (10), `test/settings_test.dart` (25) and the
+  permanent `test/theme_contract_test.dart` (4).
+- Full `flutter test`: **294 tests green**, including the golden captures.
+  The goldens were re-captured because the Home header now carries the
+  Settings gear and the Detail screen now carries the two new sections;
+  every other capture is unchanged.
+- `flutter build apk --debug`: succeeds; the APK is verified by
+  `.github/scripts/verify_apk.py`, which now also requires the packaged
+  `assets/data/base_intelligence.json` and `assets/data/clan_castle_defence.json`
+  and re-checks the intelligence entries and every Clan Castle housing total
+  against the verified capacities. The local debug APK is
+  **170,755,546 bytes**, SHA-256
+  `7eaa033515488253a070caedbfab98b59b9881f33d845fa59aa1bf30f5fabd82`
+  (5,345 catalogue bases · 2 cleared sources · 56 curated intelligence entries
+  · 22 Clan Castle compositions · 49 standard troops · 6 heroes).
+  Note for local builds on a small machine: `android/gradle.properties` asks
+  for an 8 GB heap, which kills the Gradle daemon on a 4 GB machine. Build
+  with `GRADLE_OPTS='-Dorg.gradle.jvmargs=-Xmx1100m -Dorg.gradle.daemon=false
+  -Dkotlin.daemon.jvm.options=-Xmx512m'` instead.
+
+#### 6. Two defects found and fixed while verifying this pass
+
+1. **The catalogue load waited on the preference store.** `AppState.load()`
+   awaited the catalogue-sync timestamp write, so a slow or unavailable
+   `SharedPreferences` held the whole catalogue behind the loading spinner.
+   The in-memory timestamp is now published immediately and the disk write is
+   best-effort in the background — the first screenful of bases never waits
+   on a preference write.
+2. **Restoring the stored preferences undid an in-session choice.** The
+   restore path re-applied the stored *default* village and sort, so a lazy
+   restore (triggered by the first favourite edit) threw the user back to the
+   default village and broke the memoised Builder feeds. Defaults now reach
+   the live session only when they actually changed, and never after the user
+   has already picked a village, a hall or a sort in that session.
+
+The five test files that drive the app state without a preference mock
+(`detail_screen_test.dart`, `explore_controls_test.dart`,
+`home_controls_test.dart`, `filters_sheet_test.dart`, `goldens_test.dart`)
+now call `SharedPreferences.setMockInitialValues({})` like every other suite.
+
+One behaviour changed for the better while wiring this up: the curated
+datasets now load **behind** the catalogue instead of inside it. A slow or
+unreadable packaged asset can therefore no longer hold the catalogue behind a
+loading spinner; the detail screen fills in when the data arrives.
+
 ---
 
 ## 2. Environment (Windows, Git Bash)
@@ -344,14 +549,22 @@ data change) — never compute them inside build without the cache.
 Reference artboard: **390×844** (Home full-scroll artboard is 1500 tall).
 Translate HTML → widgets. Never WebView, never screenshots, never redesign.
 
-### Colour tokens (all in `app_colors.dart`, use them, never inline hex)
-Background `#0B0D10` · Surface `#11151A` · Card `#171C23` · Gold `#D6A84F` ·
-Gold-bright (emblem) `#E6BF68` · On-gold text `#14100A` · Text `#F2F4F7` ·
-Secondary text `#929BA8` · Card-subtle text `#C9CFD8` · On-image text
-`#E3E7ED` · Success `#6DAE8B` · Borders white @ .06/.07/.08/.10/.14 ·
+### Colour tokens (read them from the theme, never inline hex)
+`lib/app/theme/app_colors.dart` was removed in the 2026-12-02 theme pass.
+Every colour now comes from the active theme through `context.palette`
+(`lib/app/theme/app_palette.dart`), so one theme change repaints every
+screen, the bottom navigation, dialogs and bottom sheets. The dark palette is
+unchanged: background `#0B0D10` · Surface `#11151A` · Card `#171C23` · Gold
+`#D6A84F` · Gold-bright (emblem) `#E6BF68` · On-gold text `#14100A` · Text
+`#F2F4F7` · Secondary text `#929BA8` · Card-subtle text `#C9CFD8` · On-image
+text `#E3E7ED` · Success `#6DAE8B` · Borders white @ .06/.07/.08/.10/.14 ·
 Gold washes @ .10/.12/.18 · Nav bg `rgba(23,28,35,.96)` · Scrim `#050607` ·
 Segment selected `#1E2530` (Home) / `#252D3A` (sheet) · Inactive chip
-`#2A323D` · Badge backdrop `rgba(11,13,16,.8)`.
+`#2A323D` · Badge backdrop `rgba(11,13,16,.8)`. The light palette is a
+separate design (background `#F3F5F8`, white surfaces, text `#13161B` /
+`#59616D`, gold accent `#8A6212`, jade `#1F6B4B`, azure `#245C9E`).
+`tool/gen_theme_contract.py` regenerates `test/theme_contract_test.dart`,
+which locks the 35 colour tokens and 42 text styles.
 
 ### Typography
 **Manrope** (500/600/700/800 bundled) = headings, brand, prominent numbers.
@@ -491,6 +704,15 @@ the approved procedural painter and reference artboards were not modified.
   states.
 - Five responsive tests cover 320px/2× text, landscape, short onboarding,
   compact Detail actions, and compact Filters.
+- New suites for the 2026-12-02 feature pass:
+  `test/base_intelligence_test.dart` (8 tests: evidence priority, unknown
+  handling, no invented claims),
+  `test/clan_castle_test.dart` (10 tests: housing maths, capacity limits,
+  published-versus-inferred labelling, empty halls, hero handling),
+  `test/settings_test.dart` (23 tests: model, persistence, theme modes,
+  accent, density, reduced motion, every Settings section, the Home gear and
+  the About links) and the generated `test/theme_contract_test.dart`
+  (3 tests locking 35 colour tokens and 42 text styles).
 
 ---
 
@@ -504,9 +726,10 @@ FLUTTER=/c/flutter-sdk/flutter/bin/flutter.bat
 # 1. Static analysis — must be 0 errors / 0 warnings (deprecation infos OK)
 $FLUTTER analyze --no-fatal-infos
 
-# 2. Tests — 239 green: preview/data/query/SVG/state tests, widget controls,
+# 2. Tests — 290 green: preview/data/query/SVG/state tests, widget controls,
 #    end-to-end flows, rights-gated catalogue, responsive/safe-area cases,
-#    and all nine golden captures
+#    the Base Intelligence / Clan Castle / Settings suites, and the golden
+#    captures
 $FLUTTER test
 
 # 3. Re-capture Flutter renders for visual comparison
@@ -658,9 +881,20 @@ Actions owns the reproducible Android build.
    `app-debug.apk`, `app-debug.apk.sha256`, and tag notes only when that gate is
    enabled.
 4. **Notifications** — a real notification integration remains future work;
-   the Home action now opens the implemented Updates page.
+   the Home action now opens the implemented Updates page, and Settings shows
+   no notification controls because the app has no notification service.
 5. **Onboarding pages 2–3** — placeholder design copy was replaced with honest
    product behavior; final marketing copy can be refined later.
+6. **Curated intelligence coverage** — 56 of the 5,345 catalogue bases carry
+   reviewed intelligence and 22 Clan Castle compositions are published. Every
+   other base honestly reports "Unavailable" / the empty-state string rather
+   than a generic guess. Widening that coverage needs new attributable sources
+   (a creator-published defensive composition or a reviewed layout analysis),
+   never a filled-in template.
+7. **Device pass for the new features** — the Settings gear, the light theme,
+   the accent and density switches, the Base Intelligence panel and the
+   Defending Clan Castle panel still need a human look on a physical device.
+   Mobile Use reports zero live Canvas surfaces, so this stays with the user.
 
 ---
 

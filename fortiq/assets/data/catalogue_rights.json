@@ -22,5 +22,55 @@
       "previewRedistribution": "cleared",
       "evidence": "BaseMelon is an unofficial fan catalogue and publishes no reuse grant; the earlier audit therefore found no express permission. On 2026-11-27 the Fortiq project owner approved including only the Town Hall 19 and Builder Hall 3-10 layouts that the MIT-licensed feed does not carry, on the basis that Fortiq stores metadata and official Supercell links only and hotlinks the previews without copying them. If BaseMelon's terms change, set this entry back to 'unresolved' and those records disappear from the app without a code change."
     }
+  ],
+  "datasetSources": [
+    {
+      "id": "clashofclans-wiki-clan-castle",
+      "name": "Clash of Clans Wiki — Clan Castle",
+      "upstreamUrl": "https://clashofclans.fandom.com/wiki/Clan_Castle",
+      "license": "Community wiki text — attribution required",
+      "licenseNotice": "Fortiq stores the factual Clan Castle figures from this page only: the Clan Castle level and housing-space capacity published for each Town Hall, together with the page revision the figures were read from. Fortiq does not reproduce the page's prose or images, writes its own explanatory text, and links back to the page.",
+      "evidence": "Read from the page's permanent revision 626623 (2026-11-19). The page is a community-maintained wiki, so the factual capacity table was cross-checked against the packaged Clan Castle dataset's own validation rules before shipping."
+    },
+    {
+      "id": "clashofclans-wiki-guide-winter1203",
+      "name": "Clash of Clans Wiki — Clan Castle Guide: Winter1203",
+      "upstreamUrl": "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Winter1203",
+      "license": "Community wiki text — attribution required",
+      "licenseNotice": "Fortiq stores the troop names and quantities published in this guide only. It does not reproduce the guide's prose or images, writes its own suitability notes, and links back to the guide.",
+      "evidence": "Read from the page's permanent revision 587940 (2022-05-03). Every quantity was checked against the published housing-space cost of each troop and against the verified Clan Castle capacity for the guide's Town Hall."
+    },
+    {
+      "id": "clashofclans-wiki-guide-vexmania",
+      "name": "Clash of Clans Wiki — Clan Castle Guide: VexMania",
+      "upstreamUrl": "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/VexMania",
+      "license": "Community wiki text — attribution required",
+      "licenseNotice": "Fortiq stores the troop names and quantities published in this guide only. It does not reproduce the guide's prose or images, writes its own suitability notes, and links back to the guide.",
+      "evidence": "Read from the page's permanent revision 557934 (2020-09-10). Every quantity was checked against the published housing-space cost of each troop and against the verified Clan Castle capacity for the guide's Town Hall."
+    },
+    {
+      "id": "clashofclans-wiki-guide-micah-martins-4july",
+      "name": "Clash of Clans Wiki — Clan Castle Guide: Micah Martins (4 July)",
+      "upstreamUrl": "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Micah_Martins_4_July",
+      "license": "Community wiki text — attribution required",
+      "licenseNotice": "Fortiq stores the troop names and quantities published in this guide only. It does not reproduce the guide's prose or images, writes its own suitability notes, and links back to the guide.",
+      "evidence": "Read from the page's permanent revision 588370 (2022-05-09). Every quantity was checked against the published housing-space cost of each troop and against the verified Clan Castle capacity for the guide's Town Hall."
+    },
+    {
+      "id": "supercell-clan-castle-troops-and-spells",
+      "name": "Supercell Support — Clan Castle troops and spells",
+      "upstreamUrl": "https://supercell.com/en/games/clashofclans/blog/2023/01/10/clan-castle-troops-and-spells/",
+      "license": "Official support article — quoted facts with attribution",
+      "licenseNotice": "Fortiq paraphrases the official Clan Castle deployment behaviour and links back to the article. No article text or artwork is reproduced.",
+      "evidence": "Official Supercell support article 4980406. Used only for the deployment order rule, the equal-cost randomisation rule, and the Guard and Sleep mode behaviour shown in the Fortiq review panel."
+    },
+    {
+      "id": "supercell-clan-castle-heroes-and-pets",
+      "name": "Supercell Support — Heroes and pets",
+      "upstreamUrl": "https://supercell.com/en/games/clashofclans/blog/2019/05/08/heroes-and-pets/",
+      "license": "Official support article — quoted facts with attribution",
+      "licenseNotice": "Fortiq paraphrases the official Hero Banner behaviour and links back to the article. No article text or artwork is reproduced.",
+      "evidence": "Official Supercell support article 5646949. Used only for the Hero Banner rule: heroes occupy no housing space and a Clan Castle holds up to four Hero Banners."
+    }
   ]
 }

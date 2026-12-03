@@ -1,6 +1,6 @@
 # Fortiq Remaining Fixes Checklist
 
-**Updated:** 2026-11-27 (second pass: TH19, Builder Base, preview speed)  
+**Updated:** 2026-12-03 (third pass: Base Intelligence, Defending Clan Castle, Settings + theme)  
 **Execution rule:** complete each item with tests/analyzer, review it, update the handover, then continue. No fake production data or rights-uncleared public release.
 
 ## Confirmed / complete
@@ -71,6 +71,61 @@
 - [x] Persist imported metadata with a versioned local key across relaunch.
 - [x] Merge imports with rights-cleared records and reject duplicate content.
 - [x] Add Explore empty-state import entry and validation/persistence tests.
+
+## Theme foundation (prerequisite for Settings)
+
+- [x] Replace the static `AppColors`/`AppTypography` classes with context-driven theme extensions (`context.palette`, `context.typography`, `context.spacing`) so one theme change repaints every screen, the bottom navigation, dialogs and bottom sheets at once.
+- [x] Keep the dark palette pixel-identical to the approved design and add a separately designed light palette (not an inverted dark screen) with gold / jade / azure accents.
+- [x] Add the compact/comfortable density scale and wire it into the shared card and row spacing.
+- [x] Add `tool/gen_theme_contract.py` → `test/theme_contract_test.dart` to lock 35 colour tokens and 42 text styles against accidental drift.
+- [x] Freeze the approved pre-refactor theme source in `tool/fixtures/pre-refactor-theme/` so the contract test can be regenerated from a clean checkout (`tool/freeze_pre_refactor_theme.py` refreshes it from git history).
+- [x] Migrate all 26 referencing files (184 colour and 116 typography references) and delete `lib/app/theme/app_colors.dart`.
+- [x] Remove the last two hardcoded colours found in the light-theme audit: the Home hairline border (now the `borderHairline` token, `0x0DFFFFFF` in dark and a visible dark hairline in light) and the default icon colour (now `context.palette.textPrimary`).
+- [x] Lock both fixes with tests (`test/settings_test.dart`) and add the hairline to the permanent theme contract.
+
+## Base Intelligence
+
+- [x] Add `lib/data/models/base_intelligence.dart`, `lib/data/intelligence/base_intelligence_builder.dart`, `lib/data/intelligence/intelligence_repository.dart` and the packaged `assets/data/base_intelligence.json`.
+- [x] Keep the curated dataset separate from the upstream catalogue and join by stable base ID, so a catalogue refresh can never overwrite reviewed data.
+- [x] Merge evidence in strict priority order: source metadata → creator-supplied → reviewed editorial → unavailable; unknown values render as "Unavailable" and are never guessed.
+- [x] Derive defensive priorities and resisted strategies only from the real upstream tag vocabulary (`anti-2-star`, `anti-3-star`, `anti-everything`, `air`, `everything`, `stars`); a bare `anti` tag yields no claim.
+- [x] Ship 56 curated entries (9 FWA "Rising Dawn" layouts + 47 creator-published defensive compositions), each with a design explanation and the verification status "Fortiq reviewed"; 47 carry strengths, 9 carry an intended use.
+- [x] Add the expandable "Base Intelligence" panel to the Base Detail screen between the source line and the fixed bottom bar.
+
+## Defending Clan Castle
+
+- [x] Add `lib/data/models/clan_castle_defence.dart`, `lib/data/clan_castle/clan_castle_dataset.dart`, the packaged `assets/data/clan_castle_defence.json` and `tool/build_clan_castle_dataset.py`.
+- [x] Validate every composition: housing totals recomputed from the roster, never above the verified Town Hall capacity, unknown troop IDs rejected, unknown values stored as `null` and never as `0`.
+- [x] Ship 22 compositions — 20 exactly as published by the attributed community guides (including the TH6 guide composition that underfills the Clan Castle) and 2 explicitly labelled Fortiq-inferred (TH15, TH17).
+- [x] Keep Town Halls 1–2, 14, 16, 18 and 19 empty and show the exact empty-state string "No verified defensive Clan Castle composition has been added for this base yet."
+- [x] State plainly that a Clash of Clans share link does not carry the defending troops, so the presets are never presented as a reading of this layout's Clan Castle.
+- [x] Draw troop icons as original geometric glyphs from the app palette; no third-party troop artwork is bundled or hotlinked.
+- [x] Record the six dataset sources in `assets/data/catalogue_rights.json` under the new `datasetSources` array and acknowledge them in About.
+
+## Settings
+
+- [x] Add the discoverable gear entry to the Home header (key `home-settings`, semantics label "Open settings") without reintroducing a Profile tab or touching the bottom navigation.
+- [x] Build the four sections — Appearance, Catalogue & sync, App behaviour, About Fortiq — each with a heading and a one-line explanation instead of a flat switch list.
+- [x] Persist every preference under `fortiq.settings.v1` and apply it through a single `ValueListenableBuilder<AppSettings>` in `FortiqApp`.
+- [x] Implement the real catalogue facts: current source, base count, last successful sync, sync status, network state, preview-cache and temporary-file sizes, refresh, clear cached images, clear temporary files (both with confirmation).
+- [x] Keep favourites, collections and imported previews out of every cache-clearing path.
+- [x] Show no notification controls: the app has no notification service.
+- [x] Implement only preferences the app really honours — haptics, confirm before opening external links, preview image quality, default Explore sorting, default village, reduced motion, restore defaults.
+- [x] Build the About screen with the app logo, version, build number, developer (`mir-majid01`), the GitHub profile and repository links, per-package licences, dataset credits, the unofficial fan-content disclaimer and the no-affiliation notice.
+
+## Final verification and delivery — third pass (2026-12-03)
+
+- [x] `flutter analyze --no-fatal-infos`: exit 0, **0 errors, 0 warnings** (113 info-level diagnostics only).
+- [x] Full `flutter test`: **294 tests green**, including the golden captures. The goldens were re-captured because the Home header now carries the Settings gear and the Detail screen now carries the Base Intelligence and Defending Clan Castle sections. The later light-theme polish changes only colours that are identical in dark mode, so no golden moved.
+- [x] New suites: `test/base_intelligence_test.dart` (8), `test/clan_castle_test.dart` (10), `test/settings_test.dart` (25), generated `test/theme_contract_test.dart` (4).
+- [x] Fix the catalogue load so it no longer waits on the preference store: the sync timestamp is published in memory immediately and the disk write is best-effort in the background.
+- [x] Fix the preference restore so it no longer undoes an in-session village/hall/sort choice.
+- [x] Add the missing `SharedPreferences.setMockInitialValues({})` to the five suites that drive the app state without a preference mock.
+- [x] Extend `.github/scripts/verify_apk.py` to require the packaged `base_intelligence.json` and `clan_castle_defence.json`, to reject an intelligence entry without a verification status or a design explanation, and to recompute every Clan Castle housing total against the verified capacity (heroes are checked separately: no housing space, never in the roster, never in a composition).
+- [x] Android debug build: **170,755,546 bytes**, SHA-256 `7eaa033515488253a070caedbfab98b59b9881f33d845fa59aa1bf30f5fabd82`; `verify_apk.py` passes with 5,345 catalogue bases, 2 cleared sources, 56 curated intelligence entries, 22 Clan Castle compositions, 49 standard troops and 6 heroes.
+- [x] Add the real issue tracker (`https://github.com/mir-majid01/fortiq/issues`) to About, so "report an incorrect listing" has a destination that actually exists.
+- [x] Coverage actually shipped — **56** bases carry reviewed intelligence (9 FWA "Rising Dawn" layouts + 47 creator-published defensive compositions, all "Fortiq reviewed" with a design explanation); **165** further catalogue bases carry a specific upstream anti-star/air/everything tag, so they show a derived defensive priority and resisted strategy; the remaining bases show "Unavailable". Clan Castle: **22** compositions (20 source-published, 2 Fortiq-inferred) covering TH 3, 4, 5, 6, 7, 8, 13, 15 and 17; every other hall shows the empty-state string.
+- [ ] Publish the third-pass build: the repository copy is synced, but the commit, the CI run and the private test release are the owner's call.
 
 ## Final verification and delivery
 

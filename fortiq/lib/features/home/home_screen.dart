@@ -2,7 +2,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_emblem.dart';
 import '../../core/icons/fortiq_icons.dart';
@@ -15,6 +15,7 @@ import '../../core/widgets/state_scope.dart';
 import '../../data/models/base_layout.dart';
 import '../../features/base_preview/layout_preview.dart';
 import '../base_detail/base_detail_screen.dart';
+import '../settings/settings_screen.dart';
 import '../shared/placeholder_tab.dart';
 import 'widgets/featured_base_card.dart';
 import 'widgets/trending_card.dart';
@@ -76,8 +77,42 @@ class _HomeHeader extends StatelessWidget {
         children: [
           const FortiqEmblem(width: 23, height: 29),
           const SizedBox(width: 8),
-          Text('FORTIQ', style: AppTypography.brand(15)),
+          Text('FORTIQ', style: context.typography.brand(15)),
           const Spacer(),
+          Semantics(
+            key: const Key('home-settings'),
+            container: true,
+            excludeSemantics: true,
+            button: true,
+            label: 'Open settings',
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Center(
+                child: Material(
+                  color: context.palette.card,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => Navigator.of(context).push(
+                      SettingsScreen.route(),
+                    ),
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Center(
+                        child: FortiqIcon(
+                          FortiqIcons.settings,
+                          size: 19,
+                          color: context.palette.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           Semantics(
             key: const Key('home-updates'),
             container: true,
@@ -89,7 +124,7 @@ class _HomeHeader extends StatelessWidget {
               height: 44,
               child: Center(
                 child: Material(
-                  color: AppColors.card,
+                  color: context.palette.card,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
@@ -112,7 +147,7 @@ class _HomeHeader extends StatelessWidget {
                           FortiqIcon(
                             FortiqIcons.update,
                             size: 19,
-                            color: AppColors.textPrimary,
+                            color: context.palette.textPrimary,
                           ),
                           Positioned(
                             top: 7,
@@ -124,8 +159,8 @@ class _HomeHeader extends StatelessWidget {
                                       ? Container(
                                           width: 6,
                                           height: 6,
-                                          decoration: const BoxDecoration(
-                                            color: AppColors.gold,
+                                          decoration: BoxDecoration(
+                                            color: context.palette.gold,
                                             shape: BoxShape.circle,
                                           ),
                                         )
@@ -157,9 +192,9 @@ class _Greeting extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Good evening, Chief', style: AppTypography.greetingLabel),
+          Text('Good evening, Chief', style: context.typography.greetingLabel),
           const SizedBox(height: 2),
-          Text(state.greetingTitle, style: AppTypography.greetingTitle),
+          Text(state.greetingTitle, style: context.typography.greetingTitle),
         ],
       ),
     );
@@ -185,9 +220,9 @@ class _VillageAndHallSelectors extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.palette.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0x0DFFFFFF)),
+              border: Border.all(color: context.palette.borderHairline),
             ),
             child: Row(
               children: [
@@ -259,20 +294,20 @@ class _VillageAndHallSelectors extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color:
-                      selected ? AppColors.segmentSelected : Colors.transparent,
+                      selected ? context.palette.segmentSelected : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
                   border: selected
-                      ? Border.all(color: AppColors.borderGoldSoft)
+                      ? Border.all(color: context.palette.borderGoldSoft)
                       : null,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   label,
-                  style: AppTypography.chipUnselected.copyWith(
+                  style: context.typography.chipUnselected.copyWith(
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: selected
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? context.palette.textPrimary
+                        : context.palette.textSecondary,
                   ),
                 ),
               ),
@@ -299,16 +334,16 @@ class _BuilderHallEmptyState extends StatelessWidget {
         key: const Key('builder-hall-empty'),
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: context.palette.card,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.palette.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'No ${state.village.hallName} ${state.hallLevel} layouts yet',
-              style: AppTypography.sectionTitle,
+              style: context.typography.sectionTitle,
             ),
             const SizedBox(height: 8),
             Text(
@@ -316,14 +351,14 @@ class _BuilderHallEmptyState extends StatelessWidget {
               '${state.village.hallName} ${state.hallLevel} share links yet. '
               'Fortiq only ships layouts with an official Supercell link, so '
               'this hall stays empty instead of showing another hall.',
-              style: AppTypography.cardSubtitle.copyWith(height: 1.5),
+              style: context.typography.cardSubtitle.copyWith(height: 1.5),
             ),
             const SizedBox(height: 14),
             TextButton(
               onPressed: () => state.openExploreFromHome(allHalls: true),
               child: Text(
                 'Browse all Builder Base layouts',
-                style: AppTypography.sectionAction.copyWith(fontSize: 14),
+                style: context.typography.sectionAction.copyWith(fontSize: 14),
               ),
             ),
           ],
@@ -385,15 +420,15 @@ class _CategoryPill extends StatelessWidget {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.palette.card,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.palette.border),
       ),
       child: Row(
         children: [
-          FortiqIcon(paths, size: 18, color: AppColors.gold),
+          FortiqIcon(paths, size: 18, color: context.palette.gold),
           const SizedBox(width: 9),
-          Text(name, style: AppTypography.categoryChip),
+          Text(name, style: context.typography.categoryChip),
         ],
       ),
     );
@@ -529,7 +564,7 @@ class _RecentItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -540,7 +575,7 @@ class _RecentItem extends StatelessWidget {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0x0DFFFFFF)),
+                  border: Border.all(color: context.palette.borderHairline),
                 ),
                 child: Row(
                   children: [
@@ -559,19 +594,19 @@ class _RecentItem extends StatelessWidget {
                         children: [
                           Text(
                             base.name,
-                            style: AppTypography.cardTitle,
+                            style: context.typography.cardTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 3),
                           Text(
                             '${base.hallBadge} · ${base.categoriesLabel} · ${base.creatorHandle}',
-                            style: AppTypography.cardSubtitle,
+                            style: context.typography.cardSubtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 3),
-                          Text(base.updatedText, style: AppTypography.cardTime),
+                          Text(base.updatedText, style: context.typography.cardTime),
                         ],
                       ),
                     ),
@@ -605,18 +640,18 @@ class _RecentItem extends StatelessWidget {
                               width: 40,
                               height: 40,
                               child: Material(
-                                color: AppColors.card,
+                                color: context.palette.card,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                  side: const BorderSide(
-                                    color: AppColors.borderStrong,
+                                  side: BorderSide(
+                                    color: context.palette.borderStrong,
                                   ),
                                 ),
-                                child: const Center(
+                                child:  Center(
                                   child: FortiqIcon(
                                     FortiqIcons.external,
                                     size: 17,
-                                    color: AppColors.textPrimary,
+                                    color: context.palette.textPrimary,
                                   ),
                                 ),
                               ),

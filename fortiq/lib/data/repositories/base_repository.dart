@@ -8,6 +8,12 @@ abstract class BaseRepository {
   /// Every rights-cleared base visible to the app.
   Future<List<BaseLayout>> loadAll();
 
+  /// Discards any cached catalogue so the next [loadAll] re-reads the source.
+  ///
+  /// Sources that cannot be re-read simply keep their current data; the
+  /// default implementation is a no-op so custom repositories stay valid.
+  Future<void> refresh() async {}
+
   /// True after a successful load when no publishable entries are available.
   bool get isCatalogueUnavailable => false;
 

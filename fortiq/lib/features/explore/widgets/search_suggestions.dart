@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_palette.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/icons/fortiq_icons.dart';
 import '../../../core/widgets/state_scope.dart';
@@ -25,7 +25,7 @@ class SearchSuggestions extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Material(
-        color: AppColors.surface,
+        color: context.palette.surface,
         elevation: 8,
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
@@ -50,13 +50,13 @@ class SearchSuggestions extends StatelessWidget {
                       FortiqIcon(
                         FortiqIcons.search,
                         size: 15,
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           suggestion,
-                          style: AppTypography.resultName,
+                          style: context.typography.resultName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

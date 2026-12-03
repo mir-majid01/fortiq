@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/badges.dart';
@@ -32,9 +32,9 @@ class CollectionsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 2),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text('Collections', style: AppTypography.screenTitle),
+           Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text('Collections', style: context.typography.screenTitle),
           ),
           const SizedBox(height: 14),
           Expanded(
@@ -72,7 +72,7 @@ class _SavedBaseCard extends StatelessWidget {
       key: ValueKey('collections-base-${base.id}'),
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -83,7 +83,7 @@ class _SavedBaseCard extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.palette.border),
             ),
             child: Row(
               children: [
@@ -102,13 +102,13 @@ class _SavedBaseCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(base.name,
-                          style: AppTypography.cardTitle,
+                          style: context.typography.cardTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 3),
                       Text(
                         '${base.hallBadge} · ${base.categoriesLabel}',
-                        style: AppTypography.cardSubtitle,
+                        style: context.typography.cardSubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -139,14 +139,14 @@ class _UnavailableBaseCard extends StatelessWidget {
       key: ValueKey<String>('collections-unavailable-$id'),
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(14),
         child: Container(
           height: 88,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.palette.border),
           ),
           child: Row(
             children: [
@@ -154,14 +154,14 @@ class _UnavailableBaseCard extends StatelessWidget {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: AppColors.card,
+                  color: context.palette.card,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
                   child: FortiqIcon(
                     FortiqIcons.navCollections,
                     size: 24,
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                 ),
               ),
@@ -171,11 +171,11 @@ class _UnavailableBaseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('Unavailable base', style: AppTypography.cardTitle),
+                    Text('Unavailable base', style: context.typography.cardTitle),
                     const SizedBox(height: 3),
                     Text(
                       'Saved ID: $id',
-                      style: AppTypography.cardSubtitle,
+                      style: context.typography.cardSubtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

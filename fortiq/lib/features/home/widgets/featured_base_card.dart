@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_palette.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/widgets/badges.dart';
 import '../../../core/widgets/buttons.dart';
@@ -23,7 +23,7 @@ class FeaturedBaseCard extends StatelessWidget {
     final favorited = state.isFavorite(base.id);
 
     return Material(
-      color: AppColors.card,
+      color: context.palette.card,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -32,22 +32,22 @@ class FeaturedBaseCard extends StatelessWidget {
           height: 300,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.palette.border),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(15),
             child: Stack(
               children: [
                 Positioned.fill(child: LayoutPreview(base: base)),
-                const Positioned.fill(
+                 Positioned.fill(
                   child: PreviewScrim(
                     colors: [
-                      AppColors.previewScrim40,
+                      context.palette.previewScrim40,
                       Colors.transparent,
-                      AppColors.previewScrim50,
-                      AppColors.previewScrim94,
+                      context.palette.previewScrim50,
+                      context.palette.previewScrim94,
                     ],
-                    stops: [0.0, 0.26, 0.58, 1.0],
+                    stops: const [0.0, 0.26, 0.58, 1.0],
                   ),
                 ),
                 Positioned(
@@ -75,7 +75,7 @@ class FeaturedBaseCard extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               base.name,
-                              style: AppTypography.featuredTitle,
+                              style: context.typography.featuredTitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -84,7 +84,7 @@ class FeaturedBaseCard extends StatelessWidget {
                               // The reference surfaces the distinctive tag
                               // ("Anti 3 Star · by Kaiden").
                               '${base.categories.isEmpty ? 'Unclassified' : base.categories.last} · ${base.creatorHandle}',
-                              style: AppTypography.featuredSubtle,
+                              style: context.typography.featuredSubtle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -123,8 +123,8 @@ class _FreshnessLine extends StatelessWidget {
         Container(
           width: 6,
           height: 6,
-          decoration: const BoxDecoration(
-            color: AppColors.success,
+          decoration: BoxDecoration(
+            color: context.palette.success,
             shape: BoxShape.circle,
           ),
         ),
@@ -132,7 +132,7 @@ class _FreshnessLine extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            style: AppTypography.freshnessLabel,
+            style: context.typography.freshnessLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

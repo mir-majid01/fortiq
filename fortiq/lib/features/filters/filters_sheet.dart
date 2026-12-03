@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/buttons.dart';
@@ -77,10 +77,10 @@ class _FiltersSheetState extends State<FiltersSheet> {
       margin: EdgeInsets.only(
         top: MediaQuery.of(context).padding.top + 8 + kToolbarHeight,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        border: Border(top: BorderSide(color: AppColors.borderStrong)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: context.palette.borderStrong)),
       ),
       child: Column(
         children: [
@@ -96,7 +96,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.chipInactive,
+                        color: context.palette.chipInactive,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -104,7 +104,7 @@ class _FiltersSheetState extends State<FiltersSheet> {
                   const SizedBox(height: 14),
                   Row(
                     children: [
-                      Text('Filters', style: AppTypography.filtersTitle),
+                      Text('Filters', style: context.typography.filtersTitle),
                       const Spacer(),
                       _CloseButton(onTap: () => Navigator.of(context).pop()),
                     ],
@@ -117,8 +117,8 @@ class _FiltersSheetState extends State<FiltersSheet> {
                       selected: isHome ? 0 : 1,
                       onSelect: (i) => setState(() =>
                           _d.village = i == 0 ? Village.home : Village.builder),
-                      containerColor: AppColors.card,
-                      selectedColor: AppColors.segmentSelectedSheet,
+                      containerColor: context.palette.card,
+                      selectedColor: context.palette.segmentSelectedSheet,
                       showContainerBorder: false,
                     ),
                   ),
@@ -180,8 +180,8 @@ class _FiltersSheetState extends State<FiltersSheet> {
                       onSelect: (i) =>
                           setState(() => _d.freshness = Freshness.values[i]),
                       height: 36,
-                      containerColor: AppColors.card,
-                      selectedColor: AppColors.segmentSelectedSheet,
+                      containerColor: context.palette.card,
+                      selectedColor: context.palette.segmentSelectedSheet,
                       showContainerBorder: false,
                     ),
                   ),
@@ -201,9 +201,9 @@ class _FiltersSheetState extends State<FiltersSheet> {
             minimum: const EdgeInsets.only(bottom: 30),
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: context.palette.surface,
+                border: Border(top: BorderSide(color: context.palette.border)),
               ),
               child: Row(
                 children: [
@@ -245,7 +245,7 @@ class _Group extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppTypography.filterGroup),
+          Text(label, style: context.typography.filterGroup),
           const SizedBox(height: 10),
           child,
         ],
@@ -273,18 +273,18 @@ class _VerifiedRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: context.palette.card,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
             FortiqIcon(FortiqIcons.shieldCheck,
-                size: 18, color: AppColors.success),
+                size: 18, color: context.palette.success),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'Verified builders only',
-                style: AppTypography.switchLabel,
+                style: context.typography.switchLabel,
                 maxLines: 2,
               ),
             ),
@@ -318,19 +318,19 @@ class _CloseButton extends StatelessWidget {
           child: ExpandedTapArea.toTarget(
             size: 36,
             child: Material(
-              color: AppColors.card,
+              color: context.palette.card,
               borderRadius: BorderRadius.circular(10),
               child: InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(10),
-                child: const SizedBox(
+                child:  SizedBox(
                   width: 36,
                   height: 36,
                   child: Center(
                     child: FortiqIcon(
                       FortiqIcons.close,
                       size: 17,
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ),

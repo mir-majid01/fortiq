@@ -68,6 +68,14 @@ class ClashBasesCatalogRepository implements BaseRepository {
     return _cache!;
   }
 
+  /// Drops the in-memory catalogue so the next [loadAll] re-reads the
+  /// bundled asset and rebuilds the recent-selection index.
+  @override
+  Future<void> refresh() async {
+    _cache = null;
+    _recent = null;
+  }
+
   static String _sourceId(Map<String, Object?> record) {
     final value = record['source_id'];
     if (value == null) return defaultSourceId;

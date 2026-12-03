@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/buttons.dart';
@@ -123,7 +123,7 @@ class _ExpandedBasePreviewState extends State<ExpandedBasePreview>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.palette.background,
         body: Stack(
           children: [
             // Square preview, centred, pinch/double-tap zoom.
@@ -163,12 +163,12 @@ class _ExpandedBasePreviewState extends State<ExpandedBasePreview>
                       Text(
                         widget.title!,
                         style:
-                            AppTypography.sectionTitle.copyWith(fontSize: 18),
+                            context.typography.sectionTitle.copyWith(fontSize: 18),
                       ),
                     const SizedBox(height: 6),
                     Text(
                       'Pinch or double-tap to zoom',
-                      style: AppTypography.cardSubtitle,
+                      style: context.typography.cardSubtitle,
                     ),
                   ],
                 ),
@@ -188,10 +188,10 @@ class _ExpandedBasePreviewState extends State<ExpandedBasePreview>
                       OverlayIconButton(
                         label: 'Close expanded preview',
                         size: 40,
-                        color: AppColors.controlBackdrop,
+                        color: context.palette.controlBackdrop,
                         onTap: () => Navigator.of(context).pop(),
                         child: FortiqIcon(FortiqIcons.close,
-                            size: 18, color: AppColors.textPrimary),
+                            size: 18, color: context.palette.textPrimary),
                       ),
                       const Spacer(),
                       Semantics(
@@ -203,10 +203,10 @@ class _ExpandedBasePreviewState extends State<ExpandedBasePreview>
                         child: OverlayIconButton(
                           label: 'Zoom in',
                           size: 40,
-                          color: AppColors.controlBackdrop,
+                          color: context.palette.controlBackdrop,
                           onTap: _zoomIn,
                           child: FortiqIcon(FortiqIcons.plus,
-                              size: 18, color: AppColors.textPrimary),
+                              size: 18, color: context.palette.textPrimary),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -219,10 +219,10 @@ class _ExpandedBasePreviewState extends State<ExpandedBasePreview>
                         child: OverlayIconButton(
                           label: 'Reset zoom',
                           size: 40,
-                          color: AppColors.controlBackdrop,
+                          color: context.palette.controlBackdrop,
                           onTap: _resetZoom,
                           child: FortiqIcon(FortiqIcons.expand,
-                              size: 16, color: AppColors.textPrimary),
+                              size: 16, color: context.palette.textPrimary),
                         ),
                       ),
                     ],

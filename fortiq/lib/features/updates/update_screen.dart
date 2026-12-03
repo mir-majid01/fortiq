@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/buttons.dart';
@@ -20,17 +20,17 @@ class UpdateScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.palette.background,
         appBar: AppBar(
-          backgroundColor: AppColors.background,
-          foregroundColor: AppColors.textPrimary,
+          backgroundColor: context.palette.background,
+          foregroundColor: context.palette.textPrimary,
           elevation: 0,
-          title: Text('App updates', style: AppTypography.screenTitle),
+          title: Text('App updates', style: context.typography.screenTitle),
           leading: IconButton(
             tooltip: 'Back',
             onPressed: () => Navigator.of(context).pop(),
-            icon: const FortiqIcon(FortiqIcons.chevronLeft,
-                size: 20, color: AppColors.textPrimary),
+            icon:  FortiqIcon(FortiqIcons.chevronLeft,
+                size: 20, color: context.palette.textPrimary),
           ),
         ),
         body: SafeArea(
@@ -45,29 +45,29 @@ class UpdateScreen extends StatelessWidget {
                 _ReleaseCard(update: update),
                 const SizedBox(height: 16),
                 Card(
-                  color: AppColors.card,
+                  color: context.palette.card,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: AppColors.border),
+                    side: BorderSide(color: context.palette.border),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Patch notes', style: AppTypography.sectionTitle),
+                        Text('Patch notes', style: context.typography.sectionTitle),
                         const SizedBox(height: 12),
                         MarkdownBody(
                           data: update.notes.trim().isEmpty
                               ? 'No patch notes were provided.'
                               : update.notes,
                           styleSheet: MarkdownStyleSheet(
-                            p: AppTypography.cardSubtitle.copyWith(height: 1.5),
-                            h1: AppTypography.sectionTitle,
-                            h2: AppTypography.sectionTitle,
-                            h3: AppTypography.cardTitle,
-                            listBullet: AppTypography.cardSubtitle,
-                            code: AppTypography.statLabel,
+                            p: context.typography.cardSubtitle.copyWith(height: 1.5),
+                            h1: context.typography.sectionTitle,
+                            h2: context.typography.sectionTitle,
+                            h3: context.typography.cardTitle,
+                            listBullet: context.typography.cardSubtitle,
+                            code: context.typography.statLabel,
                           ),
                         ),
                       ],
@@ -95,29 +95,29 @@ class _CurrentVersionCard extends StatelessWidget {
     final version = controller.installedVersion ?? 'Unknown';
     final build = controller.installedBuild;
     return Card(
-      color: AppColors.surface,
+      color: context.palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.palette.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            FortiqIcon(FortiqIcons.update, size: 24, color: AppColors.gold),
+            FortiqIcon(FortiqIcons.update, size: 24, color: context.palette.gold),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Installed version', style: AppTypography.statLabel),
+                  Text('Installed version', style: context.typography.statLabel),
                   const SizedBox(height: 4),
                   Text('Fortiq $version${build == null ? '' : ' ($build)'}',
-                      style: AppTypography.cardTitle),
+                      style: context.typography.cardTitle),
                   if (controller.lastChecked case final checked?) ...[
                     const SizedBox(height: 4),
                     Text('Last checked ${_date(checked)}',
-                        style: AppTypography.cardTime),
+                        style: context.typography.cardTime),
                   ],
                 ],
               ),
@@ -139,20 +139,20 @@ class _StatusCard extends StatelessWidget {
     final controller = this.controller;
     final progress = controller.progress;
     return Card(
-      color: AppColors.card,
+      color: context.palette.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.palette.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_title(controller.status), style: AppTypography.sectionTitle),
+            Text(_title(controller.status), style: context.typography.sectionTitle),
             const SizedBox(height: 6),
             Text(_message(controller.status, controller.supportsApk),
-                style: AppTypography.cardSubtitle.copyWith(height: 1.5)),
+                style: context.typography.cardSubtitle.copyWith(height: 1.5)),
             if (controller.status == UpdateStatus.downloading ||
                 controller.status == UpdateStatus.verifying) ...[
               const SizedBox(height: 14),
@@ -163,8 +163,8 @@ class _StatusCard extends StatelessWidget {
                       ? null
                       : progress?.fraction,
                   minHeight: 6,
-                  color: AppColors.gold,
-                  backgroundColor: AppColors.border,
+                  color: context.palette.gold,
+                  backgroundColor: context.palette.border,
                 ),
               ),
               const SizedBox(height: 8),
@@ -175,14 +175,14 @@ class _StatusCard extends StatelessWidget {
                         '${_bytes(progress.totalBytes)} · '
                         '${_speed(progress.bytesPerSecond)}'
                         '${progress.eta == null ? '' : ' · ETA ${_duration(progress.eta!)}'}',
-                style: AppTypography.statLabel,
+                style: context.typography.statLabel,
               ),
             ],
             if (controller.error case final error?) ...[
               const SizedBox(height: 10),
               Text(error.message,
-                  style: AppTypography.cardSubtitle
-                      .copyWith(color: AppColors.error)),
+                  style: context.typography.cardSubtitle
+                      .copyWith(color: context.palette.error)),
             ],
           ],
         ),
@@ -235,20 +235,20 @@ class _ReleaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.surface,
+      color: context.palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.palette.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Latest release', style: AppTypography.statLabel),
+            Text('Latest release', style: context.typography.statLabel),
             const SizedBox(height: 4),
             Text('Fortiq ${update.versionName}',
-                style: AppTypography.cardTitle),
+                style: context.typography.cardTitle),
             const SizedBox(height: 8),
             _Detail(label: 'Published', value: _date(update.publishedAt)),
             _Detail(label: 'APK size', value: _bytes(update.apkSize)),
@@ -280,8 +280,8 @@ class _Detail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-              width: 76, child: Text(label, style: AppTypography.statLabel)),
-          Expanded(child: Text(value, style: AppTypography.cardSubtitle)),
+              width: 76, child: Text(label, style: context.typography.statLabel)),
+          Expanded(child: Text(value, style: context.typography.cardSubtitle)),
         ],
       ),
     );

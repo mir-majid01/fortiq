@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 
 /// Circular initial avatar (Home header 40px, Detail creator 28px).
@@ -22,14 +22,14 @@ class CreatorAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.palette.card,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.borderEmphasis),
+        border: Border.all(color: context.palette.borderEmphasis),
       ),
       alignment: Alignment.center,
       child: Text(
         initial,
-        style: AppTypography.avatarInitial(fontSize ?? (size > 34 ? 14 : 12)),
+        style: context.typography.avatarInitial(fontSize ?? (size > 34 ? 14 : 12)),
       ),
     );
   }

@@ -370,4 +370,7 @@ class _TestRepository implements BaseRepository {
 
   @override
   bool get isCatalogueUnavailable => false;
+
+  @override
+  Future<void> refresh() async {}
 }

@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../data/models/base_layout.dart';
 import '../icons/fortiq_icons.dart';
+import '../services/external_links.dart';
 import 'buttons.dart';
 
 /// Integrations around the official Clash of Clans layout deep link
@@ -22,16 +23,14 @@ abstract final class GameActions {
       await _showLinkFallback(context, base);
       return;
     }
-    var launched = false;
-    try {
-      launched = await launchUrl(
-        Uri.parse(link),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      launched = false;
-    }
-    if (!launched && context.mounted) {
+    final result = await ExternalLinks.open(
+      context,
+      Uri.parse(link),
+      title: 'Open in Clash of Clans?',
+      message: 'This opens the official layout link (${Uri.parse(link).host}) '
+          'in Clash of Clans or your browser.',
+    );
+    if (result == ExternalLinkResult.failed && context.mounted) {
       _showLaunchRecovery(context, base);
     }
   }
@@ -83,8 +82,8 @@ abstract final class GameActions {
     final link = base.gameLink!;
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
-      barrierColor: AppColors.scrim.withValues(alpha: 0.86),
+      backgroundColor: context.palette.surface,
+      barrierColor: context.palette.scrim.withValues(alpha: 0.86),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -96,11 +95,11 @@ abstract final class GameActions {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Could not open Clash of Clans',
-                  style: AppTypography.filtersTitle),
+                  style: context.typography.filtersTitle),
               const SizedBox(height: 8),
               Text(
                 'The game may not be installed. You can open the official layout link in a browser, copy it, or get the game from Supercell.',
-                style: AppTypography.verifiedLine.copyWith(height: 1.5),
+                style: context.typography.verifiedLine.copyWith(height: 1.5),
               ),
               const SizedBox(height: 16),
               SizedBox(
@@ -155,8 +154,8 @@ abstract final class GameActions {
   static Future<void> _showLinkFallback(BuildContext context, BaseLayout base) {
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
-      barrierColor: AppColors.scrim.withValues(alpha: 0.86),
+      backgroundColor: context.palette.surface,
+      barrierColor: context.palette.scrim.withValues(alpha: 0.86),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -167,13 +166,13 @@ abstract final class GameActions {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Open in Game', style: AppTypography.filtersTitle),
+              Text('Open in Game', style: context.typography.filtersTitle),
               const SizedBox(height: 10),
               Text(
                 base.isSample
                     ? 'This is a placeholder base from the design sample and has no in-game layout link yet. Real catalogue entries include official link.clashofclans.com deep links.'
                     : 'No in-game layout link is available for this base right now.',
-                style: AppTypography.verifiedLine.copyWith(height: 1.5),
+                style: context.typography.verifiedLine.copyWith(height: 1.5),
               ),
               const SizedBox(height: 18),
               SizedBox(
@@ -196,8 +195,8 @@ abstract final class GameActions {
 Future<void> showNotificationsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: AppColors.surface,
-    barrierColor: AppColors.scrim.withValues(alpha: 0.86),
+    backgroundColor: context.palette.surface,
+    barrierColor: context.palette.scrim.withValues(alpha: 0.86),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -211,18 +210,18 @@ Future<void> showNotificationsSheet(BuildContext context) {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.chipInactive,
+                color: context.palette.chipInactive,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 20),
-            FortiqIcon(FortiqIcons.bell, size: 26, color: AppColors.gold),
+            FortiqIcon(FortiqIcons.bell, size: 26, color: context.palette.gold),
             const SizedBox(height: 12),
-            Text("You're all caught up", style: AppTypography.screenTitle),
+            Text("You're all caught up", style: context.typography.screenTitle),
             const SizedBox(height: 6),
             Text(
               'Fresh drops and creator activity will land here.',
-              style: AppTypography.cardSubtitle,
+              style: context.typography.cardSubtitle,
             ),
           ],
         ),

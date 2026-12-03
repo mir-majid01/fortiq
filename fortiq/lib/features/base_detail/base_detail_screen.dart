@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/badges.dart';
@@ -12,6 +12,8 @@ import '../../core/widgets/state_scope.dart';
 import '../../data/models/base_layout.dart';
 import '../base_preview/layout_preview.dart';
 import 'expanded_base_preview.dart';
+import 'widgets/base_intelligence_section.dart';
+import 'widgets/clan_castle_section.dart';
 
 /// Base detail — full-bleed 470px preview with top/bottom scrims, floating
 /// back/share/favourite/zoom actions, metadata block, fixed bottom bar with
@@ -40,19 +42,19 @@ class BaseDetailScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             FortiqIcon(FortiqIcons.starFilled,
-                size: 12, filled: true, color: AppColors.gold),
+                size: 12, filled: true, color: context.palette.gold),
             const SizedBox(width: 4),
             Text(base.rating!.toStringAsFixed(1),
-                style: AppTypography.statStrong),
+                style: context.typography.statStrong),
           ],
         ),
       if (base.copies != null)
-        Text(base.copiesLabel(), style: AppTypography.statLabel),
+        Text(base.copiesLabel(), style: context.typography.statLabel),
       if (base.updatedText != '—')
         Text(
           base.updatedLabel?.replaceFirst('New · ', 'Updated ') ??
               base.updatedText,
-          style: AppTypography.statLabel,
+          style: context.typography.statLabel,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -61,7 +63,7 @@ class BaseDetailScreen extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.palette.background,
         body: Stack(
           children: [
             // Preview + scrims + metadata.
@@ -76,15 +78,15 @@ class BaseDetailScreen extends StatelessWidget {
                         Positioned.fill(
                           child: LayoutPreview(base: base, useFullSize: true),
                         ),
-                        const Positioned.fill(
+                         Positioned.fill(
                           child: PreviewScrim(
                             colors: [
-                              AppColors.previewScrim55,
+                              context.palette.previewScrim55,
                               Colors.transparent,
                               Colors.transparent,
-                              AppColors.background,
+                              context.palette.background,
                             ],
-                            stops: [0.0, 0.20, 0.66, 1.0],
+                            stops: const [0.0, 0.20, 0.66, 1.0],
                           ),
                         ),
                         // Zoom control — reference: right 20, top 396.
@@ -94,10 +96,10 @@ class BaseDetailScreen extends StatelessWidget {
                           child: OverlayIconButton(
                             label: 'Zoom layout',
                             size: 36,
-                            color: AppColors.controlBackdrop,
+                            color: context.palette.controlBackdrop,
                             onTap: () => _openExpanded(context),
                             child: FortiqIcon(FortiqIcons.expand,
-                                size: 16, color: AppColors.textPrimary),
+                                size: 16, color: context.palette.textPrimary),
                           ),
                         ),
                       ],
@@ -121,7 +123,7 @@ class BaseDetailScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        Text(base.name, style: AppTypography.detailTitle),
+                        Text(base.name, style: context.typography.detailTitle),
                         const SizedBox(height: 12),
                         // Creator attribution from the catalogue source.
                         Row(
@@ -141,7 +143,7 @@ class BaseDetailScreen extends StatelessWidget {
                                           : base.creator.name.trim().isEmpty
                                               ? 'Source unavailable'
                                               : base.creator.name,
-                                      style: AppTypography.creatorName,
+                                      style: context.typography.creatorName,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -151,7 +153,7 @@ class BaseDetailScreen extends StatelessWidget {
                                     FortiqIcon(FortiqIcons.check,
                                         size: 13,
                                         strokeWidth: 2.2,
-                                        color: AppColors.success),
+                                        color: context.palette.success),
                                   ],
                                 ],
                               ),
@@ -177,8 +179,17 @@ class BaseDetailScreen extends StatelessWidget {
                         else
                           Text(
                             'Community layout · not independently verified',
-                            style: AppTypography.verifiedLine,
+                            style: context.typography.verifiedLine,
                           ),
+                        const SizedBox(height: 16),
+                        BaseIntelligenceSection(
+                          intelligence: state.intelligenceFor(base),
+                        ),
+                        const SizedBox(height: 10),
+                        ClanCastleSection(
+                          base: base,
+                          dataset: state.clanCastleDataset,
+                        ),
                         const SizedBox(height: 130),
                       ],
                     ),
@@ -200,21 +211,21 @@ class BaseDetailScreen extends StatelessWidget {
                       OverlayIconButton(
                         label: 'Back',
                         size: 40,
-                        color: AppColors.controlBackdrop,
+                        color: context.palette.controlBackdrop,
                         onTap: () => Navigator.of(context).pop(),
                         child: FortiqIcon(FortiqIcons.chevronLeft,
-                            size: 20, color: AppColors.textPrimary),
+                            size: 20, color: context.palette.textPrimary),
                       ),
                       const Spacer(),
                       Builder(
                         builder: (shareContext) => OverlayIconButton(
                           label: 'Share base',
                           size: 40,
-                          color: AppColors.controlBackdrop,
+                          color: context.palette.controlBackdrop,
                           onTap: () =>
                               GameActions.shareBase(shareContext, base),
                           child: FortiqIcon(FortiqIcons.share,
-                              size: 18, color: AppColors.textPrimary),
+                              size: 18, color: context.palette.textPrimary),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -237,12 +248,12 @@ class BaseDetailScreen extends StatelessWidget {
               bottom: 0,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 30),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, AppColors.background],
-                    stops: [0.0, 0.30],
+                    colors: [Colors.transparent, context.palette.background],
+                    stops: const [0.0, 0.30],
                   ),
                 ),
                 child: SafeArea(
@@ -267,8 +278,8 @@ class BaseDetailScreen extends StatelessWidget {
                           color: Colors.transparent,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            side: const BorderSide(
-                                color: AppColors.borderEmphasis),
+                            side: BorderSide(
+                                color: context.palette.borderEmphasis),
                           ),
                           child: InkWell(
                             onTap: () => GameActions.copyLink(context, base),
@@ -278,7 +289,7 @@ class BaseDetailScreen extends StatelessWidget {
                               height: 54,
                               child: Center(
                                 child: FortiqIcon(FortiqIcons.copy,
-                                    size: 19, color: AppColors.textCardSubtle),
+                                    size: 19, color: context.palette.textCardSubtle),
                               ),
                             ),
                           ),
@@ -316,7 +327,7 @@ class _MetaChip extends StatelessWidget {
       height: 22,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: gold ? AppColors.goldWash12 : AppColors.card,
+        color: gold ? context.palette.goldWash12 : context.palette.card,
         borderRadius: BorderRadius.circular(6),
       ),
       // Row(min) keeps the chip hugging its label under Wrap constraints.
@@ -326,8 +337,8 @@ class _MetaChip extends StatelessWidget {
           Text(
             label,
             style: gold
-                ? AppTypography.detailChipActive
-                : AppTypography.detailChip,
+                ? context.typography.detailChipActive
+                : context.typography.detailChip,
           ),
         ],
       ),
@@ -342,8 +353,8 @@ class _StatDivider extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Text('|',
-            style: AppTypography.statLabel
-                .copyWith(color: AppColors.chipInactive)),
+            style: context.typography.statLabel
+                .copyWith(color: context.palette.chipInactive)),
       );
 }
 
@@ -356,12 +367,12 @@ class _VerifiedLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        FortiqIcon(FortiqIcons.shieldCheck, size: 14, color: AppColors.success),
+        FortiqIcon(FortiqIcons.shieldCheck, size: 14, color: context.palette.success),
         const SizedBox(width: 7),
         Expanded(
           child: Text(
             'Verified for the current $hall update',
-            style: AppTypography.verifiedLine,
+            style: context.typography.verifiedLine,
           ),
         ),
       ],

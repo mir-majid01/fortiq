@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_palette.dart';
+
 import 'svg_path.dart';
 
 /// The exact stroke-icon paths used by the approved design (24×24 viewBox,
@@ -18,6 +20,7 @@ abstract final class FortiqIcons {
   ];
   static const List<String> chevronDown = ['M6 9l6 6 6-6'];
   static const List<String> chevronLeft = ['M15 5l-7 7 7 7'];
+  static const List<String> chevronRight = ['M9 6l6 6-6 6'];
   static const List<String> sliders = ['M4 6h16M7 12h10M10 18h4'];
   static const List<String> external = [
     'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
@@ -40,6 +43,32 @@ abstract final class FortiqIcons {
   static const List<String> update = [
     'M20 11a8 8 0 1 0-2.3 5.7',
     'M20 4v7h-7',
+  ];
+
+  /// Settings — a six-tooth gear with a round hub, 24×24 viewBox.
+  static const List<String> settings = [
+    'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z',
+    'M19.4 13.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1h-.2a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.2a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z',
+  ];
+
+  /// Info — used by the About section for links and notices.
+  static const List<String> info = [
+    'M12 16v-5M12 8h.01',
+    'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+  ];
+
+  /// Trash — used by the cache-clearing actions in Settings.
+  static const List<String> trash = [
+    'M4 7h16M10 11v6M14 11v6',
+    'M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13',
+    'M9 7V4h6v3',
+  ];
+
+  /// Image — marks the cached-preview entry in Settings.
+  static const List<String> image = [
+    'M4 5h16v14H4z',
+    'M4 16l4-4 3 3 3-4 6 6',
+    'M9 9.5a1 1 0 1 0 0-.01',
   ];
 
   /// Star — reference renders it filled (no stroke).
@@ -88,6 +117,13 @@ class FortiqIcon extends StatelessWidget {
   final double strokeWidth;
   final bool filled;
 
+  /// The colour an icon paints with.
+  ///
+  /// An icon without an explicit colour follows the theme's primary text
+  /// colour, so a white icon can never disappear on a light surface.
+  static Color resolveColor(BuildContext context, Color? color) =>
+      color ?? context.palette.textPrimary;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -96,7 +132,7 @@ class FortiqIcon extends StatelessWidget {
       child: CustomPaint(
         painter: _IconPainter(
           paths: paths,
-          color: color ?? const Color(0xFFF2F4F7),
+          color: FortiqIcon.resolveColor(context, color),
           strokeWidth: strokeWidth,
           filled: filled,
         ),

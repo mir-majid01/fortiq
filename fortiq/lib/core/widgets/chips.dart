@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import 'expanded_tap_area.dart';
 
@@ -34,10 +34,10 @@ class PillChip extends StatelessWidget {
         label: label,
         onTap: onTap,
         child: Material(
-          color: selected ? AppColors.goldWash10 : AppColors.card,
+          color: selected ? context.palette.goldWash10 : context.palette.card,
           shape: StadiumBorder(
             side:
-                BorderSide(color: selected ? AppColors.gold : AppColors.border),
+                BorderSide(color: selected ? context.palette.gold : context.palette.border),
           ),
           child: InkWell(
             onTap: onTap,
@@ -52,8 +52,8 @@ class PillChip extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: AppTypography.chipUnselected.copyWith(
-                      color: selected ? AppColors.gold : AppColors.textPrimary,
+                    style: context.typography.chipUnselected.copyWith(
+                      color: selected ? context.palette.gold : context.palette.textPrimary,
                     ),
                   ),
                 ],
@@ -87,10 +87,10 @@ class HallChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chip = Material(
-      color: selected ? AppColors.goldWash10 : AppColors.card,
+      color: selected ? context.palette.goldWash10 : context.palette.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: selected ? AppColors.gold : AppColors.border),
+        side: BorderSide(color: selected ? context.palette.gold : context.palette.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -102,8 +102,8 @@ class HallChip extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             label,
-            style: AppTypography.chipSelected.copyWith(
-              color: selected ? AppColors.gold : AppColors.textPrimary,
+            style: context.typography.chipSelected.copyWith(
+              color: selected ? context.palette.gold : context.palette.textPrimary,
             ),
           ),
         ),
@@ -136,8 +136,8 @@ class SegmentedToggle extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     this.height = 38,
-    this.containerColor = AppColors.surface,
-    this.selectedColor = AppColors.segmentSelected,
+    this.containerColor,
+    this.selectedColor,
     this.showContainerBorder = true,
     this.selectedFontWeight = FontWeight.w700,
   });
@@ -146,13 +146,20 @@ class SegmentedToggle extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelect;
   final double height;
-  final Color containerColor;
-  final Color selectedColor;
+
+  /// Container fill. Defaults to the shared surface token.
+  final Color? containerColor;
+
+  /// Selected-segment fill. Defaults to the shared segment token.
+  final Color? selectedColor;
   final bool showContainerBorder;
   final FontWeight selectedFontWeight;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final container = containerColor ?? palette.surface;
+    final active = selectedColor ?? palette.segmentSelected;
     final inset = 3.0 + (showContainerBorder ? 1.0 : 0.0);
     final textScaler = MediaQuery.textScalerOf(context);
     return ExpandedTapArea.toTarget(
@@ -168,7 +175,7 @@ class SegmentedToggle extends StatelessWidget {
           for (final option in options) {
             painter.text = TextSpan(
               text: option,
-              style: AppTypography.chipUnselected,
+              style: context.typography.chipUnselected,
             );
             painter.layout();
             widestLabel = math.max(widestLabel, painter.width);
@@ -198,7 +205,7 @@ class SegmentedToggle extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: i == selected
-                        ? selectedColor
+                        ? active
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                   ),
@@ -206,15 +213,15 @@ class SegmentedToggle extends StatelessWidget {
                     options[i],
                     maxLines: 1,
                     style: (i == selected
-                            ? AppTypography.chipSelected
-                            : AppTypography.chipUnselected)
+                            ? context.typography.chipSelected
+                            : context.typography.chipUnselected)
                         .copyWith(
                       fontWeight: i == selected
                           ? selectedFontWeight
                           : FontWeight.w600,
                       color: i == selected
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
+                          ? context.palette.textPrimary
+                          : context.palette.textSecondary,
                     ),
                   ),
                 ),
@@ -237,10 +244,10 @@ class SegmentedToggle extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: containerColor,
+                  color: container,
                   borderRadius: BorderRadius.circular(12),
                   border: showContainerBorder
-                      ? Border.all(color: AppColors.border)
+                      ? Border.all(color: context.palette.border)
                       : null,
                 ),
                 child: scrollable
@@ -306,7 +313,7 @@ class ToggleSwitch extends StatelessWidget {
             width: 44,
             height: 26,
             decoration: BoxDecoration(
-              color: value ? AppColors.success : AppColors.chipInactive,
+              color: value ? context.palette.success : context.palette.chipInactive,
               borderRadius: BorderRadius.circular(13),
             ),
             child: AnimatedAlign(
@@ -316,8 +323,8 @@ class ToggleSwitch extends StatelessWidget {
                 width: 20,
                 height: 20,
                 margin: const EdgeInsets.all(3),
-                decoration: const BoxDecoration(
-                  color: AppColors.background,
+                decoration: BoxDecoration(
+                  color: context.palette.background,
                   shape: BoxShape.circle,
                 ),
               ),

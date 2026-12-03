@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import 'expanded_tap_area.dart';
 
@@ -39,7 +39,7 @@ class SectionHeader extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text('View all', style: AppTypography.sectionAction),
+                child: Text('View all', style: context.typography.sectionAction),
               ),
             ),
           );
@@ -47,7 +47,7 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
-          Text(title, style: AppTypography.sectionTitle),
+          Text(title, style: context.typography.sectionTitle),
           const Spacer(),
           if (dots != null) ...[
             Semantics(
@@ -64,8 +64,8 @@ class SectionHeader extends StatelessWidget {
                       margin: const EdgeInsets.only(right: 4),
                       decoration: BoxDecoration(
                         color: i == activeDot
-                            ? AppColors.gold
-                            : AppColors.chipInactive,
+                            ? context.palette.gold
+                            : context.palette.chipInactive,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
