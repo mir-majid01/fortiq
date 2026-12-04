@@ -376,6 +376,13 @@ destination that actually exists.
   for an 8 GB heap, which kills the Gradle daemon on a 4 GB machine. Build
   with `GRADLE_OPTS='-Dorg.gradle.jvmargs=-Xmx1100m -Dorg.gradle.daemon=false
   -Dkotlin.daemon.jvm.options=-Xmx512m'` instead.
+  Note for local builds on any machine: an **incremental** Gradle build
+  inserts about 33 MB of extra zip padding between the Kotlin metadata
+  entries, so the same source yields a ~204 MB APK instead of the canonical
+  ~170.8 MB one. The content is identical — the same 601 entries with the
+  same compressed sizes — and both pass `verify_apk.py`, but the canonical
+  figure only comes out of a clean build. Run `flutter clean` before a build
+  whose size is going to be published or compared.
 - Published: commit `bb3a636` on `main`, CI run
   [47102386354](https://github.com/mir-majid01/fortiq/actions/runs/47102386354)
   green — analyze, tests, debug APK build, APK rights and integrity
@@ -491,6 +498,58 @@ longer claims troops are chosen at random.
 `.github/scripts/verify_apk.py` repeats the same capacity/level table and the
 live-URL allow-list, and now also fails an APK whose catalogue has dropped
 every source page URL, so a bad APK fails CI rather than shipping.
+
+---
+
+#### 8. Release pass — 2026-12-04: the signed release APK now comes from CI
+
+The long-standing blocker was signing. Every CI run built with the Android
+debug key that the runner generates on the fly, so each build had a different
+signature: a new APK could never install over the previous one, and the
+in-app updater could never move a device forward. A stable release key fixes
+both problems.
+
+**The key.** A 4096-bit RSA keystore was generated with `keytool` (alias
+`fortiq`, 30-year validity, certificate SHA-256
+`2179710947E07C10BB0C77DDAE76AF9BB6DDB962DEF31279934E58F44C9C6C78`). It lives
+outside the repository at
+`C:\Users\HP\AppData\Local\Fortiq\signing\fortiq-release.jks`, with the
+passwords in `fortiq-release-signing.txt` beside it. **Back that file up**:
+losing the keystore means no future APK can update an installed release. The
+same material is held as GitHub Actions secrets on the repository
+(`FORTIQ_RELEASE_KEYSTORE_BASE64`, `FORTIQ_RELEASE_STORE_PASSWORD`,
+`FORTIQ_RELEASE_KEY_PASSWORD`, `FORTIQ_RELEASE_KEY_ALIAS`), so CI can sign
+without anyone handing over a file.
+
+**The build.** `android/app/build.gradle.kts` now reads `android/key.properties`
+— gitignored, written by CI from the secrets — and falls back to the debug key
+when that file is absent, so a plain checkout still produces a runnable
+release APK for `flutter run --release`. CI decodes the keystore, writes the
+properties file, runs `flutter build apk --release`, and then puts the result
+through the same rights/integrity gate as the debug APK.
+
+**The signature check.** `.github/scripts/verify_release_signature.py` requires
+the release certificate to be embedded in the APK and, when `apksigner` is
+available, verifies the signature cryptographically and compares the signer
+digest with the repository variable `FORTIQ_RELEASE_CERT_SHA256`. An APK
+signed with the wrong key fails CI instead of being published.
+
+**The updater.** `UpdateInfo.fromJson` now prefers `app-release.apk` and its
+checksum, falls back to `app-debug.apk` for releases that only published the
+debug asset, and never selects a release APK whose checksum asset is missing.
+The tag therefore attaches both APKs: the signed release build for new
+installations and updates, and the debug build for devices still running a
+build that predates the release asset.
+
+**The version.** `pubspec.yaml` moves from `0.1.1+2` to `0.2.0+20`. The
+updater derives the build number from the `+N` suffix of the release tag, so
+the release is tagged `v0.2.0+20`.
+
+**One consequence to know.** The release APK is signed with the release key and
+the installed build is signed with the debug key, so the release cannot be
+installed over it — Android refuses the signature change. The device needs one
+`adb uninstall com.fortiq.fortiq` before the release build is installed. Every
+release after that upgrades cleanly.
 
 ---
 

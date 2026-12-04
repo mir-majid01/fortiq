@@ -58,6 +58,24 @@ Map<String, dynamic> releaseJson({
   };
 }
 
+const _releaseApkUrl =
+    'https://github.com/mir-majid01/fortiq/releases/download/v1.2.3/app-release.apk';
+
+/// The pair of assets a CI release build publishes alongside the debug APK.
+List<Map<String, dynamic>> releaseAssets() => [
+      {
+        'name': 'app-release.apk',
+        'size': 7,
+        'browser_download_url': _releaseApkUrl,
+        'digest': 'sha256:$_defDigest',
+      },
+      {
+        'name': 'app-release.apk.sha256',
+        'size': 84,
+        'browser_download_url': '$_releaseApkUrl.sha256',
+      },
+    ];
+
 PackageInfo packageInfo({String version = '1.2.2', String build = '3'}) {
   return PackageInfo(
     appName: 'Fortiq',
@@ -120,6 +138,47 @@ Future<void> expectUpdateFailure(
 
 void main() {
   group('UpdateService', () {
+    test('prefers the release-signed APK and its checksum when published',
+        () async {
+      final json = releaseJson();
+      (json['assets'] as List).addAll(releaseAssets());
+      final service = serviceWith(StubAdapter((_) async => jsonResponse(json)));
+
+      final result = await service.checkLatest();
+
+      expect(result.latest.apkName, 'app-release.apk');
+      expect(result.latest.apkSize, 7);
+      expect(result.latest.apkUrl, _releaseApkUrl);
+      expect(result.latest.checksumUrl, '$_releaseApkUrl.sha256');
+      expect(result.latest.apkSha256, _defDigest);
+    });
+
+    test('parses a release that publishes only the release-signed APK',
+        () async {
+      final json = releaseJson(includeApk: false, includeChecksum: false);
+      (json['assets'] as List).addAll(releaseAssets());
+      final service = serviceWith(StubAdapter((_) async => jsonResponse(json)));
+
+      final result = await service.checkLatest();
+
+      expect(result.latest.apkName, 'app-release.apk');
+      expect(result.latest.apkUrl, _releaseApkUrl);
+      expect(result.latest.checksumUrl, '$_releaseApkUrl.sha256');
+    });
+
+    test('keeps the debug APK when the release asset has no checksum',
+        () async {
+      final json = releaseJson();
+      (json['assets'] as List).add(releaseAssets().first);
+      final service = serviceWith(StubAdapter((_) async => jsonResponse(json)));
+
+      final result = await service.checkLatest();
+
+      expect(result.latest.apkName, 'app-debug.apk');
+      expect(result.latest.apkUrl, _apkUrl);
+      expect(result.latest.checksumUrl, _checksumUrl);
+    });
+
     test('uses the stable endpoint and parses a complete valid release',
         () async {
       final adapter = StubAdapter((_) async => jsonResponse(releaseJson()));

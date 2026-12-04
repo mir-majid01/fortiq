@@ -1,7 +1,21 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Release signing comes from android/key.properties, which is gitignored and
+// written by CI from the FORTIQ_RELEASE_* secrets. A checkout without it still
+// builds a release APK signed with the debug key, so `flutter run --release`
+// keeps working for contributors who do not hold the release key.
+val releaseProperties = Properties()
+val releasePropertiesFile = rootProject.file("key.properties")
+val hasReleaseSigning = releasePropertiesFile.exists()
+if (hasReleaseSigning) {
+    FileInputStream(releasePropertiesFile).use { releaseProperties.load(it) }
 }
 
 android {
@@ -29,11 +43,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                keyAlias = releaseProperties.getProperty("keyAlias")
+                keyPassword = releaseProperties.getProperty("keyPassword")
+                storeFile = releaseProperties.getProperty("storeFile")?.let(::file)
+                storePassword = releaseProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                // No release key in this checkout: fall back to the debug key
+                // rather than producing an unsigned, uninstallable APK.
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

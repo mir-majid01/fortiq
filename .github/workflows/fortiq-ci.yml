@@ -69,6 +69,70 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # The release APK is signed with the stable Fortiq release key, so one
+      # release can install over the previous one. The key never leaves the
+      # repository secrets.
+      - name: Prepare release signing
+        id: release_signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FORTIQ_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.FORTIQ_RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.FORTIQ_RELEASE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FORTIQ_RELEASE_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release signing secrets are not configured; the release APK is not built."
+            exit 0
+          fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/fortiq-release.jks"
+          {
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=$RUNNER_TEMP/fortiq-release.jks"
+          } > android/key.properties
+          chmod 600 android/key.properties "$RUNNER_TEMP/fortiq-release.jks"
+          keytool -exportcert \
+            -alias "$KEY_ALIAS" \
+            -keystore "$RUNNER_TEMP/fortiq-release.jks" \
+            -storepass "$STORE_PASSWORD" \
+            -file "$RUNNER_TEMP/fortiq-release-cert.der"
+
+      - name: Build release APK
+        if: steps.release_signing.outputs.available == 'true'
+        run: flutter build apk --release
+
+      - name: Verify release APK rights and integrity
+        if: steps.release_signing.outputs.available == 'true'
+        run: python ../.github/scripts/verify_apk.py build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Verify release signature
+        if: steps.release_signing.outputs.available == 'true'
+        env:
+          EXPECTED_FINGERPRINT: ${{ vars.FORTIQ_RELEASE_CERT_SHA256 }}
+        run: |
+          python ../.github/scripts/verify_release_signature.py \
+            build/app/outputs/flutter-apk/app-release.apk \
+            --certificate "$RUNNER_TEMP/fortiq-release-cert.der" \
+            --fingerprint "$EXPECTED_FINGERPRINT"
+
+      - name: Calculate release SHA-256
+        if: steps.release_signing.outputs.available == 'true'
+        run: sha256sum build/app/outputs/flutter-apk/app-release.apk > build/app/outputs/flutter-apk/app-release.apk.sha256
+
+      - name: Upload release APK and checksum
+        if: steps.release_signing.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortiq-release-apk
+          path: |
+            fortiq/build/app/outputs/flutter-apk/app-release.apk
+            fortiq/build/app/outputs/flutter-apk/app-release.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
   publish-stable-release:
     needs: verify-and-build
     if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLIC_RELEASE_APPROVED == 'true'
@@ -76,11 +140,22 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download verified APK artifacts
+      - name: Download verified debug APK artifacts
         uses: actions/download-artifact@v4
         with:
           name: fortiq-debug-apk
-          path: release-assets
+          path: release-assets/debug
+
+      - name: Download verified release APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: fortiq-release-apk
+          path: release-assets/release
+        continue-on-error: true
+
+      - name: Re-verify the downloaded release APK
+        if: hashFiles('release-assets/release/app-release.apk') != ''
+        run: python .github/scripts/verify_apk.py release-assets/release/app-release.apk
 
       - name: Publish stable GitHub Release
         env:
@@ -91,8 +166,11 @@ jobs:
           if [ ! -s release-notes.md ]; then
             printf 'Fortiq %s\n' "$RELEASE_TAG" > release-notes.md
           fi
-          gh release create "$RELEASE_TAG" \
-            release-assets/app-debug.apk \
-            release-assets/app-debug.apk.sha256 \
+          assets=()
+          if [ -f release-assets/release/app-release.apk ]; then
+            assets+=(release-assets/release/app-release.apk release-assets/release/app-release.apk.sha256)
+          fi
+          assets+=(release-assets/debug/app-debug.apk release-assets/debug/app-debug.apk.sha256)
+          gh release create "$RELEASE_TAG" "${assets[@]}" \
             --title "Fortiq $RELEASE_TAG" \
             --notes-file release-notes.md

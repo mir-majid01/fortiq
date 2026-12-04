@@ -148,8 +148,9 @@ class UpdateInfo {
           .whereType<Map>()
           .map((asset) => Map<String, dynamic>.from(asset))
           .toList(growable: false);
-      final apk = _assetNamed(assets, 'app-debug.apk');
-      final checksum = _assetNamed(assets, 'app-debug.apk.sha256');
+      final apkName = _preferredApkName(assets);
+      final apk = _assetNamed(assets, apkName);
+      final checksum = _assetNamed(assets, '$apkName.sha256');
       final apkSize = apk['size'];
       if (apkSize is! int || apkSize <= 0) {
         throw const FormatException('APK byte count is missing or invalid');
@@ -179,7 +180,7 @@ class UpdateInfo {
             ? rawName
             : versionName,
         notes: rawNotes as String? ?? '',
-        apkName: 'app-debug.apk',
+        apkName: apkName,
         apkSize: apkSize,
         apkUrl: apkUrl,
         checksumUrl: checksumUrl,
@@ -227,6 +228,17 @@ class UpdateCheckResult {
   final String installedVersion;
   final int? installedBuild;
   final bool isUpdateAvailable;
+}
+
+/// The release-signed APK is preferred: release builds are signed with the
+/// stable Fortiq release key, so one release can install over the previous
+/// one. An older release that published only the debug APK still parses, and
+/// a release APK without its mandatory checksum asset is never selected.
+String _preferredApkName(List<Map<String, dynamic>> assets) {
+  bool has(String name) => assets.any((asset) => asset['name'] == name);
+  const release = 'app-release.apk';
+  if (has(release) && has('$release.sha256')) return release;
+  return 'app-debug.apk';
 }
 
 Map<String, dynamic> _assetNamed(

@@ -138,15 +138,29 @@
 - [x] Cite the wiki's own advice for the Ruin Witch's `limited` eligibility note.
 - [x] Confirm with Obscura that the BaseMelon records genuinely carry no creator field, so "Source unavailable" is correct rather than a tooling gap.
 - [x] Confirm the upstream `nschmeller/clash-bases` snapshot is unchanged, so the packaged catalogue and the 56 curated intelligence entries are still accurate.
+- [x] Re-check the Clan Castle statistics table and the Deployment Order section against the page's current revision 626623: the Town Hall level column, all 15 rows and the deployment-order criteria all match the table Fortiq now ships.
 - [x] Stop throwing away the BaseMelon source-page URL that `tool/fetch_basemelon.py` already captures: keep it as `source_url` in the catalogue, expose it as `BaseLayout.sourcePageUrl`, and show a "View source page" link on the Detail screen that honours the confirm-before-external-link preference.
 - [x] Re-check six BaseMelon source pages with Obscura: every one resolves to its own listing page and the title matches the record name.
 - [x] Lock the corrected facts in `test/clan_castle_test.dart`: the full Town Hall → (level, capacity) table, the housing cost of all 49 rostered troops, the Ruin Witch's status, every source reference and every source URL, plus a rendered assertion for "Level 11" at Town Hall 15 and the removal of the "at random" claim.
 - [x] Repeat the capacity/level table and the live-URL allow-list in `.github/scripts/verify_apk.py` so a bad APK fails CI.
 - [x] `flutter analyze --no-fatal-infos`: exit 0, **0 errors, 0 warnings** (114 info-level diagnostics only).
-- [x] Full `flutter test`: **306 tests green** (294 + 6 Clan Castle regression tests + 6 source-page tests).
+- [x] Full `flutter test`: **307 tests green** (294 + 6 Clan Castle regression tests + 6 source-page tests + 1 empty-state context test).
+- [x] Document the local build quirk: an incremental Gradle build adds ~33 MB of zip padding to the APK, so a canonical size needs `flutter clean` first. The content is identical either way and both pass `verify_apk.py`.
 - [ ] Re-verify the Settings gear, the light theme, the Base Intelligence panel and the Defending Clan Castle panel on the physical device — the Infinix X6876 is disconnected, so no screenshot can be taken yet.
-- [ ] Decide the release-signing story: the in-app updater cannot install a CI-built APK over an earlier CI-built APK because every CI run generates a new ephemeral debug keystore. A stable keystore is required before the updater works across releases.
-- [ ] Publish the research-pass build: the repository copy is synced and the local debug APK is verified, but the commit and the private test release are still the owner's call.
+
+## Release pass (2026-12-04, GitHub CI)
+
+- [x] Create a **stable release keystore** (RSA 4096, alias `fortiq`, valid 30 years) and keep it outside the repository at `C:\Users\HP\AppData\Local\Fortiq\signing\fortiq-release.jks`. The keystore and its passwords are stored as GitHub Actions secrets (`FORTIQ_RELEASE_KEYSTORE_BASE64`, `FORTIQ_RELEASE_STORE_PASSWORD`, `FORTIQ_RELEASE_KEY_PASSWORD`, `FORTIQ_RELEASE_KEY_ALIAS`); a copy of the credentials is kept next to the keystore and must be backed up by the owner.
+- [x] Make the Android build use it: `android/app/build.gradle.kts` reads `android/key.properties` (gitignored) and falls back to the debug key when the file is absent, so a plain checkout still builds a runnable release APK.
+- [x] Build the release APK in CI: decode the keystore secret, write `android/key.properties`, run `flutter build apk --release`, then verify rights/integrity with `verify_apk.py` and the signature with the new `verify_release_signature.py` before uploading the artifact.
+- [x] Verify the signature: the release certificate must be embedded in the APK, and when `apksigner` is available the signature is verified cryptographically and the signer digest is compared with the repository variable `FORTIQ_RELEASE_CERT_SHA256` (`2179710947E07C10BB0C77DDAE76AF9BB6DDB962DEF31279934E58F44C9C6C78`).
+- [x] Publish both APKs on the tag: the release job attaches `app-release.apk` (+ checksum) and keeps `app-debug.apk` (+ checksum) so builds that predate the release asset still find an update.
+- [x] Teach the updater to prefer the signed release APK: `app-release.apk` is used when it and its checksum are published, otherwise the updater falls back to `app-debug.apk`, and a release APK without its checksum is never selected. Covered by three new tests.
+- [x] Bump the app version to `0.2.0+20` so the release tag can carry the build number the updater compares against.
+- [x] Set the repository variables `PUBLIC_RELEASE_APPROVED=true` and `FORTIQ_RELEASE_CERT_SHA256`.
+- [x] Clean debug build re-verified: **170,758,730 bytes**, SHA-256 `ea73c263d614533081d9ac5bd614c5dfe0535cb93d80b494600419de76464840`; `verify_apk.py` passes with 5,345 catalogue bases, 2 cleared sources, 56 curated intelligence entries, 22 Clan Castle compositions, 49 standard troops and 6 heroes.
+- [ ] Publish the release: tag `v0.2.0+20` triggers CI, which builds, verifies and publishes the release APK as a GitHub Release.
+- [ ] Install the release APK on the physical device. It is signed with the release key, so the installed debug build must be uninstalled first (`adb uninstall com.fortiq.fortiq`) — the in-app updater cannot cross that signature change.
 
 ## Final verification and delivery
 
