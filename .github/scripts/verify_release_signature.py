@@ -16,6 +16,7 @@ value (a certificate digest), not a secret.
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,22 +30,29 @@ def fail(message: str) -> None:
 
 def find_apksigner() -> str | None:
     """Locate apksigner from PATH or from the Android SDK build tools."""
-    found = shutil.which("apksigner")
+    found = shutil.which("apksigner") or shutil.which("apksigner.bat")
     if found:
         return found
-    android_home = os.environ.get("ANDROID_HOME") or os.environ.get(
-        "ANDROID_SDK_ROOT"
-    )
-    if not android_home:
+    roots = [
+        os.environ.get("ANDROID_HOME"),
+        os.environ.get("ANDROID_SDK_ROOT"),
+        # The default location of the Android SDK on Windows.
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk"),
+    ]
+    candidates: list[Path] = []
+    for root in roots:
+        if not root:
+            continue
+        tools = Path(root) / "build-tools"
+        if not tools.is_dir():
+            continue
+        candidates.extend(
+            path for path in tools.glob("*/apksigner*") if path.is_file()
+        )
+    if not candidates:
         return None
-    tools = Path(android_home) / "build-tools"
-    if not tools.is_dir():
-        return None
-    candidates = sorted(
-        (path for path in tools.glob("*/apksigner") if path.is_file()),
-        key=lambda path: path.parent.name,
-    )
-    return str(candidates[-1]) if candidates else None
+    candidates.sort(key=lambda path: path.parent.name)
+    return str(candidates[-1])
 
 
 def verify_with_apksigner(apksigner: str, apk: Path, fingerprint: str) -> None:
@@ -55,13 +63,21 @@ def verify_with_apksigner(apksigner: str, apk: Path, fingerprint: str) -> None:
     )
     if result.returncode != 0:
         fail(f"apksigner rejected the APK: {result.stdout.strip()} {result.stderr.strip()}")
-    digests = [
-        line.split(":", 1)[1].strip().replace(":", "").upper()
-        for line in result.stdout.splitlines()
-        if "certificate SHA-256 digest" in line
-    ]
+    # apksigner labels differ between build-tools versions ("Signer #1
+    # certificate SHA-256 digest:" and "Signer #1: certificate SHA-256
+    # digest:"), so read the digest itself rather than the label.
+    digests: list[str] = []
+    for line in result.stdout.splitlines():
+        if "SHA-256 digest" not in line:
+            continue
+        match = re.search(r"\b([0-9A-Fa-f]{64})\b", line)
+        if match:
+            digests.append(match.group(1).upper())
     if not digests:
-        fail("apksigner reported no signer certificate digest")
+        fail(
+            "apksigner reported no signer certificate digest; output was:\n"
+            + result.stdout.strip()
+        )
     if fingerprint and fingerprint.upper() not in digests:
         fail(
             "the APK is signed by an unexpected certificate: "
@@ -75,7 +91,8 @@ def verify_with_apksigner(apksigner: str, apk: Path, fingerprint: str) -> None:
     print(f"apksigner={apksigner}")
     for scheme in schemes:
         print(f"  {scheme}")
-    print(f"signer_certificate_sha256={digests[0]}")
+    for digest in digests:
+        print(f"signer_certificate_sha256={digest}")
 
 
 def main() -> None:
