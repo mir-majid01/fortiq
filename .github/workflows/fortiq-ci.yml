@@ -140,6 +140,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The release notes come from the tag message and the downloaded APK is
+      # re-verified here, so the repository has to be checked out first.
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Download verified debug APK artifacts
         uses: actions/download-artifact@v4
         with:
@@ -154,8 +161,10 @@ jobs:
         continue-on-error: true
 
       - name: Re-verify the downloaded release APK
-        if: hashFiles('release-assets/release/app-release.apk') != ''
-        run: python .github/scripts/verify_apk.py release-assets/release/app-release.apk
+        if: hashFiles('release-assets/**/app-release.apk') != ''
+        run: |
+          release_apk=$(find release-assets -name app-release.apk | head -1)
+          python .github/scripts/verify_apk.py "$release_apk"
 
       - name: Publish stable GitHub Release
         env:
@@ -166,11 +175,19 @@ jobs:
           if [ ! -s release-notes.md ]; then
             printf 'Fortiq %s\n' "$RELEASE_TAG" > release-notes.md
           fi
+          release_apk=$(find release-assets -name app-release.apk | head -1)
+          debug_apk=$(find release-assets -name app-debug.apk | head -1)
           assets=()
-          if [ -f release-assets/release/app-release.apk ]; then
-            assets+=(release-assets/release/app-release.apk release-assets/release/app-release.apk.sha256)
+          if [ -n "$release_apk" ]; then
+            assets+=("$release_apk" "${release_apk}.sha256")
           fi
-          assets+=(release-assets/debug/app-debug.apk release-assets/debug/app-debug.apk.sha256)
+          if [ -n "$debug_apk" ]; then
+            assets+=("$debug_apk" "${debug_apk}.sha256")
+          fi
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "::error::No verified APK was downloaded, refusing to publish."
+            exit 1
+          fi
           gh release create "$RELEASE_TAG" "${assets[@]}" \
             --title "Fortiq $RELEASE_TAG" \
             --notes-file release-notes.md
