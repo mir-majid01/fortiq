@@ -26,6 +26,42 @@ FORBIDDEN_SUFFIX = "clash_bases_catalog.json"
 HEAVY_IMAGE_HOSTS = ("raw.githubusercontent.com/", "media.oneclash.com/layout/")
 RESIZE_PROXY_HOST = "wsrv.nl"
 
+# The verified Clan Castle level and housing-space capacity per Town Hall,
+# read from the Clash of Clans Wiki Clan Castle statistics table (permanent
+# revision 626623, 2026-11-19). The level is the one the Town Hall unlocks,
+# not the level one above it: Town Hall 5 still has a level 2 Clan Castle and
+# Town Hall 18 still has a level 14 Clan Castle.
+CLAN_CASTLE_CAPACITIES = {
+    1: (0, 0),
+    2: (1, 10),
+    3: (1, 10),
+    4: (2, 15),
+    5: (2, 15),
+    6: (3, 20),
+    7: (3, 20),
+    8: (4, 25),
+    9: (5, 30),
+    10: (6, 35),
+    11: (7, 35),
+    12: (8, 40),
+    13: (9, 45),
+    14: (10, 45),
+    15: (11, 50),
+    16: (12, 50),
+    17: (13, 55),
+    18: (14, 55),
+    19: (15, 60),
+}
+# Sources whose URLs are known to resolve. A retired blog post that now
+# returns 404 must not be shipped as an attribution link.
+LIVE_DATASET_SOURCE_URLS = {
+    "https://clashofclans.fandom.com/wiki/Clan_Castle",
+    "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Winter1203",
+    "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/VexMania",
+    "https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Micah_Martins_4_July",
+    "https://clashofclans.fandom.com/wiki/Hero_Hall",
+}
+
 
 def fail(message: str) -> None:
     print(f"APK verification failed: {message}", file=sys.stderr)
@@ -54,6 +90,19 @@ def verify_catalogue(rights: dict, catalogue: dict) -> tuple[int, int]:
     if not cleared:
         fail("rights manifest clears zero sources")
 
+    dataset_sources = rights.get("datasetSources")
+    if not isinstance(dataset_sources, list) or not dataset_sources:
+        fail("rights manifest declares zero dataset sources")
+    for index, source in enumerate(dataset_sources):
+        if not isinstance(source, dict):
+            fail(f"rights manifest dataset source {index} is not an object")
+        url = source.get("upstreamUrl")
+        if url not in LIVE_DATASET_SOURCE_URLS:
+            fail(
+                f"rights manifest dataset source {index} points at an "
+                f"unverified URL: {url}"
+            )
+
     if catalogue.get("schemaVersion") != 1:
         fail("catalogue has an unsupported schema version")
     bases = catalogue.get("bases")
@@ -61,6 +110,7 @@ def verify_catalogue(rights: dict, catalogue: dict) -> tuple[int, int]:
         fail("packaged catalogue contains zero bases")
 
     ids: set[str] = set()
+    source_pages = 0
     for index, base in enumerate(bases):
         if not isinstance(base, dict):
             fail(f"catalogue record {index} is not an object")
@@ -80,6 +130,18 @@ def verify_catalogue(rights: dict, catalogue: dict) -> tuple[int, int]:
                     f"catalogue record {index} uses a multi-megabyte preview "
                     "without a lightweight rendition"
                 )
+        # The source page URL is the one place a reader can check a listing
+        # whose creator field is empty, so the build must not drop it.
+        source_page = base.get("source_url")
+        if source_page is not None:
+            if not isinstance(source_page, str) or not source_page.startswith(
+                "https://"
+            ):
+                fail(f"catalogue record {index} has an invalid source_url")
+            source_pages += 1
+
+    if source_pages == 0:
+        fail("packaged catalogue retains no source page URL")
 
     return len(bases), len(cleared)
 
@@ -151,7 +213,31 @@ def verify_clan_castle(dataset: dict) -> tuple[int, int, int]:
         space = record.get("housingCapacity")
         if not isinstance(town_hall, int) or not isinstance(space, int):
             fail(f"Clan Castle capacity {index} is invalid")
+        expected = CLAN_CASTLE_CAPACITIES.get(town_hall)
+        if expected is None:
+            fail(f"Clan Castle capacity {index} has an unverified Town Hall")
+        level = record.get("clanCastleLevel")
+        if level != expected[0]:
+            fail(
+                f"Clan Castle capacity for Town Hall {town_hall} declares level "
+                f"{level} instead of the published level {expected[0]}"
+            )
+        if space != expected[1]:
+            fail(
+                f"Clan Castle capacity for Town Hall {town_hall} declares "
+                f"{space} housing spaces instead of the published {expected[1]}"
+            )
         capacity[town_hall] = space
+
+    sources = dataset.get("sources")
+    if not isinstance(sources, list) or not sources:
+        fail("Clan Castle dataset declares zero sources")
+    for index, source in enumerate(sources):
+        if not isinstance(source, dict):
+            fail(f"Clan Castle source {index} is not an object")
+        url = source.get("url")
+        if url not in LIVE_DATASET_SOURCE_URLS:
+            fail(f"Clan Castle source {index} points at an unverified URL: {url}")
 
     compositions = dataset.get("compositions")
     if not isinstance(compositions, list) or not compositions:

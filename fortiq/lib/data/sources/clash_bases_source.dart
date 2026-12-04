@@ -192,6 +192,7 @@ class ClashBasesCatalogRepository implements BaseRepository {
     final description = json['description'];
     final added = json['added'];
     final thumbnail = json['thumbnail'];
+    final sourcePage = json['source_url'];
     if (builder != null && builder is! String) {
       throw const FormatException('Catalogue builder is not a string');
     }
@@ -204,9 +205,16 @@ class ClashBasesCatalogRepository implements BaseRepository {
     if (thumbnail != null && thumbnail is! String) {
       throw const FormatException('Catalogue thumbnail is not a string');
     }
+    if (sourcePage != null && sourcePage is! String) {
+      throw const FormatException('Catalogue source_url is not a string');
+    }
     final builderText = builder is String ? builder : null;
     final descriptionText = description is String ? description : null;
     final addedText = added is String ? added : null;
+    final sourcePageText =
+        sourcePage is String && sourcePage.trim().isNotEmpty
+            ? sourcePage.trim()
+            : null;
 
     final payload = _openLayoutPayload(link);
     final village = payload?.village ?? Village.unknown;
@@ -233,6 +241,7 @@ class ClashBasesCatalogRepository implements BaseRepository {
       sourceTags: tags,
       sourceAttribution: builderText,
       sourceUrl: link,
+      sourcePageUrl: sourcePageText,
       sourceTownHall: townHall,
       sourceAdded: addedText,
       addedAt: addedText == null ? null : DateTime.tryParse(addedText),

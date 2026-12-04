@@ -78,6 +78,7 @@ class BaseLayout {
     this.sourceTags = const [],
     this.sourceAttribution,
     this.sourceUrl,
+    this.sourcePageUrl,
     this.sourceTownHall,
     this.sourceAdded,
     this.addedAt,
@@ -126,6 +127,12 @@ class BaseLayout {
   final List<String> sourceTags;
   final String? sourceAttribution;
   final String? sourceUrl;
+
+  /// The page the listing was published on, when the source publishes one.
+  ///
+  /// This is the URL a reader can check a listing against. It is separate from
+  /// [sourceUrl], which keeps the record URL the upstream schema supplies.
+  final String? sourcePageUrl;
   final int? sourceTownHall;
   final String? sourceAdded;
   final DateTime? addedAt;

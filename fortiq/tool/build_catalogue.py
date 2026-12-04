@@ -169,7 +169,7 @@ def validate(records: list[dict], source_id: str) -> list[dict]:
     ids: set[str] = set()
     links: set[str] = set()
     images: set[str] = set()
-    cleaned: list[dict] = []
+    cleaned_records: list[dict] = []
 
     for index, record in enumerate(records):
         if not isinstance(record, dict):
@@ -233,23 +233,33 @@ def validate(records: list[dict], source_id: str) -> list[dict]:
         ):
             fail(f"{source_id} record {index} has an invalid thumbnail")
 
-        cleaned.append(
-            {
-                "id": record_id,
-                "name": name,
-                "town_hall": town_hall,
-                "type": base_type,
-                "link": link,
-                "description": record["description"],
-                "builder": record["builder"],
-                "tags": tags,
-                "added": added,
-                "image": image,
-                "thumbnail": thumbnail or thumbnail_for(image),
-                "source_id": source_id,
-            }
-        )
-    return cleaned
+        # Some feeds publish the page the layout was listed on. The fetcher
+        # captures it, so it is kept rather than dropped: it is the only place
+        # a reader can check a listing whose creator field is empty.
+        source_url = record.get("source_url")
+        if source_url is not None and (
+            not isinstance(source_url, str) or not source_url.startswith("https://")
+        ):
+            fail(f"{source_id} record {index} has an invalid source_url")
+
+        cleaned = {
+            "id": record_id,
+            "name": name,
+            "town_hall": town_hall,
+            "type": base_type,
+            "link": link,
+            "description": record["description"],
+            "builder": record["builder"],
+            "tags": tags,
+            "added": added,
+            "image": image,
+            "thumbnail": thumbnail or thumbnail_for(image),
+            "source_id": source_id,
+        }
+        if source_url:
+            cleaned["source_url"] = source_url
+        cleaned_records.append(cleaned)
+    return cleaned_records
 
 
 def main() -> None:

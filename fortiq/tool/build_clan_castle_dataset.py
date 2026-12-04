@@ -20,33 +20,45 @@ from typing import Any
 
 
 SCHEMA_VERSION = 1
-DATASET_VERSION = "2026-11-27"
-AS_OF = "2026-11-27"
+DATASET_VERSION = "2026-12-03"
+AS_OF = "2026-12-03"
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "assets" / "data" / "clan_castle_defence.json"
 
 # The verified Clan Castle housing-space capacity per Town Hall, with the
 # Clan Castle level published for that Town Hall.
+#
+# The Clan Castle level is the level the Town Hall *unlocks*, not the level one
+# above it. The wiki's Clan Castle statistics table lists the Town Hall level
+# required for each Clan Castle level, so Town Hall 5 still has a level 2
+# Clan Castle, Town Hall 7 still has a level 3 Clan Castle, and Town Hall 18
+# still has a level 14 Clan Castle. Reading the level off the Town Hall
+# instead of the table shifts most rows by one or two levels.
+#
+# Read from the page's permanent revision 626623 (2026-11-19), whose
+# "Town Hall Level Required" column was cross-checked against the page text:
+# a level 11 Clan Castle is the one available at Town Hall 15, and a level 13
+# Clan Castle is the one available at Town Hall 17.
 CAPACITIES: list[tuple[int, int, int]] = [
     (1, 0, 0),
     (2, 1, 10),
     (3, 1, 10),
     (4, 2, 15),
-    (5, 3, 15),
-    (6, 4, 20),
-    (7, 5, 20),
-    (8, 6, 25),
-    (9, 7, 30),
-    (10, 8, 35),
-    (11, 9, 35),
-    (12, 10, 40),
-    (13, 11, 45),
-    (14, 12, 45),
-    (15, 13, 50),
-    (16, 14, 50),
-    (17, 15, 55),
-    (18, 15, 55),
+    (5, 2, 15),
+    (6, 3, 20),
+    (7, 3, 20),
+    (8, 4, 25),
+    (9, 5, 30),
+    (10, 6, 35),
+    (11, 7, 35),
+    (12, 8, 40),
+    (13, 9, 45),
+    (14, 10, 45),
+    (15, 11, 50),
+    (16, 12, 50),
+    (17, 13, 55),
+    (18, 14, 55),
     (19, 15, 60),
 ]
 
@@ -90,8 +102,9 @@ TROOPS: list[tuple[str, int, str, int | None, str, str]] = [
         "Ruin Witch",
         26,
         "limited",
-        "Clan Castle eligibility is not independently verified. Fortiq "
-        "recommends avoiding the Ruin Witch in a Clan Castle composition.",
+        "It fits a level 13 or higher Clan Castle, but the Clash of Clans "
+        "Wiki advises against using it there: while defending it deals very "
+        "low damage and can target only one unit at a time.",
     ),
     ("super-barbarian", 0, "Super Barbarian", 5, "eligible", ""),
     ("sneaky-goblin", 0, "Sneaky Goblin", 3, "eligible", ""),
@@ -131,8 +144,10 @@ SOURCES: list[dict[str, Any]] = [
         "authority": "community wiki",
         "license": "Community wiki text — attribution required",
         "note": (
-            "Clan Castle level and housing-space capacity per Town Hall. "
-            "Fortiq stores the factual capacity figures only."
+            "Clan Castle level and housing-space capacity per Town Hall, plus "
+            "the deployment order, Guard and Sleep mode, and the housing-space "
+            "cost of every troop that can be housed. Fortiq stores the "
+            "factual figures only."
         ),
     },
     {
@@ -178,32 +193,18 @@ SOURCES: list[dict[str, Any]] = [
         ),
     },
     {
-        "id": "supercell-clan-castle-troops-and-spells",
-        "name": "Supercell Support — Clan Castle troops and spells",
-        "url": "https://supercell.com/en/games/clashofclans/blog/2023/01/10/clan-castle-troops-and-spells/",
-        "revision": "4980406",
-        "timestamp": None,
-        "authority": "official",
-        "license": "Supercell support article — quoted facts with attribution",
+        "id": "clashofclans-wiki-hero-hall",
+        "name": "Clash of Clans Wiki — Hero Hall",
+        "url": "https://clashofclans.fandom.com/wiki/Hero_Hall",
+        "revision": "626892",
+        "timestamp": "2026-11-27",
+        "authority": "community wiki",
+        "license": "Community wiki text — attribution required",
         "note": (
-            "Official Clan Castle behaviour: troops with a lower housing cost "
-            "are deployed first, troops with the same housing cost are chosen "
-            "at random, and Guard and Sleep modes change when the Clan Castle "
-            "activates."
-        ),
-    },
-    {
-        "id": "supercell-clan-castle-heroes-and-pets",
-        "name": "Supercell Support — Clan Castle heroes and pets",
-        "url": "https://supercell.com/en/games/clashofclans/blog/2019/05/08/heroes-and-pets/",
-        "revision": "5646949",
-        "timestamp": None,
-        "authority": "official",
-        "license": "Supercell support article — quoted facts with attribution",
-        "note": (
-            "Heroes can be placed in the Clan Castle on a Hero Banner. A "
-            "Clan Castle holds up to four Hero Banners, and a hero occupies no "
-            "housing space."
+            "Hero slots and Hero Banners: the Hero Hall grants one Hero Slot "
+            "at Town Hall 4 and one more at Town Halls 9, 11 and 13, so a "
+            "village can hold four Hero Banners. A Hero occupies a Hero "
+            "Banner rather than housing space."
         ),
     },
 ]
@@ -556,7 +557,7 @@ def build_troops() -> list[dict[str, Any]]:
                     "Clan Castle holds up to four Hero Banners."
                 ),
                 "includeInRoster": False,
-                "sourceRefs": ["supercell-clan-castle-heroes-and-pets"],
+                "sourceRefs": ["clashofclans-wiki-hero-hall"],
             }
         )
     return troops

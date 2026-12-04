@@ -45,6 +45,7 @@ Map<String, Object?> _record({
   List<String> tags = const [],
   String? added,
   String? sourceId,
+  String? sourceUrl,
 }) =>
     {
       'id': id,
@@ -58,6 +59,7 @@ Map<String, Object?> _record({
       'added': added,
       'image': image,
       if (sourceId != null) 'source_id': sourceId,
+      if (sourceUrl != null) 'source_url': sourceUrl,
     };
 
 Map<String, Object?> _sourceRights({
@@ -128,6 +130,34 @@ void main() {
     expect(base.creator.name, isEmpty,
         reason: 'upstream attribution is not proof of an individual builder');
     expect(base.rightsStatus, CatalogueRightsStatus.unresolved);
+  });
+
+  test('a published source page URL is kept separate from the share link', () {
+    final base = ClashBasesCatalogRepository.fromJson(_record(
+      id: 'cleared-with-page',
+      name: 'Cleared With A Source Page',
+      link: _homeLink,
+      image: 'https://example.test/cleared-with-page.png',
+      sourceUrl: 'https://example.test/bases/cleared-with-page',
+    ));
+
+    expect(base.sourcePageUrl, 'https://example.test/bases/cleared-with-page');
+    expect(
+      base.sourceUrl,
+      _homeLink,
+      reason: 'the record URL keeps the upstream share link unchanged',
+    );
+  });
+
+  test('a record without a source page URL reports none', () {
+    final base = ClashBasesCatalogRepository.fromJson(_record(
+      id: 'cleared-without-page',
+      name: 'Cleared Without A Source Page',
+      link: _homeLink,
+      image: 'https://example.test/cleared-without-page.png',
+    ));
+
+    expect(base.sourcePageUrl, isNull);
   });
 
   test('WB payload is a home-village war base, not a Builder Base layout', () {
@@ -485,6 +515,51 @@ void main() {
 
     expect(withoutThumbnail, 0);
     expect(heavyWithoutRendition, 0);
+  });
+
+  test('the packaged catalogue keeps the source page URL it captured', () async {
+    final raw = await rootBundle.loadString(
+      ClashBasesCatalogRepository.defaultCatalogueAssetPath,
+    );
+    final records = (jsonDecode(raw) as Map<String, dynamic>)['bases'] as List;
+    expect(records, isNotEmpty);
+
+    var withSourcePage = 0;
+    var badSourcePage = 0;
+    for (final entry in records) {
+      final record = entry as Map<String, dynamic>;
+      final sourcePage = record['source_url'] as String?;
+      if (sourcePage == null) continue;
+      withSourcePage++;
+      if (!sourcePage.startsWith('https://')) badSourcePage++;
+    }
+
+    // BaseMelon publishes the page every listing was written on, so a reader
+    // can check a listing whose creator field is empty.
+    expect(withSourcePage, greaterThan(0));
+    expect(badSourcePage, 0);
+  });
+
+  test('every BaseMelon listing keeps its source page URL', () async {
+    final raw = await rootBundle.loadString(
+      ClashBasesCatalogRepository.defaultCatalogueAssetPath,
+    );
+    final records = (jsonDecode(raw) as Map<String, dynamic>)['bases'] as List;
+
+    var basemelon = 0;
+    var basemelonWithoutPage = 0;
+    for (final entry in records) {
+      final record = entry as Map<String, dynamic>;
+      if (record['source_id'] != 'basemelon') continue;
+      basemelon++;
+      final sourcePage = record['source_url'] as String?;
+      if (sourcePage == null || !sourcePage.startsWith('https://basemelon.com/')) {
+        basemelonWithoutPage++;
+      }
+    }
+
+    expect(basemelon, greaterThan(0));
+    expect(basemelonWithoutPage, 0);
   });
 
   test('packaged rights evidence clears the attributed sources and retains notice',

@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fortiq/app/theme/app_theme.dart';
 import 'package:fortiq/core/widgets/troop_glyph.dart';
 import 'package:fortiq/data/clan_castle/clan_castle_dataset.dart';
+import 'package:fortiq/data/models/base_layout.dart';
 import 'package:fortiq/data/models/clan_castle_defence.dart';
+import 'package:fortiq/features/base_detail/widgets/clan_castle_section.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -199,6 +201,158 @@ void main() {
     );
   });
 
+  test('every Town Hall carries the published Clan Castle level and capacity', () {
+    // Read from the Clash of Clans Wiki Clan Castle statistics table,
+    // permanent revision 626623 (2026-11-19). The level is the one the Town
+    // Hall unlocks, not the level one above it: Town Hall 5 still has a level
+    // 2 Clan Castle and Town Hall 18 still has a level 14 Clan Castle.
+    const expected = <int, (int, int)>{
+      1: (0, 0),
+      2: (1, 10),
+      3: (1, 10),
+      4: (2, 15),
+      5: (2, 15),
+      6: (3, 20),
+      7: (3, 20),
+      8: (4, 25),
+      9: (5, 30),
+      10: (6, 35),
+      11: (7, 35),
+      12: (8, 40),
+      13: (9, 45),
+      14: (10, 45),
+      15: (11, 50),
+      16: (12, 50),
+      17: (13, 55),
+      18: (14, 55),
+      19: (15, 60),
+    };
+
+    expect(dataset.capacities, hasLength(expected.length));
+    for (final entry in expected.entries) {
+      final capacity = dataset.capacityFor(entry.key);
+      expect(capacity, isNotNull, reason: 'Town Hall ${entry.key}');
+      expect(
+        capacity!.clanCastleLevel,
+        entry.value.$1,
+        reason: 'Clan Castle level for Town Hall ${entry.key}',
+      );
+      expect(
+        capacity.housingCapacity,
+        entry.value.$2,
+        reason: 'Housing capacity for Town Hall ${entry.key}',
+      );
+    }
+  });
+
+  test('every rostered troop keeps its published housing-space cost', () {
+    // The Clan Castle deployment-order list on the wiki publishes the housing
+    // space of every troop that can be housed, so the whole roster can be
+    // locked against it.
+    const expected = <String, int>{
+      'barbarian': 1,
+      'archer': 1,
+      'goblin': 1,
+      'wall-breaker': 2,
+      'minion': 2,
+      'sneaky-goblin': 3,
+      'wizard': 4,
+      'giant': 5,
+      'balloon': 5,
+      'hog-rider': 5,
+      'super-barbarian': 5,
+      'bowler': 6,
+      'miner': 6,
+      'headhunter': 6,
+      'valkyrie': 8,
+      'super-wall-breaker': 8,
+      'rocket-balloon': 8,
+      'baby-dragon': 10,
+      'super-giant': 10,
+      'super-wizard': 10,
+      'witch': 12,
+      'super-archer': 12,
+      'super-minion': 12,
+      'super-hog-rider': 12,
+      'healer': 14,
+      'ice-golem': 15,
+      'inferno-dragon': 15,
+      'druid': 16,
+      'thrower': 16,
+      'yeti': 18,
+      'furnace': 18,
+      'dragon': 20,
+      'super-valkyrie': 20,
+      'apprentice-warden': 20,
+      'root-rider': 20,
+      'super-miner': 24,
+      'pekka': 25,
+      'dragon-rider': 25,
+      'golem': 30,
+      'lava-hound': 30,
+      'electro-dragon': 30,
+      'super-bowler': 30,
+      'electro-titan': 32,
+      'super-yeti': 35,
+      'meteor-golem': 40,
+      'super-witch': 40,
+      'ice-hound': 40,
+      'super-dragon': 40,
+      'ruin-witch': 26,
+    };
+
+    for (final entry in expected.entries) {
+      final troop = dataset.troop(entry.key);
+      expect(troop, isNotNull, reason: entry.key);
+      expect(troop!.housingSpace, entry.value, reason: entry.key);
+      expect(troop.includeInRoster, isTrue, reason: entry.key);
+    }
+  });
+
+  test('the Ruin Witch is recorded as a discouraged Clan Castle troop', () {
+    final ruinWitch = dataset.troop('ruin-witch');
+
+    expect(ruinWitch, isNotNull);
+    expect(ruinWitch!.housingSpace, 26);
+    expect(ruinWitch.eligibility, ClanCastleEligibility.limited);
+    expect(ruinWitch.eligibilityNote, isNotEmpty);
+  });
+
+  test('every source reference resolves and every source URL is live', () {
+    const liveUrls = {
+      'https://clashofclans.fandom.com/wiki/Clan_Castle',
+      'https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Winter1203',
+      'https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/VexMania',
+      'https://clashofclans.fandom.com/wiki/Clan_Castle/Guide/Micah_Martins_4_July',
+      'https://clashofclans.fandom.com/wiki/Hero_Hall',
+    };
+
+    final sourceIds = dataset.sources.map((source) => source.id).toSet();
+    expect(sourceIds, hasLength(dataset.sources.length));
+
+    for (final source in dataset.sources) {
+      expect(
+        liveUrls,
+        contains(source.url),
+        reason: '${source.id} points at an unverified or dead URL',
+      );
+    }
+
+    final referenced = <String>{};
+    for (final capacity in dataset.capacities) {
+      referenced.addAll(capacity.sourceRefs);
+    }
+    for (final troop in dataset.troops) {
+      referenced.addAll(troop.sourceRefs);
+    }
+    for (final composition in dataset.compositions) {
+      referenced.addAll(composition.sourceRefs);
+    }
+    for (final id in referenced) {
+      expect(sourceIds, contains(id), reason: 'Undeclared source: $id');
+    }
+  });
+
   testWidgets('TroopGlyph paints known and unknown troop ids safely', (
     tester,
   ) async {
@@ -224,6 +378,87 @@ void main() {
         .toList(growable: false);
     expect(painters, hasLength(2));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the panel shows the published Clan Castle level for a hall', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    const base = BaseLayout(
+      id: 'cc-th15',
+      name: 'Clan Castle Fixture',
+      village: Village.home,
+      hallLevel: 15,
+      categories: ['War'],
+      layoutStyle: '',
+      previewSeed: 1,
+      creator: Creator(name: 'Fixture Builder'),
+      isSample: false,
+      gameLink: 'https://link.clashofclans.com/en?action=OpenLayout&id=x',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildFortiqTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ClanCastleSection(base: base, dataset: dataset),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Town Hall 15 unlocks a level 11 Clan Castle, not a level 13 one.
+    expect(find.text('Level 11'), findsOneWidget);
+    expect(find.text('Level 13'), findsNothing);
+    expect(find.text('50 housing spaces'), findsOneWidget);
+  });
+
+  testWidgets('the panel describes the published deployment order', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    const base = BaseLayout(
+      id: 'cc-th6',
+      name: 'Clan Castle Fixture',
+      village: Village.home,
+      hallLevel: 6,
+      categories: ['War'],
+      layoutStyle: '',
+      previewSeed: 1,
+      creator: Creator(name: 'Fixture Builder'),
+      isSample: false,
+      gameLink: 'https://link.clashofclans.com/en?action=OpenLayout&id=x',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildFortiqTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ClanCastleSection(base: base, dataset: dataset),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final behaviour = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.data ?? '')
+        .where((data) => data.contains('Official Clan Castle behaviour'))
+        .toList(growable: false);
+
+    expect(behaviour, isNotEmpty);
+    expect(behaviour.first, contains('internal game ID'));
+    expect(behaviour.first, isNot(contains('at random')));
   });
 }
 

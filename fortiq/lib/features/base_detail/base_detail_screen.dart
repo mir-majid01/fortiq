@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_icons.dart';
+import '../../core/services/external_links.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/creator_avatar.dart';
@@ -174,6 +175,8 @@ class BaseDetailScreen extends StatelessWidget {
                             ],
                           ),
                         const SizedBox(height: 12),
+                        if (base.sourcePageUrl case final sourcePage?)
+                          _SourcePageLink(url: sourcePage),
                         if (base.verified)
                           _VerifiedLine(hall: base.hallFullName)
                         else
@@ -376,6 +379,64 @@ class _VerifiedLine extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A link to the page the layout was published on.
+///
+/// Some feeds publish the listing page without naming a creator. The link lets
+/// a reader check the listing against the source instead of taking Fortiq's
+/// word for it, and it honours the "confirm before opening external links"
+/// preference.
+class _SourcePageLink extends StatelessWidget {
+  const _SourcePageLink({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      key: const Key('detail-source-page'),
+      container: true,
+      button: true,
+      label: 'Open source page',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _open(context),
+        child: Row(
+          children: [
+            FortiqIcon(FortiqIcons.external, size: 13, color: context.palette.gold),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                'View source page',
+                style: context.typography.verifiedLine.copyWith(
+                  color: context.palette.gold,
+                  decoration: TextDecoration.underline,
+                  decorationColor: context.palette.gold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FortiqIcon(FortiqIcons.chevronRight,
+                size: 16, color: context.palette.gold),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return;
+    await ExternalLinks.open(
+      context,
+      uri,
+      title: 'Open the source page?',
+      message: 'This opens the page this layout was published on '
+          'in your browser.',
     );
   }
 }

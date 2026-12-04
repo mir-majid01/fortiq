@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "datasetVersion": "2026-11-27",
-  "asOf": "2026-11-27",
+  "datasetVersion": "2026-12-03",
+  "asOf": "2026-12-03",
   "gameVersion": null,
   "sources": [
     {
@@ -12,7 +12,7 @@
       "timestamp": "2026-11-19",
       "authority": "community wiki",
       "license": "Community wiki text — attribution required",
-      "note": "Clan Castle level and housing-space capacity per Town Hall. Fortiq stores the factual capacity figures only."
+      "note": "Clan Castle level and housing-space capacity per Town Hall, plus the deployment order, Guard and Sleep mode, and the housing-space cost of every troop that can be housed. Fortiq stores the factual figures only."
     },
     {
       "id": "clashofclans-wiki-guide-winter1203",
@@ -45,24 +45,14 @@
       "note": "Clan Castle troop compositions for Town Hall 8 to 13. Fortiq stores the troop counts only and writes its own suitability notes."
     },
     {
-      "id": "supercell-clan-castle-troops-and-spells",
-      "name": "Supercell Support — Clan Castle troops and spells",
-      "url": "https://supercell.com/en/games/clashofclans/blog/2023/01/10/clan-castle-troops-and-spells/",
-      "revision": "4980406",
-      "timestamp": null,
-      "authority": "official",
-      "license": "Supercell support article — quoted facts with attribution",
-      "note": "Official Clan Castle behaviour: troops with a lower housing cost are deployed first, troops with the same housing cost are chosen at random, and Guard and Sleep modes change when the Clan Castle activates."
-    },
-    {
-      "id": "supercell-clan-castle-heroes-and-pets",
-      "name": "Supercell Support — Clan Castle heroes and pets",
-      "url": "https://supercell.com/en/games/clashofclans/blog/2019/05/08/heroes-and-pets/",
-      "revision": "5646949",
-      "timestamp": null,
-      "authority": "official",
-      "license": "Supercell support article — quoted facts with attribution",
-      "note": "Heroes can be placed in the Clan Castle on a Hero Banner. A Clan Castle holds up to four Hero Banners, and a hero occupies no housing space."
+      "id": "clashofclans-wiki-hero-hall",
+      "name": "Clash of Clans Wiki — Hero Hall",
+      "url": "https://clashofclans.fandom.com/wiki/Hero_Hall",
+      "revision": "626892",
+      "timestamp": "2026-11-27",
+      "authority": "community wiki",
+      "license": "Community wiki text — attribution required",
+      "note": "Hero slots and Hero Banners: the Hero Hall grants one Hero Slot at Town Hall 4 and one more at Town Halls 9, 11 and 13, so a village can hold four Hero Banners. A Hero occupies a Hero Banner rather than housing space."
     }
   ],
   "capacities": [
@@ -104,7 +94,7 @@
     },
     {
       "townHall": 5,
-      "clanCastleLevel": 3,
+      "clanCastleLevel": 2,
       "housingCapacity": 15,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -113,7 +103,7 @@
     },
     {
       "townHall": 6,
-      "clanCastleLevel": 4,
+      "clanCastleLevel": 3,
       "housingCapacity": 20,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -122,7 +112,7 @@
     },
     {
       "townHall": 7,
-      "clanCastleLevel": 5,
+      "clanCastleLevel": 3,
       "housingCapacity": 20,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -131,7 +121,7 @@
     },
     {
       "townHall": 8,
-      "clanCastleLevel": 6,
+      "clanCastleLevel": 4,
       "housingCapacity": 25,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -140,7 +130,7 @@
     },
     {
       "townHall": 9,
-      "clanCastleLevel": 7,
+      "clanCastleLevel": 5,
       "housingCapacity": 30,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -149,7 +139,7 @@
     },
     {
       "townHall": 10,
-      "clanCastleLevel": 8,
+      "clanCastleLevel": 6,
       "housingCapacity": 35,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -158,7 +148,7 @@
     },
     {
       "townHall": 11,
-      "clanCastleLevel": 9,
+      "clanCastleLevel": 7,
       "housingCapacity": 35,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -167,7 +157,7 @@
     },
     {
       "townHall": 12,
-      "clanCastleLevel": 10,
+      "clanCastleLevel": 8,
       "housingCapacity": 40,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -176,7 +166,7 @@
     },
     {
       "townHall": 13,
-      "clanCastleLevel": 11,
+      "clanCastleLevel": 9,
       "housingCapacity": 45,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -185,7 +175,7 @@
     },
     {
       "townHall": 14,
-      "clanCastleLevel": 12,
+      "clanCastleLevel": 10,
       "housingCapacity": 45,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -194,7 +184,7 @@
     },
     {
       "townHall": 15,
-      "clanCastleLevel": 13,
+      "clanCastleLevel": 11,
       "housingCapacity": 50,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -203,7 +193,7 @@
     },
     {
       "townHall": 16,
-      "clanCastleLevel": 14,
+      "clanCastleLevel": 12,
       "housingCapacity": 50,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -212,7 +202,7 @@
     },
     {
       "townHall": 17,
-      "clanCastleLevel": 15,
+      "clanCastleLevel": 13,
       "housingCapacity": 55,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -221,7 +211,7 @@
     },
     {
       "townHall": 18,
-      "clanCastleLevel": 15,
+      "clanCastleLevel": 14,
       "housingCapacity": 55,
       "evidenceStatus": "verified",
       "sourceRefs": [
@@ -680,7 +670,7 @@
       "kind": "troop",
       "housingSpace": 26,
       "eligibility": "limited",
-      "eligibilityNote": "Clan Castle eligibility is not independently verified. Fortiq recommends avoiding the Ruin Witch in a Clan Castle composition.",
+      "eligibilityNote": "It fits a level 13 or higher Clan Castle, but the Clash of Clans Wiki advises against using it there: while defending it deals very low damage and can target only one unit at a time.",
       "includeInRoster": true,
       "sourceRefs": [
         "clashofclans-wiki-clan-castle"
@@ -921,7 +911,7 @@
       "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
       "includeInRoster": false,
       "sourceRefs": [
-        "supercell-clan-castle-heroes-and-pets"
+        "clashofclans-wiki-hero-hall"
       ]
     },
     {
@@ -934,7 +924,7 @@
       "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
       "includeInRoster": false,
       "sourceRefs": [
-        "supercell-clan-castle-heroes-and-pets"
+        "clashofclans-wiki-hero-hall"
       ]
     },
     {
@@ -947,7 +937,7 @@
       "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
       "includeInRoster": false,
       "sourceRefs": [
-        "supercell-clan-castle-heroes-and-pets"
+        "clashofclans-wiki-hero-hall"
       ]
     },
     {
@@ -960,7 +950,7 @@
       "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
       "includeInRoster": false,
       "sourceRefs": [
-        "supercell-clan-castle-heroes-and-pets"
+        "clashofclans-wiki-hero-hall"
       ]
     },
     {
@@ -973,7 +963,7 @@
       "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
       "includeInRoster": false,
       "sourceRefs": [
-        "supercell-clan-castle-heroes-and-pets"
+        "clashofclans-wiki-hero-hall"
       ]
     },
     {
@@ -986,7 +976,7 @@
       "eligibilityNote": "Heroes use a Hero Banner and occupy no housing space. A Clan Castle holds up to four Hero Banners.",
       "includeInRoster": false,
       "sourceRefs": [
-        "supercell-clan-castle-heroes-and-pets"
+        "clashofclans-wiki-hero-hall"
       ]
     }
   ],

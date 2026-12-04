@@ -108,10 +108,11 @@ class ClanCastleSection extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Official Clan Castle behaviour: troops with a lower housing cost '
-            'are deployed first, troops with the same housing cost are chosen '
-            'at random, and Guard and Sleep modes change when the Clan Castle '
-            'activates. Heroes use a Hero Banner and occupy no housing space; '
-            'a Clan Castle holds up to four Hero Banners.',
+            'are deployed first, troops with the same housing cost are ordered '
+            'by an internal game ID, and Guard and Sleep modes change when the '
+            'Clan Castle activates. Heroes use a Hero Banner and occupy no '
+            'housing space; the Hero Hall grants up to four Hero Slots, which '
+            'take the form of Hero Banners when defending.',
             style: context.typography.cardTime.copyWith(height: 1.5),
           ),
         ],

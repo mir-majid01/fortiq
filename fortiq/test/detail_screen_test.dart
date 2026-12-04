@@ -122,6 +122,76 @@ void main() {
     );
   });
 
+  testWidgets('a listing with a source page offers the source link',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final state = AppState(repository: SampleBaseRepository());
+    addTearDown(state.dispose);
+    await state.load();
+    const base = BaseLayout(
+      id: 'sourced-detail',
+      name: 'Sourced Detail',
+      village: Village.home,
+      hallLevel: 17,
+      categories: ['War'],
+      layoutStyle: '',
+      previewSeed: 3,
+      creator: Creator(name: ''),
+      isSample: false,
+      gameLink:
+          'https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AHV%3AAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAA',
+      sourcePageUrl: 'https://example.test/bases/sourced-detail',
+    );
+
+    await tester.pumpWidget(
+      StateScope(
+        state: state,
+        child: MaterialApp(
+          theme: buildFortiqTheme(),
+          home: const BaseDetailScreen(base: base),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('View source page'), findsOneWidget);
+    final link = find.byKey(const Key('detail-source-page'));
+    expect(link, findsOneWidget);
+    expect(
+      tester.getSemantics(link).hasFlag(SemanticsFlag.isButton),
+      isTrue,
+    );
+    expect(tester.getSemantics(link).label, 'Open source page');
+    semantics.dispose();
+  });
+
+  testWidgets('a listing without a source page offers no source link',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final state = AppState(repository: SampleBaseRepository());
+    addTearDown(state.dispose);
+    await state.load();
+    final sample = state.baseById('obsidian-ring')!;
+
+    await tester.pumpWidget(
+      StateScope(
+        state: state,
+        child: MaterialApp(
+          theme: buildFortiqTheme(),
+          home: BaseDetailScreen(base: sample),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('View source page'), findsNothing);
+  });
+
   testWidgets('real catalogue entries explain missing stats and provenance',
       (tester) async {
     tester.view.devicePixelRatio = 1;

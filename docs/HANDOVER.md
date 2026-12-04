@@ -274,13 +274,12 @@ the fixed bottom bar.
 
 `lib/data/models/clan_castle_defence.dart` +
 `lib/data/clan_castle/clan_castle_dataset.dart` +
-`assets/data/clan_castle_defence.json` (dataset version `2026-11-27`) +
+`assets/data/clan_castle_defence.json` (dataset version `2026-12-03`) +
 `lib/core/widgets/troop_glyph.dart` +
 `lib/features/base_detail/widgets/clan_castle_section.dart`.
 
-The dataset holds 55 roster entries (48 regular troops, 17 super troops and
-6 heroes), 19 verified Town Hall capacities, 6 attributed sources and **22
-compositions**:
+The dataset holds 55 roster entries (49 standard troops and 6 heroes), 19
+verified Town Hall capacities, 5 attributed sources and **22 compositions**:
 
 - **20 source-published** — troop counts exactly as published by the
   Winter1203, VexMania and Micah Martins community guides, including the
@@ -302,6 +301,12 @@ attributable composition and therefore show the exact empty-state string:
 The panel also states plainly that a Clash of Clans share link does not carry
 the defending troops, so the published presets are never presented as a
 reading of this particular layout's Clan Castle.
+
+The Clan Castle **level** and the housing capacity are both published per
+Town Hall by the Clash of Clans Wiki Clan Castle statistics table (permanent
+revision 626623). The level is the one the Town Hall *unlocks*, so Town Hall
+5 has a level 2 Clan Castle and Town Hall 18 a level 14 one. See
+"Research pass — 2026-12-03" below for the correction that was needed.
 
 Troop icons are original geometric glyphs painted from the app palette.
 Fortiq does not bundle or hotlink any third-party troop artwork.
@@ -340,7 +345,7 @@ downloads but keeps a verified, install-ready APK.
 repository <https://github.com/mir-majid01/fortiq>, lists every open-source
 package with its licence, keeps the developer credit separate from the
 upstream catalogue authors, and repeats the unofficial fan-content /
-no-affiliation disclosure. The six Clan Castle dataset sources are recorded in
+no-affiliation disclosure. The five Clan Castle dataset sources are recorded in
 `assets/data/catalogue_rights.json` under the new `datasetSources` section and
 acknowledged in About. "Report an issue" opens the real tracker at
 <https://github.com/mir-majid01/fortiq/issues>, so an incorrect listing has a
@@ -400,6 +405,81 @@ One behaviour changed for the better while wiring this up: the curated
 datasets now load **behind** the catalogue instead of inside it. A slow or
 unreadable packaged asset can therefore no longer hold the catalogue behind a
 loading spinner; the detail screen fills in when the data arrives.
+
+#### 7. Research pass — 2026-12-03: Obscura verification and three corrections
+
+The `h4ckf0r0day/obscura` stealth browser was installed (official Windows
+prebuilt release `v0.2.8`, SHA-256 verified against the release
+`SHA256SUMS`) and used to re-check every external claim the app makes. It
+surfaced three real defects, all now fixed.
+
+**Defect 1 — the Clan Castle level was wrong for Town Halls 5–18.**
+`tool/build_clan_castle_dataset.py` assumed `level = TH - 1` with clamping.
+The Clan Castle level is the level the Town Hall *unlocks*, so Town Hall 5
+still has a level 2 Clan Castle, Town Hall 7 a level 3 one and Town Hall 18 a
+level 14 one. The table was rebuilt from the Clash of Clans Wiki Clan Castle
+statistics table, permanent revision **626623** (2026-11-19), whose "Town Hall
+Level Required" column was cross-checked against the page text: a level 11
+Clan Castle is the one available at Town Hall 15, and a level 13 Clan Castle
+the one available at Town Hall 17. All 19 **housing capacities were already
+correct** and are unchanged, so no composition's capacity validation moved.
+Because the old levels were always too high, the wrong values also pushed the
+siege-machine thresholds forward: the app would have allowed a siege machine
+from Town Hall 8 instead of the published Town Hall 10.
+
+**Defect 2 — the deployment order was described as random.** The panel said
+troops with the same housing cost are "chosen at random". The wiki states
+that equal-cost troops are ordered by an internal data ID, so a troop added
+to the game earlier deploys first. The copy now says so, and the two dead
+Supercell citations were replaced.
+
+**Defect 3 — two attribution URLs returned 404.** Both pinned Supercell
+blog posts (`.../2023/01/10/clan-castle-troops-and-spells/` and
+`.../2019/05/08/heroes-and-pets/`) now return "Page not found"; five
+URL-shape variants were tried and all 404. They are replaced by
+revision-pinned wiki pages: the Clan Castle page (626623) for the level,
+capacity, deployment-order, Guard/Sleep and troop-cost facts, and the
+Hero Hall page (626892, 2026-11-27) for the Hero Slot/Hero Banner rule. The
+Hero Banner claim was also rewritten to match what the page actually
+documents — the Hero Hall grants one Hero Slot at Town Hall 4 and one more at
+Town Halls 9, 11 and 13, so a village holds four Hero Banners — instead of
+asserting a Clan-Castle-specific limit the page does not state.
+
+The Ruin Witch's eligibility note now cites the wiki's own advice ("the player
+should never use the Ruin Witch in the Clan Castle") instead of Fortiq's
+unverified opinion, and its `limited` status is unchanged.
+
+**Research that confirmed the app is right.** Obscura rendered the BaseMelon
+base pages with JavaScript; the raw HTML contains **zero** matches for
+`creator|builder|designer|author|Created by|Designed by|uploaded by`, so
+"Source unavailable" for all 183 BaseMelon records is factually correct
+rather than a tooling gap. The upstream `nschmeller/clash-bases` repository is
+unchanged (`bases.json` SHA-256 `BC2E21…`), so the packaged catalogue and the
+56 curated intelligence entries are still accurate. Obscura could not reach
+`clashofclans.fandom.com` at all — the Cloudflare challenge never completes
+and no cookie is set, so the wiki research ran through the harness's own
+fetch instead.
+
+**A fact the catalogue was throwing away.** The BaseMelon fetcher captures the
+page each listing was written on, but `tool/build_catalogue.py` dropped it, so
+the packaged catalogue had no way to point a reader at the source of a listing
+whose creator field is empty. The build now keeps it as `source_url`, the
+mapper exposes it as `BaseLayout.sourcePageUrl` (separate from
+`sourceUrl`, which keeps the upstream record URL unchanged), and the Detail
+screen shows a **View source page** link that honours the "confirm before
+opening external links" preference. All 183 BaseMelon listings carry one; a
+sample of six was re-checked with Obscura and every one resolved to its own
+listing page, with a title that matches the record name. The catalogue grew
+from 3,017,843 to 3,033,061 bytes.
+
+**Regression cover.** `test/clan_castle_test.dart` now locks the full
+Town Hall → (level, capacity) table, the housing cost of all 49 rostered
+troops, the Ruin Witch's status, every source reference and every source URL,
+and renders the panel to assert it shows "Level 11" for Town Hall 15 and no
+longer claims troops are chosen at random.
+`.github/scripts/verify_apk.py` repeats the same capacity/level table and the
+live-URL allow-list, and now also fails an APK whose catalogue has dropped
+every source page URL, so a bad APK fails CI rather than shipping.
 
 ---
 

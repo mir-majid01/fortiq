@@ -100,7 +100,7 @@
 - [x] Keep Town Halls 1–2, 14, 16, 18 and 19 empty and show the exact empty-state string "No verified defensive Clan Castle composition has been added for this base yet."
 - [x] State plainly that a Clash of Clans share link does not carry the defending troops, so the presets are never presented as a reading of this layout's Clan Castle.
 - [x] Draw troop icons as original geometric glyphs from the app palette; no third-party troop artwork is bundled or hotlinked.
-- [x] Record the six dataset sources in `assets/data/catalogue_rights.json` under the new `datasetSources` array and acknowledge them in About.
+- [x] Record the five dataset sources in `assets/data/catalogue_rights.json` under the new `datasetSources` array and acknowledge them in About.
 
 ## Settings
 
@@ -127,6 +127,25 @@
 - [x] Add the real issue tracker (`https://github.com/mir-majid01/fortiq/issues`) to About, so "report an incorrect listing" has a destination that actually exists.
 - [x] Coverage actually shipped — **56** bases carry reviewed intelligence (9 FWA "Rising Dawn" layouts + 47 creator-published defensive compositions, all "Fortiq reviewed" with a design explanation); **165** further catalogue bases carry a specific upstream anti-star/air/everything tag, so they show a derived defensive priority and resisted strategy; the remaining bases show "Unavailable". Clan Castle: **22** compositions (20 source-published, 2 Fortiq-inferred) covering TH 3, 4, 5, 6, 7, 8, 13, 15 and 17; every other hall shows the empty-state string.
 - [ ] Publish the third-pass build: the repository copy is synced, the commit `bb3a636` is on `main` and CI run 47102386354 is green. The private test release is still the owner's call.
+
+## Research pass — fourth pass (2026-12-03, Obscura)
+
+- [x] Install the official `h4ckf0r0day/obscura` Windows stealth release `v0.2.8`, verify its SHA-256 against the release `SHA256SUMS`, install it versioned under the user profile and put it on the user PATH.
+- [x] Fix the Clan Castle level: the level is the one the Town Hall unlocks, not the level one above it. Rebuild the table from the wiki's Clan Castle statistics table (permanent revision 626623) and cross-check it against the page text. All 19 housing capacities were already correct and are unchanged.
+- [x] Fix the deployment-order copy: equal-cost troops are ordered by an internal game ID, not chosen at random.
+- [x] Replace the two 404 Supercell attribution URLs with revision-pinned wiki pages (Clan Castle 626623, Hero Hall 626892) and rewrite the Hero Banner claim to the rule the Hero Hall page actually documents.
+- [x] Cite the wiki's own advice for the Ruin Witch's `limited` eligibility note.
+- [x] Confirm with Obscura that the BaseMelon records genuinely carry no creator field, so "Source unavailable" is correct rather than a tooling gap.
+- [x] Confirm the upstream `nschmeller/clash-bases` snapshot is unchanged, so the packaged catalogue and the 56 curated intelligence entries are still accurate.
+- [x] Stop throwing away the BaseMelon source-page URL that `tool/fetch_basemelon.py` already captures: keep it as `source_url` in the catalogue, expose it as `BaseLayout.sourcePageUrl`, and show a "View source page" link on the Detail screen that honours the confirm-before-external-link preference.
+- [x] Re-check six BaseMelon source pages with Obscura: every one resolves to its own listing page and the title matches the record name.
+- [x] Lock the corrected facts in `test/clan_castle_test.dart`: the full Town Hall → (level, capacity) table, the housing cost of all 49 rostered troops, the Ruin Witch's status, every source reference and every source URL, plus a rendered assertion for "Level 11" at Town Hall 15 and the removal of the "at random" claim.
+- [x] Repeat the capacity/level table and the live-URL allow-list in `.github/scripts/verify_apk.py` so a bad APK fails CI.
+- [x] `flutter analyze --no-fatal-infos`: exit 0, **0 errors, 0 warnings** (114 info-level diagnostics only).
+- [x] Full `flutter test`: **306 tests green** (294 + 6 Clan Castle regression tests + 6 source-page tests).
+- [ ] Re-verify the Settings gear, the light theme, the Base Intelligence panel and the Defending Clan Castle panel on the physical device — the Infinix X6876 is disconnected, so no screenshot can be taken yet.
+- [ ] Decide the release-signing story: the in-app updater cannot install a CI-built APK over an earlier CI-built APK because every CI run generates a new ephemeral debug keystore. A stable keystore is required before the updater works across releases.
+- [ ] Publish the research-pass build: the repository copy is synced and the local debug APK is verified, but the commit and the private test release are still the owner's call.
 
 ## Final verification and delivery
 
