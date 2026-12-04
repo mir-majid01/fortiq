@@ -159,7 +159,10 @@
 - [x] Bump the app version to `0.2.0+20` so the release tag can carry the build number the updater compares against.
 - [x] Set the repository variables `PUBLIC_RELEASE_APPROVED=true` and `FORTIQ_RELEASE_CERT_SHA256`.
 - [x] Clean debug build re-verified: **170,758,730 bytes**, SHA-256 `ea73c263d614533081d9ac5bd614c5dfe0535cb93d80b494600419de76464840`; `verify_apk.py` passes with 5,345 catalogue bases, 2 cleared sources, 56 curated intelligence entries, 22 Clan Castle compositions, 49 standard troops and 6 heroes.
-- [ ] Publish the release: tag `v0.2.0+20` triggers CI, which builds, verifies and publishes the release APK as a GitHub Release.
+- [x] Publish the release: tag `v0.2.0+20` on commit `cafd107`, CI run [47347763068](https://github.com/mir-majid01/fortiq/actions/runs/47347763068) green — the build job and the publish job both succeeded, and the GitHub Release carries `app-release.apk` (56,511,930 bytes), `app-release.apk.sha256`, `app-debug.apk` (170,688,278 bytes) and `app-debug.apk.sha256`.
+- [x] Re-download the published release APK and verify it on this machine: SHA-256 matches the published checksum asset (`219dc219b686d2e6ffae39a03ff9b402f5044b3123444d9ae6bfbb2f22514dd8`), `verify_apk.py` passes, `apksigner` reports the release certificate, and `aapt2` reads `versionCode='20' versionName='0.2.0'`.
+- [x] Confirm the `releases/latest` payload the in-app updater reads is a stable, non-draft release carrying `app-release.apk` and its checksum, so the updater selects the signed release build.
+- [x] Fix the two release-tooling defects CI found: the signature verifier split the apksigner output on the first colon and captured the label instead of the digest, and the publish job never checked out the repository so its re-verification step could not find the script.
 - [ ] Install the release APK on the physical device. It is signed with the release key, so the installed debug build must be uninstalled first (`adb uninstall com.fortiq.fortiq`) — the in-app updater cannot cross that signature change.
 
 ## Final verification and delivery

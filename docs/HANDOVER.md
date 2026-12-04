@@ -551,6 +551,28 @@ installed over it — Android refuses the signature change. The device needs one
 `adb uninstall com.fortiq.fortiq` before the release build is installed. Every
 release after that upgrades cleanly.
 
+**The release that was published.** Tag `v0.2.0+20` on commit `cafd107`, CI
+run [47347763068](https://github.com/mir-majid01/fortiq/actions/runs/47347763068)
+green — the build job and the publish job both succeeded. The GitHub Release
+carries `app-release.apk` (56,511,930 bytes), `app-release.apk.sha256`,
+`app-debug.apk` (170,688,278 bytes) and `app-debug.apk.sha256`.
+
+The published release APK was downloaded again and checked on this machine:
+its SHA-256 matches the published checksum asset
+(`219dc219b686d2e6ffae39a03ff9b402f5044b3123444d9ae6bfbb2f22514dd8`),
+`verify_apk.py` passes, `apksigner` reports the release certificate, and
+`aapt2` reads `versionCode='20' versionName='0.2.0'` for
+`com.fortiq.fortiq`. The `releases/latest` payload — the one the in-app
+updater reads — is a stable, non-draft release that carries the release APK
+and its checksum, so the updater now selects `app-release.apk`.
+
+Two CI defects were found and fixed while shipping it, both in the release
+tooling rather than in the app: the signature verifier split the apksigner
+output on the first colon and captured the label instead of the digest
+(newer build-tools print `Signer #1: certificate SHA-256 digest:`), and the
+publish job never checked out the repository, so its re-verification step
+could not find the script. Both are fixed and covered by the green run.
+
 ---
 
 ## 2. Environment (Windows, Git Bash)
