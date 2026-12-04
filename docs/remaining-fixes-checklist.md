@@ -132,8 +132,9 @@
 
 - [x] Install the official `h4ckf0r0day/obscura` Windows stealth release `v0.2.8`, verify its SHA-256 against the release `SHA256SUMS`, install it versioned under the user profile and put it on the user PATH.
 - [x] Fix the Clan Castle level: the level is the one the Town Hall unlocks, not the level one above it. Rebuild the table from the wiki's Clan Castle statistics table (permanent revision 626623) and cross-check it against the page text. All 19 housing capacities were already correct and are unchanged.
-- [x] Fix the deployment-order copy: equal-cost troops are ordered by an internal game ID, not chosen at random.
-- [x] Replace the two 404 Supercell attribution URLs with revision-pinned wiki pages (Clan Castle 626623, Hero Hall 626892) and rewrite the Hero Banner claim to the rule the Hero Hall page actually documents.
+- [x] Fix the deployment-order copy: equal-cost troops are ordered by an internal game ID, not chosen at random. State the wiki's three criteria, the Guard/Sleep rule, and stop calling a community-wiki source "Official".
+- [x] Replace the two 404 Supercell attribution URLs with revision-pinned wiki pages (Clan Castle 626623, Hero Hall 626892) and rewrite the Hero Banner claim to the rule the Hero Hall page actually documents, including that a Hero Banner only exists from Town Hall 7.
+- [x] Show the Clan Castle behaviour note even when a Town Hall has no attributable preset, so the empty state still has context.
 - [x] Cite the wiki's own advice for the Ruin Witch's `limited` eligibility note.
 - [x] Confirm with Obscura that the BaseMelon records genuinely carry no creator field, so "Source unavailable" is correct rather than a tooling gap.
 - [x] Confirm the upstream `nschmeller/clash-bases` snapshot is unchanged, so the packaged catalogue and the 56 curated intelligence entries are still accurate.

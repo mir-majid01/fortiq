@@ -428,10 +428,15 @@ siege-machine thresholds forward: the app would have allowed a siege machine
 from Town Hall 8 instead of the published Town Hall 10.
 
 **Defect 2 — the deployment order was described as random.** The panel said
-troops with the same housing cost are "chosen at random". The wiki states
-that equal-cost troops are ordered by an internal data ID, so a troop added
-to the game earlier deploys first. The copy now says so, and the two dead
-Supercell citations were replaced.
+troops with the same housing cost are "chosen at random". The wiki's
+Deployment Order section states that the order is set by three criteria:
+lowest housing space first, then an internal ID for equal-cost troops — so a
+troop added to the game earlier leaves first — then lowest level first for
+the same troop. The copy now says exactly that, and the two dead Supercell
+citations were replaced. The note also no longer claims to be "Official",
+because the surviving source is the community wiki, and it now states the
+Guard/Sleep rule the wiki states: Guard Mode makes the housed troops defend
+the village, Sleep Mode keeps them safe.
 
 **Defect 3 — two attribution URLs returned 404.** Both pinned Supercell
 blog posts (`.../2023/01/10/clan-castle-troops-and-spells/` and
@@ -442,8 +447,14 @@ capacity, deployment-order, Guard/Sleep and troop-cost facts, and the
 Hero Hall page (626892, 2026-11-27) for the Hero Slot/Hero Banner rule. The
 Hero Banner claim was also rewritten to match what the page actually
 documents — the Hero Hall grants one Hero Slot at Town Hall 4 and one more at
-Town Halls 9, 11 and 13, so a village holds four Hero Banners — instead of
+Town Halls 9, 11 and 13, so a village holds four Hero Slots, and a defending
+Hero Slot takes the form of a Hero Banner from Town Hall 7 — instead of
 asserting a Clan-Castle-specific limit the page does not state.
+
+The behaviour note also moved out of the "has compositions" branch, so a
+Town Hall with a verified Clan Castle but no attributable preset still
+explains the capacity, the deployment order and the hero rule instead of
+showing an empty state with no context.
 
 The Ruin Witch's eligibility note now cites the wiki's own advice ("the player
 should never use the Ruin Witch in the Clan Castle") instead of Fortiq's

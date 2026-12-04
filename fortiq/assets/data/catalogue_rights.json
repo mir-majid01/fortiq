@@ -30,7 +30,7 @@
       "upstreamUrl": "https://clashofclans.fandom.com/wiki/Clan_Castle",
       "license": "Community wiki text — attribution required",
       "licenseNotice": "Fortiq stores the factual Clan Castle figures from this page only: the Clan Castle level and housing-space capacity published for each Town Hall, the housing-space cost of each troop that can be housed, the deployment order, and the Guard and Sleep mode rules. Fortiq does not reproduce the page's prose or images, writes its own explanatory text, and links back to the page.",
-      "evidence": "Read from the page's permanent revision 626623 (2026-11-19), which is still the page's current revision. The Clan Castle level for each Town Hall was read from the table's Town Hall Level Required column and cross-checked against the page text: a level 11 Clan Castle is the one available at Town Hall 15, and a level 13 Clan Castle is the one available at Town Hall 17. Every capacity was cross-checked against the packaged Clan Castle dataset's own validation rules before shipping."
+      "evidence": "Read from the page's permanent revision 626623 (2026-11-19), which is still the page's current revision. The Clan Castle level for each Town Hall was read from the table's Town Hall Level Required column and cross-checked against the page text: a level 11 Clan Castle is the one available at Town Hall 15, and a level 13 Clan Castle is the one available at Town Hall 17. The deployment order was read from the page's Deployment Order section, which states that troops deploy lowest housing space first, that equal-cost troops are ordered by an internal ID with troops added to the game earlier leaving first, and that lower levels of the same troop leave before higher ones. Every capacity was cross-checked against the packaged Clan Castle dataset's own validation rules before shipping."
     },
     {
       "id": "clashofclans-wiki-guide-winter1203",
@@ -62,7 +62,7 @@
       "upstreamUrl": "https://clashofclans.fandom.com/wiki/Hero_Hall",
       "license": "Community wiki text — attribution required",
       "licenseNotice": "Fortiq stores the factual Hero slot and Hero Banner rules from this page only: the number of Hero Slots the Hero Hall grants at each Town Hall, and the fact that a defending Hero Slot takes the form of a Hero Banner rather than occupying housing space. Fortiq does not reproduce the page's prose or images, writes its own explanatory text, and links back to the page.",
-      "evidence": "Read from the page's permanent revision 626892 (2026-11-27). The page records one Hero Slot at Town Hall 4 and one further slot at Town Halls 9, 11 and 13, so a village can hold four Hero Banners. Fortiq states the rule in those terms rather than claiming a Clan Castle-specific hero limit, which the page does not document."
+      "evidence": "Read from the page's permanent revision 626892 (2026-11-27). The page records one Hero Slot at Town Hall 4 and one further slot at Town Halls 9, 11 and 13, so a village can hold four Hero Slots, and it states that a Hero Slot takes the form of a Hero Banner when defending, with no Hero Banner before Town Hall 7. Fortiq states the rule in those terms rather than claiming a Clan Castle-specific hero limit, which the page does not document."
     }
   ]
 }

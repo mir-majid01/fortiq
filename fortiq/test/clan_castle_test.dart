@@ -453,12 +453,53 @@ void main() {
     final behaviour = tester
         .widgetList<Text>(find.byType(Text))
         .map((text) => text.data ?? '')
-        .where((data) => data.contains('Official Clan Castle behaviour'))
+        .where((data) => data.contains('Clan Castle behaviour'))
         .toList(growable: false);
 
     expect(behaviour, isNotEmpty);
-    expect(behaviour.first, contains('internal game ID'));
+    expect(behaviour.first, contains('internal order'));
+    expect(behaviour.first, contains('Guard Mode'));
     expect(behaviour.first, isNot(contains('at random')));
+    expect(behaviour.first, isNot(contains('Official')));
+  });
+
+  testWidgets('the behaviour note is shown even without a composition', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    // Town Hall 19 has a verified Clan Castle but no attributable preset.
+    const base = BaseLayout(
+      id: 'cc-th19',
+      name: 'Clan Castle Fixture',
+      village: Village.home,
+      hallLevel: 19,
+      categories: ['War'],
+      layoutStyle: '',
+      previewSeed: 1,
+      creator: Creator(name: 'Fixture Builder'),
+      isSample: false,
+      gameLink: 'https://link.clashofclans.com/en?action=OpenLayout&id=x',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildFortiqTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ClanCastleSection(base: base, dataset: dataset),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('clan-castle-empty')), findsOneWidget);
+    expect(find.textContaining('Clan Castle behaviour'), findsOneWidget);
+    expect(find.text('Level 15'), findsOneWidget);
+    expect(find.text('60 housing spaces'), findsOneWidget);
   });
 }
 

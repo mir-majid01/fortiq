@@ -105,17 +105,20 @@ class ClanCastleSection extends StatelessWidget {
                 dataset: data,
               ),
             ),
-          const SizedBox(height: 12),
-          Text(
-            'Official Clan Castle behaviour: troops with a lower housing cost '
-            'are deployed first, troops with the same housing cost are ordered '
-            'by an internal game ID, and Guard and Sleep modes change when the '
-            'Clan Castle activates. Heroes use a Hero Banner and occupy no '
-            'housing space; the Hero Hall grants up to four Hero Slots, which '
-            'take the form of Hero Banners when defending.',
-            style: context.typography.cardTime.copyWith(height: 1.5),
-          ),
         ],
+        const SizedBox(height: 12),
+        Text(
+          'Clan Castle behaviour, from the Clash of Clans Wiki: housed troops '
+          'deploy lowest housing space first; troops with the same housing '
+          'space deploy in an internal order, with troops added to the game '
+          'earlier leaving first, and lower levels of the same troop leaving '
+          'before higher ones. Guard Mode makes the housed troops defend the '
+          'village; Sleep Mode keeps them safe. Heroes use a Hero Banner and '
+          'occupy no housing space; the Hero Hall grants up to four Hero '
+          'Slots, which take the form of Hero Banners when defending from '
+          'Town Hall 7.',
+          style: context.typography.cardTime.copyWith(height: 1.5),
+        ),
       ],
     );
   }

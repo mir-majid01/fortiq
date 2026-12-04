@@ -203,8 +203,10 @@ SOURCES: list[dict[str, Any]] = [
         "note": (
             "Hero slots and Hero Banners: the Hero Hall grants one Hero Slot "
             "at Town Hall 4 and one more at Town Halls 9, 11 and 13, so a "
-            "village can hold four Hero Banners. A Hero occupies a Hero "
-            "Banner rather than housing space."
+            "village can hold four Hero Slots. When defending, a Hero Slot "
+            "takes the form of a Hero Banner, and no Hero Banner exists before "
+            "Town Hall 7. A Hero occupies a Hero Banner rather than housing "
+            "space."
         ),
     },
 ]
