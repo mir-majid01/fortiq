@@ -3,29 +3,44 @@ import '../models/filters.dart';
 
 /// Search + filter + sort pipeline shared by Explore and its tests.
 ///
-/// When searching, exact name matches float to the top of the results.
+/// Supports multi-token search (e.g. `"th17 anti 3"`), exact-name boosting,
+/// reviewed-intelligence filtering, and deterministic tie-breaking when real
+/// catalogue entries lack live rating or copy counts.
 List<BaseLayout> queryBases(
   List<BaseLayout> bases, {
   String query = '',
   required ExploreFilters filters,
   BaseSort sort = BaseSort.topRated,
+  Set<String> reviewedIds = const {},
   int limit = 0,
 }) {
   final q = query.trim().toLowerCase();
-  Iterable<BaseLayout> result = bases.where(filters.matches);
-  if (q.isNotEmpty) {
+  final tokens =
+      q.isEmpty ? const <String>[] : q.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+
+  Iterable<BaseLayout> result = bases.where(
+    (b) => filters.matches(b, reviewedIds: reviewedIds),
+  );
+  if (tokens.isNotEmpty) {
     result = result.where((b) {
       final haystack = [
         b.name,
+        b.hallBadge,
+        if (b.hallLevel != null) 'th${b.hallLevel}',
+        if (b.hallLevel != null && b.village == Village.builder)
+          'bh${b.hallLevel}',
+        if (b.layoutSlotLabel != null) b.layoutSlotLabel!,
+        b.sourceDisplayName,
         b.creator.name,
         b.layoutStyle,
         ...b.categories,
         ...b.sourceCategories,
         ...b.sourceTags,
+        ...b.displayTags,
         if (b.sourceAttribution != null) b.sourceAttribution!,
         if (b.description != null) b.description!,
       ].join(' ').toLowerCase();
-      return haystack.contains(q);
+      return tokens.every(haystack.contains);
     });
   }
 
@@ -38,34 +53,80 @@ List<BaseLayout> queryBases(
     rest = result.toList();
   }
 
-  final cmp = _comparator(sort);
+  final cmp = _comparator(sort, reviewedIds);
   exact.sort(cmp);
   rest.sort(cmp);
   final merged = [...exact, ...rest];
   return limit > 0 ? merged.take(limit).toList() : merged;
 }
 
-Comparator<BaseLayout> _comparator(BaseSort sort) {
+int _richnessScore(BaseLayout b, Set<String> reviewedIds) {
+  var score = 0;
+  if (reviewedIds.contains(b.id)) score += 100;
+  if (b.verified) score += 20;
+  if (b.layoutStyle.isNotEmpty) score += 8;
+  score += b.categories.length * 4;
+  if (b.sourceAttribution?.trim().isNotEmpty == true) score += 3;
+  score += b.displayTags.length.clamp(0, 5);
+  return score;
+}
+
+int _compareNewest(BaseLayout a, BaseLayout b) {
+  final at = a.updatedAt ?? a.addedAt;
+  final bt = b.updatedAt ?? b.addedAt;
+  if (at == null && bt == null) return a.name.compareTo(b.name);
+  if (at == null) return 1;
+  if (bt == null) return -1;
+  final byDate = bt.compareTo(at);
+  return byDate != 0 ? byDate : a.name.compareTo(b.name);
+}
+
+Comparator<BaseLayout> _comparator(BaseSort sort, Set<String> reviewedIds) {
   switch (sort) {
     case BaseSort.topRated:
       return (a, b) {
         final r = (b.rating ?? -1).compareTo(a.rating ?? -1);
         if (r != 0) return r;
-        return (b.copies ?? 0).compareTo(a.copies ?? 0);
+        final c = (b.copies ?? 0).compareTo(a.copies ?? 0);
+        if (c != 0) return c;
+        final rich = _richnessScore(b, reviewedIds)
+            .compareTo(_richnessScore(a, reviewedIds));
+        if (rich != 0) return rich;
+        return _compareNewest(a, b);
       };
     case BaseSort.mostCopied:
       return (a, b) {
-        final r = (b.copies ?? 0).compareTo(a.copies ?? 0);
+        final c = (b.copies ?? 0).compareTo(a.copies ?? 0);
+        if (c != 0) return c;
+        final r = (b.rating ?? -1).compareTo(a.rating ?? -1);
         if (r != 0) return r;
-        return (b.rating ?? -1).compareTo(a.rating ?? -1);
+        final rich = _richnessScore(b, reviewedIds)
+            .compareTo(_richnessScore(a, reviewedIds));
+        if (rich != 0) return rich;
+        return _compareNewest(a, b);
       };
     case BaseSort.newest:
+      return _compareNewest;
+    case BaseSort.reviewed:
       return (a, b) {
-        final at = a.updatedAt, bt = b.updatedAt;
-        if (at == null && bt == null) return 0;
-        if (at == null) return 1;
-        if (bt == null) return -1;
-        return bt.compareTo(at);
+        final ra = reviewedIds.contains(a.id) ? 1 : 0;
+        final rb = reviewedIds.contains(b.id) ? 1 : 0;
+        if (ra != rb) return rb.compareTo(ra);
+        final rich = _richnessScore(b, reviewedIds)
+            .compareTo(_richnessScore(a, reviewedIds));
+        if (rich != 0) return rich;
+        return _compareNewest(a, b);
       };
+    case BaseSort.hallHigh:
+      return (a, b) {
+        final h = (b.hallLevel ?? -1).compareTo(a.hallLevel ?? -1);
+        if (h != 0) return h;
+        final rich = _richnessScore(b, reviewedIds)
+            .compareTo(_richnessScore(a, reviewedIds));
+        if (rich != 0) return rich;
+        return _compareNewest(a, b);
+      };
+    case BaseSort.nameAsc:
+      return (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase());
   }
 }

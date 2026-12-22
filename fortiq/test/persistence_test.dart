@@ -493,7 +493,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Get Started'));
     await tester.pump();
     expect(store.completeCalls, 1);
     expect(state.onboarded, isFalse);

@@ -19,7 +19,7 @@ The three sources of truth, all on disk:
 |---|---|
 | `C:\Users\HP\Desktop\Fortiq\reference\` | The design export: `Splash.dc.html`, `Onboarding.dc.html`, `Main.dc.html` (Home), `Explore.dc.html`, `Filters.dc.html`, `Detail.dc.html`, `BasePreview.dc.html`, `canvas.json` (artboard notes). `_runtime/` is the export tool's JS — **not** part of the design. |
 | `C:\Users\HP\Desktop\Fortiq\fortiq\` | The Flutter app (this is the deliverable). |
-| `C:\Users\HP\Desktop\Fortiq\clash-bases\` | Local upstream export used to build the packaged catalogue. `fortiq/tool/build_catalogue.py` validates and converts its 5,162-record `bases.json` and merges the BaseMelon records from `fortiq/tool/data/basemelon_bases.json` into `fortiq/assets/data/cleared_catalogue.json` (5,345 records). |
+| `C:\Users\HP\Desktop\Fortiq\clash-bases\` | Local upstream export used to build the packaged catalogue. `fortiq/tool/build_catalogue.py` validates and converts its 5,162-record `bases.json` and merges the BaseMelon records from `fortiq/tool/data/basemelon_bases.json` into `fortiq/assets/data/cleared_catalogue.json` (5,373 records as of 2026-12-22). |
 
 Supporting artifacts: `C:\Users\HP\Desktop\Fortiq\shots\ref_*.png` are
 headless-Chrome renders of the reference artboards;
@@ -37,6 +37,45 @@ These are personal debug builds.
 Latest device-test build (TH19 + real Builder Base + fast previews):
 <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.3-test7>.
 Previous build: <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.2-test6>.
+
+### Maintenance update — 2026-12-22 (catalogue refresh, motion system, UI/feature polish)
+
+- **Catalogue refreshed to 5,373 validated bases** (`assets/data/cleared_catalogue.json`):
+  5,162 `clash-bases` (upstream unchanged at `83784bf7`) + 211 BaseMelon
+  (+28 new **Town Hall 19** layouts, now **60 TH19** total; **5,222 Home Village**
+  TH4–TH19, **151 Builder Base** BH4–BH10, 5,367 lighter thumbnails). Verified
+  all newly added `sm_crop.jpg` URLs (10/10 HTTP 200) and `verify_apk.py` checks
+  (`(5373, 2)`, 56 intelligence entries, `(22, 49, 6)` Clan Castle table).
+- **Motion & shared components**: added `lib/core/widgets/fortiq_motion.dart`
+  (`FortiqMotion`, `FortiqPressable`, timer-free `Interval`-based `FortiqEntrance`,
+  `FortiqShimmer`, `FortiqAnimatedCounter`, `fortiqPageRoute`), respecting
+  `MediaQuery.disableAnimationsOf(context)`. Upgraded buttons, badges
+  (including spring-pop `HeartButton`), chips (borders in `foregroundDecoration`
+  preserving exact 34px/38px/56×36px visuals), frosted `AppBottomNav` with
+  sliding pill & Collections count badge, shimmer preview placeholders,
+  expanding section dots, and `CatalogueLoading` skeleton.
+- **Taxonomy, search & state**: added `SavedCollection` model, explicit
+  `Progress`/`Fun`/`Anti Air`/`Anti Everything` category mapping, `LayoutSlot`,
+  new sorts (`reviewed`, `hallHigh`, `nameAsc`), multi-token search with
+  richness tie-breaking, and persisted custom collections, notes, recently
+  viewed (max 30), and recent searches (max 8).
+- **Screens & new tools**: added `ClanCastleGuideScreen` (TH1–TH19 capacities,
+  presets, deployment rules) and `CompareBasesScreen` (side-by-side diff of 2
+  bases). Upgraded Home (pull-to-refresh, time-aware greeting + stat pills,
+  full TH/BH strip, Clan Castle banner), Explore (Grid/List toggle, active
+  filter pills, animated counter, scroll-to-top FAB, recent searches), Filters
+  (slot/source/reviewed filters, tappable toggle rows, live `Show X Results`
+  count), Base Detail (Hero parallax, frosted bar, folder/note/compare strip,
+  editable notes, tappable tags, copy checkmark, similar carousel), Collections
+  (folders, recent scope, link-pack export, compare tray), Import (live link
+  validation + real image preview), Splash, Onboarding (swipeable `PageView`,
+  light-mode `textOnImage` fix on Featured card + front onboarding card), and
+  Settings (catalogue breakdown + Clan Castle guide + clear history).
+- **Verification**: `flutter analyze --no-fatal-infos` exits 0 (**0 errors,
+  0 warnings, 118 infos**). All **316 non-golden tests** pass (including new
+  `test/enhancements_test.dart`; `test/goldens_test.dart` remains a Windows
+  baseline check and mismatches Linux font/raster metrics). Temporary visual
+  audit renders were inspected in dark & light themes and removed before wrap-up.
 
 ### Maintenance update — 2026-11-26
 

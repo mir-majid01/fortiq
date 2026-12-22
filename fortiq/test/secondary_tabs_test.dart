@@ -221,7 +221,10 @@ void main() {
     expect(find.byType(IndexedStack), findsOneWidget);
     final scrollable = find.descendant(
       of: find.byType(CollectionsScreen),
-      matching: find.byType(Scrollable),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Scrollable && widget.axisDirection == AxisDirection.down,
+      ),
     );
     final scrollState = tester.state<ScrollableState>(scrollable);
     await tester.drag(scrollable, const Offset(0, -320));

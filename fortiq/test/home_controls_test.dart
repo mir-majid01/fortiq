@@ -147,6 +147,8 @@ void main() {
             widget is Scrollable && widget.axisDirection == AxisDirection.right,
       ),
     );
+    await tester.ensureVisible(list);
+    await tester.pumpAndSettle();
     await tester.drag(list, const Offset(-600, 0));
     await tester.pumpAndSettle();
     expect(tester.getSemantics(position).label, 'Page 3 of 3');

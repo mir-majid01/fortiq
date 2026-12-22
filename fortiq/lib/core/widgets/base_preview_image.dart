@@ -7,6 +7,7 @@ import '../../app/settings/app_settings.dart';
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../icons/fortiq_icons.dart';
+import 'fortiq_motion.dart';
 import 'state_scope.dart';
 
 class BasePreviewImage extends StatelessWidget {
@@ -21,14 +22,10 @@ class BasePreviewImage extends StatelessWidget {
   });
 
   final String? imageUrl;
-
-  /// Lightweight variant of [imageUrl] used by grid cards.
   final String? thumbnailUrl;
   final String? localImagePath;
   final VoidCallback? onRetry;
   final int retryKey;
-
-  /// Loads [imageUrl] instead of the lighter [thumbnailUrl].
   final bool useFullSize;
 
   @override
@@ -46,8 +43,6 @@ class BasePreviewImage extends StatelessWidget {
     final full = imageUrl?.trim();
     final mode = StateScope.maybeOf(context)?.settings.imageLoading ??
         ImageLoadingMode.automatic;
-    // "Reduced" always takes the lighter rendition, "Full quality" always
-    // takes the original, "Automatic" follows the caller's intent.
     final preferFull = mode == ImageLoadingMode.full;
     final url = switch (mode) {
       ImageLoadingMode.reduced =>
@@ -69,11 +64,10 @@ class BasePreviewImage extends StatelessWidget {
         thumbnail.isNotEmpty &&
         thumbnail != full &&
         url == thumbnail;
+    final fadeDuration =
+        FortiqMotion.of(context, const Duration(milliseconds: 160));
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Decode at the size the preview is actually painted at. Decoding a
-        // 1600px source into a 170px card is the slowest part of showing a
-        // catalogue preview, so the decode width follows the layout box.
         final pixelRatio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
         final width = constraints.maxWidth;
         final maxDecode = mode == ImageLoadingMode.reduced ? 720 : 1600;
@@ -85,25 +79,25 @@ class BasePreviewImage extends StatelessWidget {
           cacheKey: '$url#$retryKey',
           fit: BoxFit.cover,
           memCacheWidth: decodeWidth,
-          fadeInDuration: Duration.zero,
+          fadeInDuration: fadeDuration,
+          fadeOutDuration: Duration.zero,
           progressIndicatorBuilder: (context, url, progress) =>
-                FortiqPreviewPlaceholder(
-              progress: progress.totalSize == null ? null : progress.progress,
-            ),
+              FortiqPreviewPlaceholder(
+            progress: progress.totalSize == null ? null : progress.progress,
+          ),
           errorWidget: (context, url, error) {
-            // A thumbnail can fail while the full preview is still reachable
-            // (a resized rendition was removed upstream, a proxy is down).
-            // Fall back to the original instead of showing a dead card.
             if (usingThumbnail && full != null && full.isNotEmpty) {
               return CachedNetworkImage(
                 imageUrl: full,
                 cacheKey: '$full#$retryKey',
                 fit: BoxFit.cover,
                 memCacheWidth: decodeWidth,
-                fadeInDuration: Duration.zero,
+                fadeInDuration: fadeDuration,
+                fadeOutDuration: Duration.zero,
                 progressIndicatorBuilder: (context, url, progress) =>
                     FortiqPreviewPlaceholder(
-                  progress: progress.totalSize == null ? null : progress.progress,
+                  progress:
+                      progress.totalSize == null ? null : progress.progress,
                 ),
                 errorWidget: (context, url, error) =>
                     FortiqPreviewError(onRetry: onRetry),
@@ -117,6 +111,7 @@ class BasePreviewImage extends StatelessWidget {
   }
 }
 
+/// Shimmering preview placeholder with optional subtle bottom progress bar.
 class FortiqPreviewPlaceholder extends StatelessWidget {
   const FortiqPreviewPlaceholder({super.key, this.progress});
 
@@ -124,20 +119,37 @@ class FortiqPreviewPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.palette.card,
-      child: Center(
-        child: SizedBox(
-          width: 32,
-          height: 32,
-          child: CircularProgressIndicator(
-            value: progress,
-            strokeWidth: 2,
-            color: context.palette.gold,
-            backgroundColor: context.palette.border,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const FortiqShimmer(),
+        Center(
+          child: Opacity(
+            opacity: 0.45,
+            child: FortiqIcon(
+              FortiqIcons.castle,
+              size: 24,
+              color: context.palette.textSecondary,
+              strokeWidth: 1.5,
+            ),
           ),
         ),
-      ),
+        if (progress != null)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 10,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(
+                value: progress!.clamp(0.0, 1.0),
+                minHeight: 3,
+                color: context.palette.gold,
+                backgroundColor: context.palette.border,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -164,34 +176,64 @@ class FortiqPreviewError extends StatelessWidget {
             return Semantics(
               label: 'Preview unavailable. $message',
               child: Center(
-                child: FortiqIcon(FortiqIcons.expand,
+                child: FortiqIcon(FortiqIcons.image,
                     size: 20, color: context.palette.textSecondary),
               ),
             );
           }
           return Center(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  FortiqIcon(FortiqIcons.expand,
-                      size: 24, color: context.palette.textSecondary),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: context.palette.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: context.palette.border),
+                    ),
+                    child: Center(
+                      child: FortiqIcon(FortiqIcons.image,
+                          size: 20, color: context.palette.textSecondary),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Preview unavailable',
-                    style: context.typography.sectionTitle,
+                    style: context.typography.resultName,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     message,
                     style: context.typography.cardSubtitle,
                     textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   if (showRetry && onRetry != null) ...[
                     const SizedBox(height: 8),
-                    TextButton(onPressed: onRetry, child: const Text('Retry')),
+                    GestureDetector(
+                      onTap: onRetry,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: context.palette.goldWash12,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: context.palette.gold.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Text(
+                          'Retry',
+                          style: context.typography.detailChipActive,
+                        ),
+                      ),
+                    ),
                   ],
                 ],
               ),

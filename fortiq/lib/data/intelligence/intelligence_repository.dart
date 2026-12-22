@@ -233,6 +233,10 @@ class IntelligenceRepository {
   /// Returns the curated entry for [baseId], if one has been loaded.
   BaseIntelligenceCurated? lookup(String baseId) => _cache?[baseId];
 
+  /// All base IDs carrying a curated Fortiq-reviewed entry.
+  Set<String> get curatedIds =>
+      _cache == null ? const <String>{} : Set<String>.unmodifiable(_cache!.keys);
+
   /// Number of curated entries loaded into the repository.
   int get curatedCount => _cache?.length ?? 0;
 }

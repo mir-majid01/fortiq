@@ -34,6 +34,13 @@ extension VillageX on Village {
         Village.builder => 10,
         Village.unknown => 0,
       };
+
+  /// Lowest hall level typically represented in the catalogue.
+  int get minHall => switch (this) {
+        Village.home => 4,
+        Village.builder => 3,
+        Village.unknown => 0,
+      };
 }
 
 /// A base-layout creator.
@@ -102,9 +109,7 @@ class BaseLayout {
   final String? imageUrl;
   final String? localImagePath;
 
-  /// Lightweight variant of [imageUrl] used by grid cards. Catalogue builds
-  /// point this at a smaller server-side rendition so previews download and
-  /// decode noticeably faster than the full-size preview.
+  /// Lightweight variant of [imageUrl] used by grid cards.
   final String? thumbnailUrl;
   final Creator creator;
 
@@ -120,18 +125,12 @@ class BaseLayout {
   final String? gameLink;
   final String? description;
 
-  /// Lossless upstream metadata. The upstream schema has no separate source
-  /// page URL, so [sourceUrl] preserves its record URL exactly.
+  /// Lossless upstream metadata.
   final String? sourceId;
   final List<String> sourceCategories;
   final List<String> sourceTags;
   final String? sourceAttribution;
   final String? sourceUrl;
-
-  /// The page the listing was published on, when the source publishes one.
-  ///
-  /// This is the URL a reader can check a listing against. It is separate from
-  /// [sourceUrl], which keeps the record URL the upstream schema supplies.
   final String? sourcePageUrl;
   final int? sourceTownHall;
   final String? sourceAdded;
@@ -147,6 +146,7 @@ class BaseLayout {
       hallLevel == null ? village.hallName : '${village.hallName} $hallLevel';
   String get categoriesLabel =>
       categories.isEmpty ? 'Unclassified' : categories.join(' · ');
+
   String get creatorHandle {
     final attribution = sourceAttribution?.trim();
     if (attribution != null && attribution.isNotEmpty) {
@@ -154,6 +154,143 @@ class BaseLayout {
     }
     final name = creator.name.trim();
     return name.isEmpty ? 'Source unavailable' : 'by $name';
+  }
+
+  /// Friendly source display name for badges and chips.
+  String get sourceDisplayName => switch (sourceId) {
+        'clash-bases' => 'Clash Bases',
+        'basemelon' => 'BaseMelon',
+        'user-import' => 'Imported',
+        _ => isSample ? 'Sample' : (sourceId ?? 'Unknown'),
+      };
+
+  /// Official OpenLayout marker decoded from [gameLink] (`HV`, `WB`, `BB`, `BB2`).
+  String? get layoutSlotMarker {
+    final link = gameLink;
+    if (link == null) return null;
+    final id = Uri.tryParse(link)?.queryParameters['id'];
+    if (id == null) return null;
+    final match =
+        RegExp(r'^TH\d+:(HV|WB|BB2|BB):[A-Za-z0-9_-]{32}$').firstMatch(id);
+    return match?.group(1);
+  }
+
+  /// Human-readable OpenLayout slot derived strictly from the official link.
+  String? get layoutSlotLabel => switch (layoutSlotMarker) {
+        'WB' => 'War Base',
+        'HV' => 'Home Base',
+        'BB' || 'BB2' => 'Builder Base',
+        _ => null,
+      };
+
+  /// Short overlay badge for the official slot (`War`, `Home`, `Builder`).
+  String? get layoutSlotShort => switch (layoutSlotMarker) {
+        'WB' => 'War slot',
+        'HV' => 'Home slot',
+        'BB' || 'BB2' => null,
+        _ => null,
+      };
+
+  /// True when the official share link targets a War Base slot (`WB`).
+  bool get isWarSlot => layoutSlotMarker == 'WB';
+
+  /// True when the official share link targets a Home Village slot (`HV`).
+  bool get isHomeSlot => layoutSlotMarker == 'HV';
+
+  /// True when this layout was imported locally by the user.
+  bool get isImported => sourceId == 'user-import';
+
+  /// Concise, readable tag pills derived losslessly from [sourceTags].
+  /// Strips redundant noise tokens (like `cocbases`, `hv`, `wb`, `th17`).
+  List<String> get displayTags {
+    const ignored = {
+      'cocbases',
+      'basemelon',
+      'blueprintcoc',
+      'hv',
+      'wb',
+      'bb',
+      'bb2',
+      'base',
+      'bases',
+      'after',
+      'levels',
+      'anti',
+      'stars',
+      'mode',
+      'tower',
+      'double',
+      'update',
+    };
+    const exactLabels = {
+      'anti-2-star': 'Anti 2 Star',
+      'anti-3-star': 'Anti 3 Star',
+      'anti-everything': 'Anti Everything',
+      'anti-air': 'Anti Air',
+      'anti-trophy': 'Anti Trophy',
+      'progress-base': 'Progress Base',
+      'fwa': 'FWA',
+      'fwa-rising-dawn': 'Rising Dawn',
+      'cwl': 'CWL',
+      'legend league': 'Legend League',
+      'legend': 'Legend',
+      'gowipe': 'GoWiPe',
+      'pekka': 'P.E.K.K.A',
+      'max': 'Max Levels',
+      'showcase': 'Showcase',
+      'unbeatable': 'Unbeatable',
+      'toxic': 'Toxic',
+      'rage': 'Rage Tower',
+      'craft': 'Craft',
+      'broom': 'Broom',
+      'hook': 'Hook',
+      'duke': 'Duke',
+      'hard': 'Hard Mode',
+    };
+    final result = <String>[];
+    final seen = <String>{};
+    final rawSet = sourceTags.map((t) => t.trim().toLowerCase()).toSet();
+
+    for (final raw in sourceTags) {
+      final token = raw.trim().toLowerCase();
+      if (token.isEmpty) continue;
+      if (ignored.contains(token)) continue;
+      if (RegExp(r'^th0?\d+$').hasMatch(token)) continue;
+      if (RegExp(r'^bh0?\d+$').hasMatch(token)) continue;
+      if (RegExp(r'^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)-\d{4}$')
+          .hasMatch(token)) {
+        continue;
+      }
+      String label;
+      if (token == 'air' && rawSet.contains('anti')) {
+        label = 'Anti Air';
+      } else if (token == 'everything' && rawSet.contains('anti')) {
+        label = 'Anti Everything';
+      } else if (exactLabels.containsKey(token)) {
+        label = exactLabels[token]!;
+      } else {
+        label = token
+            .split(RegExp(r'[-_\s]+'))
+            .where((p) => p.isNotEmpty)
+            .map((p) => '${p[0].toUpperCase()}${p.substring(1)}')
+            .join(' ');
+      }
+      if (label.isNotEmpty && seen.add(label.toLowerCase())) {
+        result.add(label);
+      }
+    }
+    return List.unmodifiable(result);
+  }
+
+  /// Concise date string (e.g. `Apr 2026`) for cards without fake copy counts.
+  String? get compactDateLabel {
+    final dt = addedAt ?? updatedAt;
+    if (dt == null) return null;
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${months[dt.month - 1]} ${dt.year}';
   }
 
   String get updatedText => addedAt != null
@@ -166,7 +303,15 @@ class BaseLayout {
     if (days <= 0) return 'today';
     if (days == 1) return '1d ago';
     if (days < 30) return '${days}d ago';
-    return 'over a month ago';
+    if (days < 365) {
+      final months = (days / 30).floor();
+      return months == 1 ? '1mo ago' : '${months}mo ago';
+    }
+    const monthNames = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${monthNames[then.month - 1]} ${then.year}';
   }
 
   String copiesLabel() {
@@ -177,5 +322,15 @@ class BaseLayout {
       return '${k.toStringAsFixed(1)}k copies';
     }
     return '$c copies';
+  }
+
+  /// Honest caption for cards where copy counts are absent (real catalogue).
+  String get cardBadgeMeta {
+    if (copies != null) return copiesLabel();
+    final parts = <String>[
+      if (layoutSlotLabel != null && village == Village.home) layoutSlotLabel!,
+      if (compactDateLabel != null) compactDateLabel! else sourceDisplayName,
+    ];
+    return parts.join(' · ');
   }
 }

@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import 'expanded_tap_area.dart';
+import 'fortiq_motion.dart';
 
-/// Gold call-to-action (`#D6A84F` fill, `#14100A` label) used by the
-/// reference: Onboarding "Continue" (h54 r12 16/700), featured "Open in Game"
-/// (h44 r12 14/700), Detail "Open in Game" (h54 r12 16/700), Filters
-/// "Show Results" (h52 r12 15/700).
+/// Gold call-to-action with subtle specular depth and tactile press feedback.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -15,12 +13,14 @@ class PrimaryButton extends StatelessWidget {
     this.onTap,
     this.height = 54,
     this.expanded = true,
+    this.icon,
   });
 
   final String label;
   final VoidCallback? onTap;
   final double height;
   final bool expanded;
+  final Widget? icon;
 
   TextStyle _style(BuildContext context) {
     if (height >= 54) return context.typography.buttonLarge;
@@ -33,21 +33,71 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Semantics(
-      button: true,
-      child: Material(
-        color: context.palette.gold,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+    final palette = context.palette;
+    final enabled = onTap != null;
+    final highlight = Color.alphaBlend(
+      const Color(0x18FFFFFF),
+      palette.gold,
+    );
+    final button = FortiqPressable(
+      enabled: enabled,
+      haptic: true,
+      pressedScale: 0.975,
+      onTap: onTap,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        child: AnimatedOpacity(
+          duration: FortiqMotion.of(context, FortiqMotion.micro),
+          opacity: enabled ? 1.0 : 0.55,
           child: Container(
             height: height,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            alignment: Alignment.center,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(label, style: _style(context), maxLines: 1),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [highlight, palette.gold],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: enabled && palette.isDark
+                  ? [
+                      BoxShadow(
+                        color: palette.gold.withValues(alpha: 0.16),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(12),
+                splashColor: palette.onGold.withValues(alpha: 0.12),
+                highlightColor: palette.onGold.withValues(alpha: 0.06),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisSize:
+                        expanded ? MainAxisSize.max : MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        icon!,
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, style: _style(context), maxLines: 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -57,37 +107,67 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Outlined ghost button (Filters "Reset": h52 px22 r12, 1px white .14).
+/// Outlined ghost button with subtle surface hover and tactile press feedback.
 class GhostButton extends StatelessWidget {
   const GhostButton({
     super.key,
     required this.label,
     this.onTap,
     this.height = 52,
+    this.icon,
   });
 
   final String label;
   final VoidCallback? onTap;
   final double height;
+  final Widget? icon;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: context.palette.borderAction),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            height: height,
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            alignment: Alignment.center,
-            child: Text(label, style: context.typography.buttonReset, maxLines: 1),
+    final enabled = onTap != null;
+    return FortiqPressable(
+      enabled: enabled,
+      haptic: true,
+      pressedScale: 0.975,
+      onTap: onTap,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        child: Material(
+          color: context.palette.isDark
+              ? const Color(0x06FFFFFF)
+              : const Color(0x05000000),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: context.palette.borderAction),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: height,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    icon!,
+                    const SizedBox(width: 7),
+                  ],
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: context.typography.buttonReset,
+                        maxLines: 1,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -95,12 +175,9 @@ class GhostButton extends StatelessWidget {
   }
 }
 
-/// Compact icon button used over previews and in headers
-/// (30–40px square, rgba(11,13,16,.8) fill, radius 9–12).
+/// Compact icon button used over previews and in headers.
 ///
-/// [label] is required — every icon-only control announces its purpose to
-/// screen readers, and the touch target is padded to 44×44 without changing
-/// the visual size.
+/// Always announces [label] to screen readers and keeps a 44×44 touch target.
 class OverlayIconButton extends StatelessWidget {
   const OverlayIconButton({
     super.key,
@@ -110,19 +187,16 @@ class OverlayIconButton extends StatelessWidget {
     this.size = 34,
     this.borderRadius = 10,
     this.color,
+    this.borderColor,
   });
 
   final Widget child;
-
-  /// Accessibility label, e.g. "Back" or "Share base".
   final String label;
-
   final VoidCallback? onTap;
   final double size;
   final double borderRadius;
-
-  /// Fill behind the icon. Defaults to the shared overlay backdrop.
   final Color? color;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -131,16 +205,26 @@ class OverlayIconButton extends StatelessWidget {
       child: Semantics(
         button: true,
         label: label,
-        child: Material(
-          color: color ?? context.palette.badgeBackdrop,
-          borderRadius: BorderRadius.circular(borderRadius),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(borderRadius),
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Center(child: child),
+        child: FortiqPressable(
+          enabled: onTap != null,
+          pressedScale: 0.91,
+          onTap: onTap,
+          child: Material(
+            color: color ?? context.palette.badgeBackdrop,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(borderRadius),
+              side: BorderSide(
+                color: borderColor ?? const Color(0x18FFFFFF),
+              ),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(borderRadius),
+              child: SizedBox(
+                width: size,
+                height: size,
+                child: Center(child: child),
+              ),
             ),
           ),
         ),

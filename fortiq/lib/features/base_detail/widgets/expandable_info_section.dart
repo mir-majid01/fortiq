@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_palette.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/icons/fortiq_icons.dart';
+import '../../../core/widgets/fortiq_motion.dart';
 
-/// A collapsible information panel used on the Base Detail screen.
-///
-/// Long intelligence and Clan Castle information is folded away by default so
-/// the screen stays readable, and opens in place with a single tap.
+/// Collapsible information panel used on Base Detail with colour-coded badge,
+/// smooth rotating chevron, and reduced-motion-safe expand animation.
 class ExpandableInfoSection extends StatefulWidget {
   const ExpandableInfoSection({
     super.key,
@@ -17,25 +16,18 @@ class ExpandableInfoSection extends StatefulWidget {
     required this.children,
     this.initiallyExpanded = false,
     this.sectionKey,
+    this.badgeColor,
+    this.icon,
   });
 
-  /// Panel heading.
   final String title;
-
-  /// One-line summary shown under the heading.
   final String subtitle;
-
-  /// Short status text shown on the right of the heading.
   final String badge;
-
-  /// The folded content.
   final List<Widget> children;
-
-  /// Whether the panel starts open.
   final bool initiallyExpanded;
-
-  /// Key applied to the panel for tests and semantics.
   final Key? sectionKey;
+  final Color? badgeColor;
+  final List<String>? icon;
 
   @override
   State<ExpandableInfoSection> createState() => _ExpandableInfoSectionState();
@@ -46,12 +38,20 @@ class _ExpandableInfoSectionState extends State<ExpandableInfoSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final duration = FortiqMotion.of(context, FortiqMotion.fast);
+    final palette = context.palette;
+
+    return AnimatedContainer(
+      duration: duration,
       key: widget.sectionKey,
       decoration: BoxDecoration(
-        color: context.palette.card,
+        color: palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.border),
+        border: Border.all(
+          color: _expanded
+              ? palette.borderEmphasis
+              : palette.border,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,6 +63,24 @@ class _ExpandableInfoSectionState extends State<ExpandableInfoSection> {
               padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
               child: Row(
                 children: [
+                  if (widget.icon != null) ...[
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: palette.goldWash10,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Center(
+                        child: FortiqIcon(
+                          widget.icon!,
+                          size: 16,
+                          color: widget.badgeColor ?? palette.gold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,15 +96,16 @@ class _ExpandableInfoSectionState extends State<ExpandableInfoSection> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  _Badge(text: widget.badge),
+                  _Badge(text: widget.badge, color: widget.badgeColor),
                   const SizedBox(width: 8),
                   AnimatedRotation(
                     turns: _expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 180),
+                    duration: duration,
+                    curve: FortiqMotion.easeOut,
                     child: FortiqIcon(
                       FortiqIcons.chevronDown,
                       size: 18,
-                      color: context.palette.textSecondary,
+                      color: palette.textSecondary,
                     ),
                   ),
                 ],
@@ -99,14 +118,17 @@ class _ExpandableInfoSectionState extends State<ExpandableInfoSection> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: widget.children,
+                children: [
+                  Divider(color: palette.border, height: 1),
+                  ...widget.children,
+                ],
               ),
             ),
             crossFadeState: _expanded
                 ? CrossFadeState.showSecond
                 : CrossFadeState.showFirst,
-            duration: const Duration(milliseconds: 200),
-            sizeCurve: Curves.easeOutCubic,
+            duration: FortiqMotion.of(context, FortiqMotion.standard),
+            sizeCurve: FortiqMotion.easeOut,
           ),
         ],
       ),
@@ -114,24 +136,25 @@ class _ExpandableInfoSectionState extends State<ExpandableInfoSection> {
   }
 }
 
-/// A compact status pill used on the section headings.
 class _Badge extends StatelessWidget {
-  const _Badge({required this.text});
+  const _Badge({required this.text, this.color});
 
   final String text;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final tint = color ?? context.palette.gold;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: context.palette.goldWash12,
+        color: tint.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         text,
         style: context.typography.statLabel.copyWith(
-          color: context.palette.gold,
+          color: tint,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -139,7 +162,6 @@ class _Badge extends StatelessWidget {
   }
 }
 
-/// A small uppercase group heading inside an expanded panel.
 class InfoGroupHeading extends StatelessWidget {
   const InfoGroupHeading({super.key, required this.title});
 
@@ -161,7 +183,6 @@ class InfoGroupHeading extends StatelessWidget {
   }
 }
 
-/// A label/value line with an evidence tag.
 class InfoLine extends StatelessWidget {
   const InfoLine({
     super.key,
@@ -173,22 +194,23 @@ class InfoLine extends StatelessWidget {
 
   final String label;
   final String value;
-
-  /// Short evidence tag, for example "Reviewed".
   final String? evidence;
-
-  /// Renders the value in the muted "unavailable" style.
   final bool unavailable;
 
   @override
   Widget build(BuildContext context) {
+    final evidenceColor = switch (evidence) {
+      'Reviewed' => context.palette.gold,
+      'Creator' => context.palette.success,
+      _ => context.palette.textSecondary,
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 128,
+            width: 122,
             child: Text(label, style: context.typography.statLabel),
           ),
           const SizedBox(width: 10),
@@ -206,11 +228,17 @@ class InfoLine extends StatelessWidget {
           ),
           if (evidence != null) ...[
             const SizedBox(width: 8),
-            Text(
-              evidence!,
-              style: context.typography.statLabel.copyWith(
-                color: context.palette.gold,
-                fontWeight: FontWeight.w700,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: evidenceColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Text(
+                evidence!,
+                style: context.typography.countBadge.copyWith(
+                  color: evidenceColor,
+                ),
               ),
             ),
           ],
@@ -220,7 +248,6 @@ class InfoLine extends StatelessWidget {
   }
 }
 
-/// A label with a short bulleted list underneath it.
 class InfoList extends StatelessWidget {
   const InfoList({
     super.key,
@@ -235,7 +262,13 @@ class InfoList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unavailable = values.isEmpty || values.length == 1 && values.first == 'Unavailable';
+    final unavailable =
+        values.isEmpty || values.length == 1 && values.first == 'Unavailable';
+    final evidenceColor = switch (evidence) {
+      'Reviewed' => context.palette.gold,
+      'Creator' => context.palette.success,
+      _ => context.palette.textSecondary,
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Column(
@@ -247,11 +280,18 @@ class InfoList extends StatelessWidget {
                 child: Text(label, style: context.typography.statLabel),
               ),
               if (evidence != null)
-                Text(
-                  evidence!,
-                  style: context.typography.statLabel.copyWith(
-                    color: context.palette.gold,
-                    fontWeight: FontWeight.w700,
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: evidenceColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    evidence!,
+                    style: context.typography.countBadge.copyWith(
+                      color: evidenceColor,
+                    ),
                   ),
                 ),
             ],

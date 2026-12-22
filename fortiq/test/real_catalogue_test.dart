@@ -223,6 +223,8 @@ void main() {
       'Farm': 'Farming',
       'Trophy': 'Trophy',
       'Hybrid': 'Hybrid',
+      'Progress': 'Progress',
+      'Fun': 'Fun',
     };
     for (final entry in expected.entries) {
       final base = ClashBasesCatalogRepository.fromJson(_record(
@@ -236,7 +238,7 @@ void main() {
       expect(base.sourceCategories, [entry.key]);
     }
 
-    for (final type in ['Progress', 'Fun', 'Home Village', 'FutureType']) {
+    for (final type in ['Home Village', 'FutureType']) {
       final base = ClashBasesCatalogRepository.fromJson(_record(
         id: 'unmapped-$type',
         name: 'Unmapped $type',
@@ -861,7 +863,7 @@ void main() {
         name: 'Unclassified Builder',
         link: _builderBaseLink,
         image: 'https://example.test/unclassified-builder.png',
-        type: 'Progress',
+        type: 'Home Village',
         townHall: 10,
       ),
     ]);

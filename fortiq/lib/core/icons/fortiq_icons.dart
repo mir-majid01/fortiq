@@ -98,6 +98,53 @@ abstract final class FortiqIcons {
   static const List<String> cwl = [
     'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   ];
+  static const List<String> progress = [
+    'M4 18h16M7 14v4M12 9v9M17 5v13',
+  ];
+  static const List<String> fun = [
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+    'M8.5 14s1.5 2 3.5 2 3.5-2 3.5-2',
+    'M9 9.5h.01M15 9.5h.01',
+  ];
+  static const List<String> wind = [
+    'M4 8h11a3 3 0 1 0-3-3M4 12h14a2.5 2.5 0 1 1-2.5 2.5M4 16h8',
+  ];
+  static const List<String> gridView = [
+    'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  ];
+  static const List<String> listView = [
+    'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
+  ];
+  static const List<String> arrowUp = [
+    'M12 19V5M6 11l6-6 6 6',
+  ];
+  static const List<String> compare = [
+    'M4 5h6v14H4zM14 5h6v14h-6z',
+    'M10 12h4',
+  ];
+  static const List<String> note = [
+    'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
+  ];
+  static const List<String> folderPlus = [
+    'M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
+    'M12 10v5M9.5 12.5h5',
+  ];
+  static const List<String> clock = [
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+    'M12 7v5l3 2',
+  ];
+  static const List<String> minus = ['M5 12h14'];
+  static const List<String> sparkle = [
+    'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+  ];
+  static const List<String> castle = [
+    'M4 20V8h3V5h3v3h4V5h3v3h3v12z',
+    'M10 20v-4a2 2 0 0 1 4 0v4',
+  ];
+  static const List<String> edit = [
+    'M4 20h4l10.5-10.5a2 2 0 0 0-2.8-2.8L5.2 17.2 4 20z',
+    'M13.5 6.5l4 4',
+  ];
 }
 
 /// Renders a reference icon as vector strokes/fills identical to the SVG.

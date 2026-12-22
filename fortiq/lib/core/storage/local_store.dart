@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Versioned, app-local persistence for onboarding, saved base IDs and the
-/// user's appearance and behaviour preferences.
+/// Versioned, app-local persistence for onboarding, saved base IDs, custom
+/// collections, personal notes, browsing history, recent searches, and user
+/// preferences.
 class LocalStore {
   const LocalStore();
 
@@ -11,17 +12,19 @@ class LocalStore {
   static const favouriteIdsKey = 'fortiq.favourites.ids.v1';
   static const settingsKey = 'fortiq.settings.v1';
   static const catalogueSyncKey = 'fortiq.catalogue.last_sync.v1';
+  static const collectionsKey = 'fortiq.collections.v1';
+  static const notesKey = 'fortiq.notes.v1';
+  static const recentViewedKey = 'fortiq.recent_viewed.v1';
+  static const recentSearchesKey = 'fortiq.recent_searches.v1';
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
-  /// Missing completion means this is a first launch.
   Future<bool> loadOnboardingComplete() async {
     final prefs = await _prefs;
     final value = prefs.get(onboardingCompletedKey);
     return value is bool && value;
   }
 
-  /// Resolves only after the completion flag has been accepted for persistence.
   Future<void> completeOnboarding() async {
     final prefs = await _prefs;
     final saved = await prefs.setBool(onboardingCompletedKey, true);
@@ -43,10 +46,6 @@ class LocalStore {
     if (!saved) throw StateError('Could not persist favourite IDs.');
   }
 
-  /// Reads the stored settings payload.
-  ///
-  /// A missing or malformed record yields an empty map so the caller can fall
-  /// back to defaults instead of failing the whole restore.
   Future<Map<String, Object?>> loadSettings() async {
     final prefs = await _prefs;
     final raw = prefs.get(settingsKey);
@@ -62,8 +61,6 @@ class LocalStore {
     }
   }
 
-  /// Writes the settings payload. Throws when the platform refuses the write
-  /// so the caller can keep the UI in sync with what was actually stored.
   Future<void> saveSettings(Map<String, Object?> settings) async {
     final prefs = await _prefs;
     final encoded = jsonEncode(settings);
@@ -71,7 +68,6 @@ class LocalStore {
     if (!saved) throw StateError('Could not persist settings.');
   }
 
-  /// The timestamp of the last successful catalogue read, if any.
   Future<DateTime?> loadCatalogueSyncTime() async {
     final prefs = await _prefs;
     final millis = prefs.getInt(catalogueSyncKey);
@@ -79,7 +75,6 @@ class LocalStore {
     return DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
   }
 
-  /// Records the timestamp of a successful catalogue read.
   Future<void> saveCatalogueSyncTime(DateTime value) async {
     final prefs = await _prefs;
     final saved = await prefs.setInt(
@@ -87,5 +82,76 @@ class LocalStore {
       value.millisecondsSinceEpoch,
     );
     if (!saved) throw StateError('Could not persist catalogue sync time.');
+  }
+
+  Future<List<Map<String, Object?>>> loadCollections() async {
+    final prefs = await _prefs;
+    final raw = prefs.get(collectionsKey);
+    if (raw is! String || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map((m) => m.map((k, v) => MapEntry(k.toString(), v)))
+          .toList(growable: false);
+    } on FormatException {
+      return const [];
+    }
+  }
+
+  Future<void> saveCollections(List<Map<String, Object?>> collections) async {
+    final prefs = await _prefs;
+    final saved = await prefs.setString(collectionsKey, jsonEncode(collections));
+    if (!saved) throw StateError('Could not persist collections.');
+  }
+
+  Future<Map<String, String>> loadNotes() async {
+    final prefs = await _prefs;
+    final raw = prefs.get(notesKey);
+    if (raw is! String || raw.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return const {};
+      final result = <String, String>{};
+      decoded.forEach((key, value) {
+        if (value is String && value.trim().isNotEmpty) {
+          result[key.toString()] = value.trim();
+        }
+      });
+      return result;
+    } on FormatException {
+      return const {};
+    }
+  }
+
+  Future<void> saveNotes(Map<String, String> notes) async {
+    final prefs = await _prefs;
+    final saved = await prefs.setString(notesKey, jsonEncode(notes));
+    if (!saved) throw StateError('Could not persist base notes.');
+  }
+
+  Future<List<String>> loadRecentViewedIds() async {
+    final prefs = await _prefs;
+    final value = prefs.get(recentViewedKey);
+    if (value is! List) return const [];
+    return List<String>.unmodifiable(value.whereType<String>());
+  }
+
+  Future<void> saveRecentViewedIds(List<String> ids) async {
+    final prefs = await _prefs;
+    await prefs.setStringList(recentViewedKey, ids);
+  }
+
+  Future<List<String>> loadRecentSearches() async {
+    final prefs = await _prefs;
+    final value = prefs.get(recentSearchesKey);
+    if (value is! List) return const [];
+    return List<String>.unmodifiable(value.whereType<String>());
+  }
+
+  Future<void> saveRecentSearches(List<String> queries) async {
+    final prefs = await _prefs;
+    await prefs.setStringList(recentSearchesKey, queries);
   }
 }

@@ -260,13 +260,18 @@ class ClashBasesCatalogRepository implements BaseRepository {
       'Farm' => 'Farming',
       'Trophy' => 'Trophy',
       'Hybrid' => 'Hybrid',
+      'Progress' => 'Progress',
+      'Fun' => 'Fun',
       _ => null,
     };
     final result = <String>[if (primary != null) primary];
+    final normalizedTags = tags.map((t) => t.trim().toLowerCase()).toSet();
     final evidence = '${tags.join(' ')} ${description ?? ''}'.toLowerCase();
     const secondary = <String, List<String>>{
       'Anti 2 Star': ['anti-2-star', 'anti 2 star', 'anti-two-star'],
       'Anti 3 Star': ['anti-3-star', 'anti 3 star', 'anti-three-star'],
+      'Anti Air': ['anti-air', 'anti air'],
+      'Anti Everything': ['anti-everything', 'anti everything'],
       'CWL': ['cwl', 'clan war league'],
       'Legend League': ['legend league', 'legend-league'],
       'Ranked': ['ranked'],
@@ -276,6 +281,24 @@ class ClashBasesCatalogRepository implements BaseRepository {
           !result.contains(entry.key)) {
         result.add(entry.key);
       }
+    }
+    if (normalizedTags.contains('anti') &&
+        normalizedTags.contains('air') &&
+        !result.contains('Anti Air')) {
+      result.add('Anti Air');
+    }
+    if (normalizedTags.contains('anti') &&
+        normalizedTags.contains('everything') &&
+        !result.contains('Anti Everything')) {
+      result.add('Anti Everything');
+    }
+    if ((normalizedTags.contains('progress') ||
+            normalizedTags.contains('progress-base')) &&
+        !result.contains('Progress')) {
+      result.add('Progress');
+    }
+    if (normalizedTags.contains('fun') && !result.contains('Fun')) {
+      result.add('Fun');
     }
     return List.unmodifiable(result);
   }

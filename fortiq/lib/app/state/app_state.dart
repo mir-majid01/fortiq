@@ -13,6 +13,7 @@ import '../../data/models/base_intelligence.dart';
 import '../../data/models/base_layout.dart';
 import '../../data/models/clan_castle_defence.dart';
 import '../../data/models/filters.dart';
+import '../../data/models/saved_collection.dart';
 import '../../data/repositories/base_repository.dart';
 import '../../data/repositories/composite_base_repository.dart';
 import '../../data/repositories/queries.dart';
@@ -22,9 +23,12 @@ import '../settings/app_settings.dart';
 import '../tabs.dart';
 import '../theme/app_palette.dart';
 
+/// Display mode for Explore results.
+enum ExploreViewMode { grid, list }
+
 /// Session state for the whole app: loaded data, navigation tab, persisted
-/// favourites, and the Explore search/filter/sort pipeline. Lightweight
-/// `ChangeNotifier` — no external state-management dependency needed.
+/// favourites, custom collections, personal notes, browsing history, compare
+/// tray, and the Explore search/filter/sort pipeline.
 class AppState extends ChangeNotifier {
   AppState({
     BaseRepository? repository,
@@ -39,20 +43,9 @@ class AppState extends ChangeNotifier {
 
   final BaseRepository repository;
   final LocalStore _store;
-
-  /// Fortiq's curated Base Intelligence dataset.
-  ///
-  /// It is deliberately separate from the upstream catalogue: a catalogue
-  /// sync never overwrites a reviewed intelligence entry.
   final IntelligenceRepository _intelligenceRepository;
-
-  /// Loads the packaged Clan Castle dataset.
   final ClanCastleDatasetLoader _clanCastleLoader;
 
-  /// The packaged Clan Castle dataset, once it has loaded.
-  ///
-  /// It stays null when the asset cannot be read, so the detail screen shows
-  /// an honest unavailable state rather than invented numbers.
   ClanCastleDataset? _clanCastleDataset;
   bool _disposed = false;
   bool _loading = false;
@@ -69,13 +62,7 @@ class AppState extends ChangeNotifier {
   final ValueNotifier<AppSettings> _settingsNotifier =
       ValueNotifier<AppSettings>(AppSettings.defaults);
 
-  /// The user's appearance and behaviour preferences.
   AppSettings get settings => _settings;
-
-  /// Publishes settings changes to the app root, which owns the theme.
-  ///
-  /// A dedicated listenable keeps a theme switch from rebuilding the whole
-  /// shell on every unrelated state change (search, tabs, favourites).
   ValueListenable<AppSettings> get settingsListenable => _settingsNotifier;
 
   UpdateController get updateController =>
@@ -95,6 +82,8 @@ class AppState extends ChangeNotifier {
   bool _loaded = false;
   String? _loadError;
   Map<String, BaseLayout> _baseIndex = const {};
+  Map<Village, Map<int, int>> _hallCounts = const {};
+  Map<Village, int> _villageCounts = const {};
   List<BaseLayout>? _homeFeedCache;
   List<BaseLayout>? _homeTrendingCache;
   List<BaseLayout>? _homeRecentSelectionCache;
@@ -109,33 +98,23 @@ class AppState extends ChangeNotifier {
   bool get isRefreshingCatalogue => _refreshingCatalogue;
   String? get loadError => _loadError;
   bool get catalogueUnavailable => _loaded && repository.isCatalogueUnavailable;
-
-  /// When the catalogue was last read successfully.
   DateTime? get lastCatalogueSync => _lastCatalogueSync;
 
-  /// The evidence-backed intelligence for [base].
-  ///
-  /// Source metadata always contributes; the curated dataset adds anything
-  /// Fortiq has reviewed. A catalogue refresh never changes this.
   BaseIntelligence intelligenceFor(BaseLayout base) => buildBaseIntelligence(
         base: base,
         curated: _intelligenceRepository.lookup(base.id),
       );
 
-  /// Number of curated intelligence entries currently loaded.
+  /// Base IDs with Fortiq-reviewed curated intelligence.
+  Set<String> get reviewedIds => _intelligenceRepository.curatedIds;
+
+  bool isReviewed(String baseId) => reviewedIds.contains(baseId);
+
   int get curatedIntelligenceCount => _intelligenceRepository.curatedCount;
-
-  /// The packaged Clan Castle dataset, when it is available.
   ClanCastleDataset? get clanCastleDataset => _clanCastleDataset;
-
-  /// Number of Clan Castle compositions in the packaged dataset.
   int get clanCastleCompositionCount =>
       _clanCastleDataset?.compositions.length ?? 0;
 
-  /// The upstream sources represented in the loaded catalogue.
-  ///
-  /// Derived from the records themselves, so it always reflects what is
-  /// actually on screen rather than a hard-coded label.
   List<String> get catalogueSources {
     final sources = <String>{};
     for (final base in _bases) {
@@ -146,24 +125,122 @@ class AppState extends ChangeNotifier {
     return List.unmodifiable(ordered);
   }
 
+  int get importedCount => _bases.where((b) => b.isImported).length;
+
+  int villageCount(Village village) => _villageCounts[village] ?? 0;
+
+  int countForHall(Village village, int level) =>
+      _hallCounts[village]?[level] ?? 0;
+
+  Map<int, int> hallBreakdown(Village village) =>
+      Map.unmodifiable(_hallCounts[village] ?? const <int, int>{});
+
+  int countForCategory(Village village, String category, {int? hall}) {
+    var count = 0;
+    for (final b in _bases) {
+      if (b.village != village) continue;
+      if (hall != null && b.hallLevel != hall) continue;
+      if (b.categories.contains(category)) count++;
+    }
+    return count;
+  }
+
+  int countForSource(String sourceId) {
+    var count = 0;
+    for (final b in _bases) {
+      if (b.sourceId == sourceId) count++;
+    }
+    return count;
+  }
+
+  int countMatchingFilters(ExploreFilters draft, {String query = ''}) =>
+      queryBases(
+        _bases,
+        query: query,
+        filters: draft,
+        sort: _sort,
+        reviewedIds: reviewedIds,
+      ).length;
+
   BaseLayout? baseById(String? id) {
     if (id == null) return null;
     return _baseIndex[id];
   }
 
+  /// Finds up to [limit] related bases in the same village & hall (falling back
+  /// to neighbouring halls) prioritizing shared categories/tags and reviewed
+  /// intelligence.
+  List<BaseLayout> relatedBases(BaseLayout target, {int limit = 6}) {
+    final targetCats = target.categories.toSet();
+    final targetTags = target.displayTags.map((t) => t.toLowerCase()).toSet();
+    final scored = <(int, BaseLayout)>[];
+    for (final b in _bases) {
+      if (b.id == target.id) continue;
+      if (b.village != target.village) continue;
+      var score = 0;
+      if (b.hallLevel != null && target.hallLevel != null) {
+        final diff = (b.hallLevel! - target.hallLevel!).abs();
+        if (diff == 0) {
+          score += 40;
+        } else if (diff == 1) {
+          score += 12;
+        } else {
+          continue;
+        }
+      }
+      if (b.layoutSlotMarker != null &&
+          b.layoutSlotMarker == target.layoutSlotMarker) {
+        score += 10;
+      }
+      for (final c in b.categories) {
+        if (targetCats.contains(c)) score += 15;
+      }
+      for (final t in b.displayTags) {
+        if (targetTags.contains(t.toLowerCase())) score += 5;
+      }
+      if (reviewedIds.contains(b.id)) score += 14;
+      if (b.layoutStyle.isNotEmpty && b.layoutStyle == target.layoutStyle) {
+        score += 8;
+      }
+      if (score > 0) scored.add((score, b));
+    }
+    scored.sort((a, b) {
+      final byScore = b.$1.compareTo(a.$1);
+      if (byScore != 0) return byScore;
+      final at = a.$2.updatedAt ?? a.$2.addedAt;
+      final bt = b.$2.updatedAt ?? b.$2.addedAt;
+      if (at == null && bt == null) return a.$2.name.compareTo(b.$2.name);
+      if (at == null) return 1;
+      if (bt == null) return -1;
+      return bt.compareTo(at);
+    });
+    return scored.take(limit).map((e) => e.$2).toList(growable: false);
+  }
+
   void _invalidateCatalogueCaches() {
     final index = <String, BaseLayout>{};
+    final hallMap = <Village, Map<int, int>>{
+      Village.home: {},
+      Village.builder: {},
+    };
+    final villageMap = <Village, int>{
+      Village.home: 0,
+      Village.builder: 0,
+      Village.unknown: 0,
+    };
     for (final base in _bases) {
       index.putIfAbsent(base.id, () => base);
+      villageMap[base.village] = (villageMap[base.village] ?? 0) + 1;
+      final hall = base.hallLevel;
+      if (hall != null && hallMap.containsKey(base.village)) {
+        final levels = hallMap[base.village]!;
+        levels[hall] = (levels[hall] ?? 0) + 1;
+      }
     }
     _baseIndex = Map.unmodifiable(index);
-    _homeFeedCache = null;
-    _homeTrendingCache = null;
-    _homeRecentSelectionCache = null;
-    _builderFeedCache = null;
-    _builderRecentCache = null;
-    _builderTrendingCache = null;
-    _builderRecentSelectionCache = null;
+    _hallCounts = hallMap;
+    _villageCounts = villageMap;
+    _invalidateFeedCaches();
   }
 
   Future<void> load() async {
@@ -191,29 +268,24 @@ class AppState extends ChangeNotifier {
         notifyListeners();
       }
     }
-    // The curated datasets are packaged assets, not part of the catalogue.
-    // They load behind the catalogue so a slow or unavailable asset never
-    // delays the first screenful of bases, and the detail screen refreshes
-    // when the data arrives.
     unawaited(_loadCuratedDatasets());
   }
 
-  /// Loads Fortiq's curated datasets and publishes them when they arrive.
-  ///
-  /// Each loader is failure-tolerant: an unreadable asset leaves that dataset
-  /// unavailable rather than taking the catalogue down with it.
   Future<void> _loadCuratedDatasets() async {
+    final prevCurated = _intelligenceRepository.curatedCount;
     await _loadIntelligence();
     await _loadClanCastleDataset();
-    if (!_disposed) notifyListeners();
+    if (!_disposed) {
+      if (_intelligenceRepository.curatedCount != prevCurated) {
+        _homeFeedCache = null;
+        _homeTrendingCache = null;
+        _homeRecentSelectionCache = null;
+        _invalidateResults();
+      }
+      notifyListeners();
+    }
   }
 
-  /// Re-reads the catalogue and rebuilds Fortiq's local index.
-  ///
-  /// The catalogue ships inside the app, so this re-reads the bundled
-  /// rights-cleared snapshot rather than downloading bases at runtime. The
-  /// screen keeps showing the current data while the refresh runs, and the
-  /// timestamp only advances when the read actually succeeded.
   Future<bool> refreshCatalogue() async {
     if (_disposed || _refreshingCatalogue) return false;
     _refreshingCatalogue = true;
@@ -243,10 +315,6 @@ class AppState extends ChangeNotifier {
     return succeeded;
   }
 
-  /// Loads the curated intelligence dataset once per session.
-  ///
-  /// A failure here must never stop the catalogue from working: the detail
-  /// screen then shows source metadata only.
   Future<void> _loadIntelligence() async {
     try {
       await _intelligenceRepository.load();
@@ -255,11 +323,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Loads the packaged Clan Castle dataset once per session.
-  ///
-  /// Like the intelligence dataset, a failure here must never stop the
-  /// catalogue: the detail screen then reports the Clan Castle information as
-  /// unavailable rather than guessing at it.
   Future<void> _loadClanCastleDataset() async {
     try {
       final dataset = await _clanCastleLoader.load();
@@ -278,12 +341,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Records the timestamp of the last successful catalogue read.
-  ///
-  /// The in-memory timestamp is published immediately so the interface can
-  /// report the real read time. The disk write is best-effort and never
-  /// blocks the catalogue: a slow or unavailable preference store must not
-  /// hold the first screenful of bases hostage.
   void _recordCatalogueSync() {
     final now = DateTime.now().toUtc();
     _lastCatalogueSync = now;
@@ -332,6 +389,9 @@ class AppState extends ChangeNotifier {
     await repository.deleteImportedBase(id);
     if (_disposed) return;
     _bases = await repository.loadAll();
+    _favoriteIds.remove(id);
+    _recentViewedIds.remove(id);
+    _compareIds.remove(id);
     _invalidateCatalogueCaches();
     _invalidateResults();
     notifyListeners();
@@ -343,8 +403,6 @@ class AppState extends ChangeNotifier {
   bool get isRestoringPersistedState => _loadingPersistedState;
   bool get isPersistedStateLoaded => _persistedStateLoaded;
 
-  /// Loads onboarding and favourite IDs once. Concurrent callers share the
-  /// same restoration so a favourite edit cannot race ahead of saved IDs.
   Future<void> loadPersistedState() {
     if (_disposed || _persistedStateLoaded) return Future<void>.value();
     final pending = _persistedStateRestoration;
@@ -367,15 +425,32 @@ class AppState extends ChangeNotifier {
       final favouriteIds = await _store.loadFavouriteIds();
       final storedSettings = await _store.loadSettings();
       final lastSync = await _store.loadCatalogueSyncTime();
+      final storedCollections = await _store.loadCollections();
+      final storedNotes = await _store.loadNotes();
+      final storedRecentViewed = await _store.loadRecentViewedIds();
+      final storedRecentSearches = await _store.loadRecentSearches();
       if (_disposed) return;
       _onboarded = complete;
       _favoriteIds
         ..clear()
         ..addAll(favouriteIds);
+      _collections
+        ..clear()
+        ..addAll(
+          storedCollections
+              .map(SavedCollection.fromMap)
+              .whereType<SavedCollection>(),
+        );
+      _notes
+        ..clear()
+        ..addAll(storedNotes);
+      _recentViewedIds
+        ..clear()
+        ..addAll(storedRecentViewed);
+      _recentSearches
+        ..clear()
+        ..addAll(storedRecentSearches);
       _lastCatalogueSync = lastSync;
-      // Restoring the stored preferences must not undo a choice the user
-      // already made in this session: the lazy restore can be triggered by a
-      // favourite edit long after the app is on screen.
       _applySettings(
         AppSettings.fromMap(storedSettings),
         applySelectionDefaults: !_sessionSelectionTouched,
@@ -387,17 +462,12 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Called only by the onboarding Finish/Skip callback. The session changes
-  /// only after LocalStore has accepted the write. A failed preference read
-  /// does not prevent onboarding completion, but favourite edits still retry
-  /// restoration rather than overwriting IDs that could not be read.
   Future<void> completeOnboarding() async {
     if (_disposed || _onboarded) return;
     try {
       await loadPersistedState();
     } catch (_) {
-      // Onboarding can still be completed; the root already handles read
-      // failures and subsequent favourite edits will retry restoration.
+      // Onboarding can still complete.
     }
     if (_disposed || _onboarded) return;
     await _store.completeOnboarding();
@@ -407,17 +477,8 @@ class AppState extends ChangeNotifier {
   }
 
   // ---- Settings -----------------------------------------------------------
-
-  /// True once the user has picked a village, a hall or a sort in this
-  /// session. A later restore of the stored preferences must not undo it.
   bool _sessionSelectionTouched = false;
 
-  /// Applies settings to the live state.
-  ///
-  /// The stored preferences are published immediately. The *default* village
-  /// and the *default* Explore sort only reach the live session when they
-  /// actually changed — changing an unrelated preference (haptics, image
-  /// quality, …) must not reset what the user is currently looking at.
   void _applySettings(
     AppSettings next, {
     AppSettings? previous,
@@ -443,10 +504,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Persists [next] and publishes it once the write has been accepted.
-  ///
-  /// The preference only changes in the interface when it was actually
-  /// stored, so the UI never claims a setting the device refused to keep.
   Future<void> _commitSettings(AppSettings next) async {
     if (next == _settings) return;
     await _store.saveSettings(next.toMap());
@@ -482,7 +539,6 @@ class AppState extends ChangeNotifier {
   Future<void> setDefaultVillage(Village village) =>
       _commitSettings(_settings.copyWith(defaultVillage: village));
 
-  /// Restores every preference to its factory default.
   Future<void> restoreDefaultSettings() =>
       _commitSettings(AppSettings.defaults);
 
@@ -507,6 +563,14 @@ class AppState extends ChangeNotifier {
   int _hallLevel = 16;
   int get hallLevel => _hallLevel;
 
+  /// All hall levels for the active village (descending), so Home never hides
+  /// lower Town Halls like TH4–TH11.
+  List<int> get availableHallLevels {
+    final maxHall = _village.maxHall;
+    final minHall = _village.minHall;
+    return [for (var l = maxHall; l >= minHall; l--) l];
+  }
+
   void selectVillage(Village v) {
     if (_village == v) return;
     _sessionSelectionTouched = true;
@@ -524,8 +588,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Drops every memoised Home/Builder feed so a village or hall change is
-  /// reflected immediately.
   void _invalidateFeedCaches() {
     _homeFeedCache = null;
     _homeTrendingCache = null;
@@ -536,46 +598,77 @@ class AppState extends ChangeNotifier {
     _builderRecentSelectionCache = null;
   }
 
+  /// Friendly time-of-day greeting for Home.
+  String get timeGreeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning, Chief';
+    if (hour < 18) return 'Good afternoon, Chief';
+    return 'Good evening, Chief';
+  }
+
   String get greetingTitle {
     if (isLoading) return 'Loading layouts…';
-    if (loadError != null || catalogueUnavailable)
+    if (loadError != null || catalogueUnavailable) {
       return 'Catalogue unavailable';
+    }
     if (builderHallIsEmpty) {
       return 'No ${_village.hallName} $_hallLevel layouts yet';
     }
     return 'Fresh ${_village.hallPrefix} $_hallLevel layouts today';
   }
 
-  /// True when the Builder Base is selected but the catalogue carries no
-  /// official layout for that Builder Hall yet.
   bool get builderHallIsEmpty =>
       _village == Village.builder && _builderFeed.isEmpty;
 
-  /// Opens Explore scoped to the Home selection — the chosen village and hall
-  /// level, narrowed to [category] when a category pill was tapped.
-  ///
-  /// [allHalls] drops the hall filter, which is used by the Builder Hall
-  /// empty state to offer every Builder Base layout instead of an empty list.
-  void openExploreFromHome({String? category, bool allHalls = false}) {
+  void openExploreFromHome({
+    String? category,
+    bool allHalls = false,
+    bool reviewedOnly = false,
+    LayoutSlot slot = LayoutSlot.any,
+  }) {
     filters
       ..reset()
       ..village = _village
-      ..hallLevels = allHalls ? {} : {_hallLevel};
+      ..hallLevels = allHalls ? {} : {_hallLevel}
+      ..reviewedOnly = reviewedOnly
+      ..slot = slot;
     if (category != null) filters.categories = {category};
     _tabIndex = AppTab.explore;
     _invalidateResults();
     notifyListeners();
   }
 
-  // ---- Explore search / filters / sort -------------------------------------
-  /// Single source of truth for the search box text.
-  final TextEditingController searchController = TextEditingController();
+  /// Jumps straight to Explore with a search query (e.g. from a detail tag).
+  void openExploreWithQuery(String value, {Village? village}) {
+    filters
+      ..reset()
+      ..village = village;
+    searchController.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+    _recordSearch(value);
+    _tabIndex = AppTab.explore;
+    _invalidateResults();
+    notifyListeners();
+  }
 
+  // ---- Explore search / filters / sort / view mode -------------------------
+  final TextEditingController searchController = TextEditingController();
   String get query => searchController.text;
 
   final ExploreFilters filters = ExploreFilters();
   BaseSort _sort = BaseSort.topRated;
   BaseSort get sort => _sort;
+
+  ExploreViewMode _exploreViewMode = ExploreViewMode.grid;
+  ExploreViewMode get exploreViewMode => _exploreViewMode;
+
+  void setExploreViewMode(ExploreViewMode mode) {
+    if (_exploreViewMode == mode) return;
+    _exploreViewMode = mode;
+    notifyListeners();
+  }
 
   List<BaseLayout>? _results;
   List<String> _suggestions = const [];
@@ -588,15 +681,20 @@ class AppState extends ChangeNotifier {
 
   void setQuery(String _) => _searchChanged();
 
-  /// Replaces the search text (suggestion tap, clear button, Home handoff).
-  /// The keyboard is dismissed so the results are visible.
   void setSearch(String value) {
     searchController.value = TextEditingValue(
       text: value,
       selection: TextSelection.collapsed(offset: value.length),
     );
+    _recordSearch(value);
     _searchChanged();
     FocusManager.instance.primaryFocus?.unfocus();
+  }
+
+  void commitSearch() {
+    _recordSearch(searchController.text);
+    FocusManager.instance.primaryFocus?.unfocus();
+    notifyListeners();
   }
 
   void clearSearch() {
@@ -618,26 +716,31 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Commits the filter sheet's draft.
   void applyFilters(ExploreFilters draft) {
     filters.village = draft.village;
     filters.hallLevels = {...draft.hallLevels};
     filters.categories = {...draft.categories};
     filters.styles = {...draft.styles};
+    filters.sourceIds = {...draft.sourceIds};
     filters.freshness = draft.freshness;
     filters.verifiedOnly = draft.verifiedOnly;
+    filters.reviewedOnly = draft.reviewedOnly;
+    filters.slot = draft.slot;
     _invalidateResults();
     notifyListeners();
   }
 
-  /// Re-runs Explore after the quick chips have mutated [filters] directly.
+  void removeFilterToken(ActiveFilterToken token) {
+    filters.removeToken(token);
+    _invalidateResults();
+    notifyListeners();
+  }
+
   void notifyFilterChanged() {
     _invalidateResults();
     notifyListeners();
   }
 
-  /// Explore results for the current search, filters and sort.
-  /// Computed once per change, not per rebuild.
   List<BaseLayout> get exploreResults {
     final cached = _results;
     if (cached != null) return cached;
@@ -646,12 +749,12 @@ class AppState extends ChangeNotifier {
       query: query,
       filters: filters,
       sort: _sort,
+      reviewedIds: reviewedIds,
     );
     _results = results;
     return results;
   }
 
-  /// Up to four base names and two creators matching the current search.
   List<String> get searchSuggestions {
     if (_suggestionsValid) return _suggestions;
     final q = query.trim().toLowerCase();
@@ -681,9 +784,38 @@ class AppState extends ChangeNotifier {
   bool get _useCuratedHomePicks =>
       baseById(repository.featuredId)?.isSample ?? false;
 
+  int _homeQualityScore(BaseLayout b) {
+    var score = 0;
+    if (reviewedIds.contains(b.id)) score += 100;
+    if (b.layoutStyle.isNotEmpty) score += 12;
+    score += b.categories.length * 6;
+    score += b.displayTags.length.clamp(0, 4) * 3;
+    if (b.sourceAttribution?.trim().isNotEmpty == true) score += 5;
+    return score;
+  }
+
   List<BaseLayout> get _homeFeed {
     final cached = _homeFeedCache;
     if (cached != null) return cached;
+    final feed = [
+      ..._bases.where(
+        (base) => base.village == Village.home && base.hallLevel == _hallLevel,
+      ),
+    ]..sort((a, b) {
+        final byQuality = _homeQualityScore(b).compareTo(_homeQualityScore(a));
+        if (byQuality != 0) return byQuality;
+        final at = a.updatedAt ?? a.addedAt;
+        final bt = b.updatedAt ?? b.addedAt;
+        if (at == null && bt == null) return a.id.compareTo(b.id);
+        if (at == null) return 1;
+        if (bt == null) return -1;
+        final byDate = bt.compareTo(at);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
+    return _homeFeedCache = List.unmodifiable(feed);
+  }
+
+  List<BaseLayout> get _homeRecent {
     final feed = [
       ..._bases.where(
         (base) => base.village == Village.home && base.hallLevel == _hallLevel,
@@ -697,16 +829,9 @@ class AppState extends ChangeNotifier {
         final byDate = bt.compareTo(at);
         return byDate != 0 ? byDate : a.id.compareTo(b.id);
       });
-    return _homeFeedCache = List.unmodifiable(feed);
+    return feed;
   }
 
-  /// The curated design picks cover the Home Village. For the Builder Base,
-  /// picks are derived from the dataset: the selected Builder Hall first,
-  /// then best rated and most copied.
-  ///
-  /// The feed is scoped to the selected Builder Hall. Showing another hall's
-  /// layouts would be as wrong as showing Home Village bases here, so an
-  /// unavailable hall yields an empty feed and an explicit empty state.
   List<BaseLayout> get _builderFeed {
     final cached = _builderFeedCache;
     if (cached != null) return cached;
@@ -717,9 +842,12 @@ class AppState extends ChangeNotifier {
       ...scoped,
     ]..sort((a, b) {
         final byRating = (b.rating ?? -1).compareTo(a.rating ?? -1);
-        return byRating != 0
-            ? byRating
-            : (b.copies ?? 0).compareTo(a.copies ?? 0);
+        if (byRating != 0) return byRating;
+        final byCopies = (b.copies ?? 0).compareTo(a.copies ?? 0);
+        if (byCopies != 0) return byCopies;
+        final byQuality = _homeQualityScore(b).compareTo(_homeQualityScore(a));
+        if (byQuality != 0) return byQuality;
+        return a.name.compareTo(b.name);
       });
     return _builderFeedCache = List.unmodifiable(feed);
   }
@@ -759,13 +887,13 @@ class AppState extends ChangeNotifier {
           if (baseById(id) case final base?) base,
       ];
     }
-    return _homeTrendingCache ??= List.unmodifiable(_homeFeed.skip(1).take(3));
+    return _homeTrendingCache ??= List.unmodifiable(_homeFeed.skip(1).take(5));
   }
 
   List<BaseLayout> get recent {
     if (_village == Village.builder) {
       return _builderRecentSelectionCache ??=
-          List.unmodifiable(_builderRecent.take(3));
+          List.unmodifiable(_builderRecent.take(4));
     }
     if (_useCuratedHomePicks) {
       return [
@@ -773,19 +901,16 @@ class AppState extends ChangeNotifier {
           if (baseById(id) case final base?) base,
       ];
     }
-    return _homeRecentSelectionCache ??= List.unmodifiable(_homeFeed.take(3));
+    return _homeRecentSelectionCache ??=
+        List.unmodifiable(_homeRecent.take(4));
   }
 
   // ---- Favourites ----------------------------------------------------------
   final Set<String> _favoriteIds = {};
 
-  /// Saved IDs in insertion order, including IDs absent from the catalogue.
   Set<String> get favoriteIds => Set<String>.unmodifiable(_favoriteIds);
-
   bool isFavorite(String id) => _favoriteIds.contains(id);
 
-  /// Persists a toggle before committing it to session state. Writes are
-  /// serialized so concurrent edits cannot overwrite each other's snapshots.
   Future<void> toggleFavorite(String id) {
     final operation = _favouriteWriteQueue.then((_) => _persistFavorite(id));
     _favouriteWriteQueue = operation.then<void>(
@@ -813,4 +938,197 @@ class AppState extends ChangeNotifier {
 
   List<BaseLayout> get favoriteBases =>
       _bases.where((b) => _favoriteIds.contains(b.id)).toList();
+
+  // ---- Custom Collections / Folders ---------------------------------------
+  final List<SavedCollection> _collections = [];
+  List<SavedCollection> get collections => List.unmodifiable(_collections);
+
+  Future<SavedCollection> createCollection({
+    required String name,
+    String iconKey = 'folder',
+    List<String> initialBaseIds = const [],
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const FormatException('Enter a folder name.');
+    }
+    final collection = SavedCollection(
+      id: 'col_${DateTime.now().microsecondsSinceEpoch}',
+      name: trimmed,
+      iconKey: iconKey,
+      baseIds: List<String>.unmodifiable(initialBaseIds),
+      createdAt: DateTime.now().toUtc(),
+    );
+    final next = [..._collections, collection];
+    await _store.saveCollections(next.map((c) => c.toMap()).toList());
+    if (_disposed) return collection;
+    _collections
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+    return collection;
+  }
+
+  Future<void> renameCollection(
+    String collectionId, {
+    required String name,
+    String? iconKey,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final next = _collections
+        .map((c) => c.id == collectionId
+            ? c.copyWith(name: trimmed, iconKey: iconKey ?? c.iconKey)
+            : c)
+        .toList();
+    await _store.saveCollections(next.map((c) => c.toMap()).toList());
+    if (_disposed) return;
+    _collections
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
+  Future<void> deleteCollection(String collectionId) async {
+    final next = _collections.where((c) => c.id != collectionId).toList();
+    await _store.saveCollections(next.map((c) => c.toMap()).toList());
+    if (_disposed) return;
+    _collections
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
+  Future<void> toggleBaseInCollection(
+    String collectionId,
+    String baseId,
+  ) async {
+    final next = _collections.map((c) {
+      if (c.id != collectionId) return c;
+      final ids = [...c.baseIds];
+      if (!ids.remove(baseId)) ids.add(baseId);
+      return c.copyWith(baseIds: List<String>.unmodifiable(ids));
+    }).toList();
+    await _store.saveCollections(next.map((c) => c.toMap()).toList());
+    if (_disposed) return;
+    _collections
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
+  List<SavedCollection> collectionsContaining(String baseId) =>
+      _collections.where((c) => c.baseIds.contains(baseId)).toList();
+
+  // ---- Personal Base Notes ------------------------------------------------
+  final Map<String, String> _notes = {};
+
+  String? noteFor(String baseId) => _notes[baseId];
+  int get noteCount => _notes.length;
+
+  Future<void> saveNote(String baseId, String text) async {
+    final trimmed = text.trim();
+    final next = {..._notes};
+    if (trimmed.isEmpty) {
+      next.remove(baseId);
+    } else {
+      next[baseId] = trimmed;
+    }
+    await _store.saveNotes(next);
+    if (_disposed) return;
+    _notes
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
+  // ---- Recently Viewed History --------------------------------------------
+  static const int maxRecentViewed = 30;
+  final List<String> _recentViewedIds = [];
+
+  List<String> get recentViewedIds => List.unmodifiable(_recentViewedIds);
+
+  List<BaseLayout> get recentViewedBases => [
+        for (final id in _recentViewedIds)
+          if (baseById(id) case final base?) base,
+      ];
+
+  void recordViewed(String baseId) {
+    final next = [
+      baseId,
+      ..._recentViewedIds.where((id) => id != baseId),
+    ].take(maxRecentViewed).toList();
+    if (listEquals(next, _recentViewedIds)) return;
+    _recentViewedIds
+      ..clear()
+      ..addAll(next);
+    unawaited(_store.saveRecentViewedIds(next));
+    // Defer notification to avoid setState during route build.
+    scheduleMicrotask(() {
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  Future<void> clearRecentlyViewed() async {
+    _recentViewedIds.clear();
+    await _store.saveRecentViewedIds(const []);
+    if (!_disposed) notifyListeners();
+  }
+
+  // ---- Recent Searches ----------------------------------------------------
+  static const int maxRecentSearches = 8;
+  final List<String> _recentSearches = [];
+
+  List<String> get recentSearches => List.unmodifiable(_recentSearches);
+
+  void _recordSearch(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.length < 2) return;
+    final next = [
+      trimmed,
+      ..._recentSearches.where((s) => s.toLowerCase() != trimmed.toLowerCase()),
+    ].take(maxRecentSearches).toList();
+    _recentSearches
+      ..clear()
+      ..addAll(next);
+    unawaited(_store.saveRecentSearches(next));
+  }
+
+  Future<void> clearRecentSearches() async {
+    _recentSearches.clear();
+    await _store.saveRecentSearches(const []);
+    if (!_disposed) notifyListeners();
+  }
+
+  // ---- Compare Tray (session, max 2 bases) --------------------------------
+  final List<String> _compareIds = [];
+
+  List<String> get compareIds => List.unmodifiable(_compareIds);
+  bool isInCompare(String id) => _compareIds.contains(id);
+
+  List<BaseLayout> get compareBases => [
+        for (final id in _compareIds)
+          if (baseById(id) case final base?) base,
+      ];
+
+  /// Pins or unpins a base in the 2-slot comparison tray.
+  /// Returns true if added, false if removed.
+  bool toggleCompare(String id) {
+    if (_compareIds.remove(id)) {
+      notifyListeners();
+      return false;
+    }
+    if (_compareIds.length >= 2) {
+      _compareIds.removeAt(0);
+    }
+    _compareIds.add(id);
+    notifyListeners();
+    return true;
+  }
+
+  void clearCompare() {
+    if (_compareIds.isEmpty) return;
+    _compareIds.clear();
+    notifyListeners();
+  }
 }

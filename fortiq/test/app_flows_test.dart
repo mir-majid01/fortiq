@@ -328,23 +328,19 @@ void main() {
     await _tapSheetChip(tester, 'War', PillChip);
     await _tapSheetChip(tester, 'Ring', PillChip);
 
-    final freshnessToggle = find
-        .descendant(
-          of: sheet,
-          matching: find.byType(SegmentedToggle),
-        )
-        .last;
-    await tester.ensureVisible(freshnessToggle);
-    await tester.pumpAndSettle();
-    await tester.tapAt(
-      tester.getCenter(
-        find.descendant(of: freshnessToggle, matching: find.text('7 days')),
-      ),
+    final sevenDays = find.descendant(
+      of: sheet,
+      matching: find.widgetWithText(PillChip, '7 days'),
     );
+    await tester.ensureVisible(sevenDays);
+    await tester.pumpAndSettle();
+    await tester.tap(sevenDays);
     await tester.pumpAndSettle();
     final verified = find.descendant(
       of: sheet,
-      matching: find.byType(ToggleSwitch),
+      matching: find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'Verified builders only',
+      ),
     );
     await tester.ensureVisible(verified);
     await tester.pumpAndSettle();
@@ -357,7 +353,7 @@ void main() {
       find.descendant(of: filtersButton, matching: find.text('6')),
       findsNothing,
     );
-    await tester.tap(find.text('Show Results'));
+    await tester.tap(find.textContaining('Result'));
     await tester.pumpAndSettle();
 
     expect(sheet, findsNothing);
@@ -403,7 +399,7 @@ void main() {
       isFalse,
     );
 
-    await tester.tap(find.text('Show Results'));
+    await tester.tap(find.textContaining('Result'));
     await tester.pumpAndSettle();
     expect(state.filters.isDefault, isTrue);
     expect(find.text('86 bases'), findsOneWidget);
@@ -870,13 +866,15 @@ Finder _quickChip(String label) => find.descendant(
     );
 
 Finder _quickChipsScroll() {
-  final list = find.descendant(
-    of: find.byType(ExploreScreen),
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget is ListView && widget.scrollDirection == Axis.horizontal,
-    ),
-  );
+  final list = find
+      .descendant(
+        of: find.byType(ExploreScreen),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ListView && widget.scrollDirection == Axis.horizontal,
+        ),
+      )
+      .first;
   return find.descendant(of: list, matching: find.byType(Scrollable));
 }
 

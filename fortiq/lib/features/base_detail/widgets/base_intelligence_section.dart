@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/theme/app_palette.dart';
+import '../../../core/icons/fortiq_icons.dart';
 import '../../../data/models/base_intelligence.dart';
 import 'expandable_info_section.dart';
 
-/// The Base Intelligence panel.
-///
-/// Every value carries its evidence level. When Fortiq does not know a fact
-/// the panel says "Unavailable" rather than guessing — an unknown placement,
-/// weakness or coverage claim is never invented.
+/// Base Intelligence panel with colour-coded provenance badges and summary chips.
 class BaseIntelligenceSection extends StatelessWidget {
   const BaseIntelligenceSection({super.key, required this.intelligence});
 
@@ -15,13 +13,22 @@ class BaseIntelligenceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final badge = _badge(intelligence);
+    final badgeColor = switch (badge) {
+      'Reviewed' => context.palette.gold,
+      'Creator' => context.palette.success,
+      _ => context.palette.textSecondary,
+    };
+
     return ExpandableInfoSection(
       sectionKey: const Key('base-intelligence-section'),
       title: 'Base Intelligence',
       subtitle: _subtitle(intelligence),
-      badge: _badge(intelligence),
+      badge: badge,
+      badgeColor: badgeColor,
+      icon: FortiqIcons.sparkle,
       children: [
-        InfoGroupHeading(title: 'Identification'),
+        const InfoGroupHeading(title: 'Identification'),
         InfoLine(
           label: 'Base name',
           value: intelligence.baseName.display,
@@ -148,7 +155,6 @@ class BaseIntelligenceSection extends StatelessWidget {
     );
   }
 
-  /// The short summary shown under the panel heading.
   static String _subtitle(BaseIntelligence intelligence) {
     if (intelligence.hasCuratedIntelligence) {
       return 'Reviewed by Fortiq against the source record.';
@@ -160,7 +166,6 @@ class BaseIntelligenceSection extends StatelessWidget {
     return 'Taken from the source catalogue. Unknown facts stay unavailable.';
   }
 
-  /// The status pill shown on the panel heading.
   static String _badge(BaseIntelligence intelligence) {
     if (intelligence.hasCuratedIntelligence) return 'Reviewed';
     if (intelligence.defensiveStrategy.provenance ==
@@ -174,7 +179,6 @@ class BaseIntelligenceSection extends StatelessWidget {
     return 'Limited';
   }
 
-  /// The short evidence tag shown next to each value.
   static String? _tag(IntelligenceProvenance provenance) => switch (provenance) {
         IntelligenceProvenance.sourceMetadata => 'Source',
         IntelligenceProvenance.creatorSupplied => 'Creator',

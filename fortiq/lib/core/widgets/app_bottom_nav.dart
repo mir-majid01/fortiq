@@ -1,18 +1,17 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../icons/fortiq_icons.dart';
+import '../services/haptics.dart';
+import 'fortiq_motion.dart';
+import 'state_scope.dart';
 
-/// Floating pill bottom navigation from the Home/Explore references:
-/// left/right 16, height 68, radius 20, rgba(23,28,35,.96) over a white .07
-/// border; 3 items (22px icon, 11px label, 4px active dot).
-///
-/// It sits 28px above the bottom on a device without a system navigation
-/// inset, and flush above the inset (home indicator / gesture bar) when there
-/// is one, so it never collides with system UI.
+/// Floating frosted-glass pill bottom navigation with sliding active indicator,
+/// subtle icon scale bounce, and optional saved-bases count badge.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -24,9 +23,6 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const double height = 68;
-
-  /// Space between the nav and the screen bottom on devices with no system
-  /// navigation inset.
   static const double restInset = 28;
 
   static double heightFor(BuildContext context) =>
@@ -36,8 +32,6 @@ class AppBottomNav extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(11) - 11,
       );
 
-  /// Vertical space the nav occupies from the screen bottom — scrollable
-  /// content behind it should pad by this (plus breathing room).
   static double reservedBottom(BuildContext context) =>
       heightFor(context) +
       math.max(MediaQuery.paddingOf(context).bottom, restInset);
@@ -51,53 +45,124 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaledLabel = MediaQuery.textScalerOf(context).scale(11);
+    final palette = context.palette;
+    final state = StateScope.maybeOf(context);
+    final savedCount = state?.favoriteIds.length ?? 0;
+    final duration = FortiqMotion.of(context, FortiqMotion.standard);
+    final navHeight = heightFor(context);
+
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: restInset),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Container(
-          height: heightFor(context),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          height: navHeight,
           decoration: BoxDecoration(
-            color: context.palette.navBackground,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.palette.borderNav),
+            boxShadow: [
+              BoxShadow(
+                color: palette.isDark
+                    ? const Color(0x88000000)
+                    : const Color(0x18000000),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final scrollable =
-                  scaledLabel > 11 || constraints.maxWidth < items.length * 60;
-              final row = Row(
-                mainAxisAlignment: scrollable
-                    ? MainAxisAlignment.start
-                    : MainAxisAlignment.spaceAround,
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    _NavItem(
-                      label: items[i].$1,
-                      paths: items[i].$2,
-                      selected: i == currentIndex,
-                      onTap: () {
-                        // Release the keyboard so it does not stay open over the
-                        // tab the user just left.
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        onTap(i);
-                      },
-                    ),
-                ],
-              );
-              return scrollable
-                  ? SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: row,
-                    )
-                  : row;
-            },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(
+                  color: palette.navBackground,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: palette.borderNav),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final scrollable = scaledLabel > 11 ||
+                        constraints.maxWidth < items.length * 60;
+                    final row = Row(
+                      mainAxisAlignment: scrollable
+                          ? MainAxisAlignment.start
+                          : MainAxisAlignment.spaceAround,
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          scrollable
+                              ? _NavItem(
+                                  label: items[i].$1,
+                                  paths: items[i].$2,
+                                  selected: i == currentIndex,
+                                  badgeCount: i == 2 ? savedCount : 0,
+                                  onTap: () => _handleTap(context, i),
+                                )
+                              : Expanded(
+                                  child: _NavItem(
+                                    label: items[i].$1,
+                                    paths: items[i].$2,
+                                    selected: i == currentIndex,
+                                    badgeCount: i == 2 ? savedCount : 0,
+                                    onTap: () => _handleTap(context, i),
+                                  ),
+                                ),
+                      ],
+                    );
+
+                    if (scrollable) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: row,
+                      );
+                    }
+
+                    final slotWidth = constraints.maxWidth / items.length;
+                    final indicatorWidth = math.min(slotWidth - 16, 92.0);
+                    final left = currentIndex * slotWidth +
+                        (slotWidth - indicatorWidth) / 2;
+
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        AnimatedPositioned(
+                          duration: duration,
+                          curve: FortiqMotion.easeOut,
+                          left: left,
+                          top: 8,
+                          bottom: 8,
+                          width: indicatorWidth,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: palette.goldWash10,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: palette.gold.withValues(alpha: 0.16),
+                              ),
+                            ),
+                          ),
+                        ),
+                        row,
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  void _handleTap(BuildContext context, int i) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final state = StateScope.maybeOf(context);
+    if (state != null && i != currentIndex) {
+      Haptics.selection(state);
+    }
+    onTap(i);
   }
 }
 
@@ -107,43 +172,101 @@ class _NavItem extends StatelessWidget {
     required this.paths,
     required this.selected,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   final String label;
   final List<String> paths;
   final bool selected;
   final VoidCallback onTap;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? context.palette.gold : context.palette.textSecondary;
+    final palette = context.palette;
+    final color = selected ? palette.gold : palette.textSecondary;
+    final duration = FortiqMotion.of(context, FortiqMotion.fast);
+
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      label: badgeCount > 0 ? '$label, $badgeCount saved' : label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minWidth: 60),
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              FortiqIcon(paths, size: 22, color: color),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: context.typography.navLabel.copyWith(color: color),
+              AnimatedScale(
+                scale: selected ? 1.08 : 1.0,
+                duration: duration,
+                curve: FortiqMotion.spring,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    FortiqIcon(
+                      paths,
+                      size: 22,
+                      color: color,
+                      strokeWidth: selected ? 2.0 : 1.75,
+                    ),
+                    if (badgeCount > 0)
+                      Positioned(
+                        right: -8,
+                        top: -4,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 15),
+                          height: 15,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? palette.gold
+                                : palette.segmentSelectedSheet,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: selected
+                                  ? palette.gold
+                                  : palette.borderStrong,
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            badgeCount > 99 ? '99+' : '$badgeCount',
+                            style: context.typography.countBadge.copyWith(
+                              fontSize: 9,
+                              color: selected
+                                  ? palette.onGold
+                                  : palette.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 4),
-              Container(
-                width: 4,
-                height: 4,
+              const SizedBox(height: 3),
+              AnimatedDefaultTextStyle(
+                duration: duration,
+                style: context.typography.navLabel.copyWith(
+                  color: color,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+                child: Text(label, maxLines: 1),
+              ),
+              const SizedBox(height: 3),
+              AnimatedContainer(
+                duration: duration,
+                curve: FortiqMotion.easeOut,
+                width: selected ? 12 : 4,
+                height: 3,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected ? context.palette.gold : Colors.transparent,
+                  borderRadius: BorderRadius.circular(2),
+                  color: selected ? palette.gold : Colors.transparent,
                 ),
               ),
             ],

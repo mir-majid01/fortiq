@@ -97,7 +97,7 @@ void main() {
     expect(tester.getSize(filters).height, greaterThanOrEqualTo(44));
     await tester.tap(filters);
     await tester.pumpAndSettle();
-    expect(find.text('Show Results'), findsOneWidget);
+    expect(find.textContaining('Result'), findsOneWidget);
     semantics.dispose();
   });
 

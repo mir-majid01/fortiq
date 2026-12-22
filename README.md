@@ -9,10 +9,11 @@ Maintenance status:
 - Native Android/iOS Fortiq splash branding and launcher icons are complete.
 - Persistent onboarding and favourites are complete.
 - Fabricated Community/Profile UI is removed; production has three tabs.
-- The real catalogue is live: **5,345 credited bases** (5,194 Home Village TH4–TH19, 151 Builder Base BH4–BH10) are packaged from the MIT-licensed `clash-bases` export and the BaseMelon catalogue, with per-source rights clearance, lossless metadata, official share links, and remote previews.
-- Town Hall 19 layouts are included, and the Builder Base section now lists real Builder Hall layouts (never Home Village layouts).
+- The real catalogue is live: **5,373 credited bases** (5,222 Home Village TH4–TH19 with 60 TH19 layouts, 151 Builder Base BH4–BH10) are packaged from the MIT-licensed `clash-bases` export and the BaseMelon catalogue, with per-source rights clearance, lossless metadata, official share links, and remote previews (5,367 with lighter thumbnails).
+- Town Hall 19 layouts are included, and the Builder Base section lists real Builder Hall layouts (never Home Village layouts).
+- Core UI and features include a reduced-motion-safe motion system (`FortiqMotion`), frosted navigation bar, Explore grid/list toggle and active filter chips, multi-token search and expanded sorting/filtering (`LayoutSlot`, source, reviewed intelligence, live result counts), custom Collections folders, recently viewed history, link-pack export, personal notes, side-by-side base comparison, a Clan Castle reference guide (TH1–TH19), and a catalogue breakdown in Settings.
 - Grid cards download a lighter preview rendition and decode it at the painted size, so previews load far faster; the full preview is used for details and as a fallback.
-- Real preview loading and the in-app GitHub Releases updater are implemented; connected-device verification of the enabled catalogue is pending.
+- Real preview loading and the in-app GitHub Releases updater are implemented; connected-device verification of the latest UI pass is pending.
 
 The app is unofficial and is not endorsed by or affiliated with Supercell or Clash of Clans.
 

@@ -6,22 +6,26 @@ import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/icons/fortiq_emblem.dart';
 import '../../core/icons/fortiq_icons.dart';
+import '../../core/widgets/badges.dart';
 import '../../core/widgets/chips.dart';
-import '../../core/widgets/tab_page.dart';
+import '../../core/widgets/fortiq_motion.dart';
 import '../../core/widgets/game_actions.dart';
 import '../../core/widgets/section_header.dart';
-import '../updates/update_screen.dart';
 import '../../core/widgets/state_scope.dart';
+import '../../core/widgets/tab_page.dart';
 import '../../data/models/base_layout.dart';
 import '../../features/base_preview/layout_preview.dart';
 import '../base_detail/base_detail_screen.dart';
+import '../clan_castle/clan_castle_guide_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shared/placeholder_tab.dart';
+import '../updates/update_screen.dart';
 import 'widgets/featured_base_card.dart';
 import 'widgets/trending_card.dart';
 
-/// Home — the approved "Main" screen: header, greeting, village + hall
-/// selectors, featured base, categories, trending, recently added.
+/// Home — header, time-aware greeting, catalogue summary, animated village
+/// switch, complete TH/BH strip, featured base, categories with live counts,
+/// spotlight carousel, Clan Castle quick guide card, and recently added rows.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -41,25 +45,58 @@ class HomeScreen extends StatelessWidget {
       );
     }
     return TabPage(
-      child: ListView(
-        padding: EdgeInsets.only(bottom: TabPage.contentBottomPadding(context)),
-        children: [
-          const SizedBox(height: 2),
-          const _HomeHeader(),
-          const SizedBox(height: 22),
-          const _Greeting(),
-          const SizedBox(height: 22),
-          const _VillageAndHallSelectors(),
-          const SizedBox(height: 19),
-          if (state.builderHallIsEmpty)
-            const _BuilderHallEmptyState()
-          else ...[
-            const _FeaturedSection(),
-            const _CategoriesSection(),
-            const _TrendingSection(),
-            const _RecentSection(),
+      child: RefreshIndicator(
+        color: context.palette.gold,
+        backgroundColor: context.palette.card,
+        onRefresh: () async {
+          await state.refreshCatalogue();
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding:
+              EdgeInsets.only(bottom: TabPage.contentBottomPadding(context)),
+          children: [
+            const SizedBox(height: 2),
+            const _HomeHeader(),
+            const SizedBox(height: 20),
+            const FortiqEntrance(
+              delay: Duration(milliseconds: 30),
+              child: _Greeting(),
+            ),
+            const SizedBox(height: 18),
+            const FortiqEntrance(
+              delay: Duration(milliseconds: 70),
+              child: _VillageAndHallSelectors(),
+            ),
+            const SizedBox(height: 18),
+            if (state.builderHallIsEmpty)
+              const _BuilderHallEmptyState()
+            else ...[
+              const FortiqEntrance(
+                delay: Duration(milliseconds: 110),
+                child: _FeaturedSection(),
+              ),
+              const FortiqEntrance(
+                delay: Duration(milliseconds: 150),
+                child: _CategoriesSection(),
+              ),
+              const FortiqEntrance(
+                delay: Duration(milliseconds: 190),
+                child: _TrendingSection(),
+              ),
+              if (state.village == Village.home &&
+                  state.clanCastleDataset != null)
+                const FortiqEntrance(
+                  delay: Duration(milliseconds: 220),
+                  child: _ClanCastleBanner(),
+                ),
+              const FortiqEntrance(
+                delay: Duration(milliseconds: 250),
+                child: _RecentSection(),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -71,13 +108,43 @@ class _HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = StateScope.of(context);
+    final total = state.bases.length;
+    final showBadge = total > 0 &&
+        MediaQuery.sizeOf(context).width >= 350 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 16;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
           const FortiqEmblem(width: 23, height: 29),
           const SizedBox(width: 8),
-          Text('FORTIQ', style: context.typography.brand(15)),
+          Flexible(
+            child: Text(
+              'FORTIQ',
+              style: context.typography.brand(15),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (showBadge) ...[
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: context.palette.card,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: context.palette.border),
+              ),
+              child: Text(
+                total >= 1000
+                    ? '${(total / 1000).toStringAsFixed(1)}k bases'
+                    : '$total bases',
+                style: context.typography.countBadge.copyWith(
+                  color: context.palette.textSecondary,
+                ),
+              ),
+            ),
+          ],
           const Spacer(),
           Semantics(
             key: const Key('home-settings'),
@@ -89,13 +156,16 @@ class _HomeHeader extends StatelessWidget {
               width: 44,
               height: 44,
               child: Center(
-                child: Material(
-                  color: context.palette.card,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => Navigator.of(context).push(
-                      SettingsScreen.route(),
+                child: FortiqPressable(
+                  pressedScale: 0.91,
+                  onTap: () => Navigator.of(context).push(
+                    SettingsScreen.route(),
+                  ),
+                  child: Material(
+                    color: context.palette.card,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: context.palette.borderHairline),
                     ),
                     child: SizedBox(
                       width: 40,
@@ -123,21 +193,24 @@ class _HomeHeader extends StatelessWidget {
               width: 44,
               height: 44,
               child: Center(
-                child: Material(
-                  color: context.palette.card,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () {
-                      state.updateController.initialize();
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => UpdateScreen(
-                            controller: state.updateController,
-                          ),
+                child: FortiqPressable(
+                  pressedScale: 0.91,
+                  onTap: () {
+                    state.updateController.initialize();
+                    Navigator.of(context).push(
+                      fortiqPageRoute<void>(
+                        builder: (_) => UpdateScreen(
+                          controller: state.updateController,
                         ),
-                      );
-                    },
+                      ),
+                    );
+                  },
+                  child: Material(
+                    color: context.palette.card,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: context.palette.borderHairline),
+                    ),
                     child: SizedBox(
                       width: 40,
                       height: 40,
@@ -157,8 +230,8 @@ class _HomeHeader extends StatelessWidget {
                               builder: (context, _) =>
                                   state.updateController.hasUpdate
                                       ? Container(
-                                          width: 6,
-                                          height: 6,
+                                          width: 7,
+                                          height: 7,
                                           decoration: BoxDecoration(
                                             color: context.palette.gold,
                                             shape: BoxShape.circle,
@@ -187,17 +260,109 @@ class _Greeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = StateScope.of(context);
+    final hallCount = state.countForHall(state.village, state.hallLevel);
+    final reviewed = state.curatedIntelligenceCount;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Good evening, Chief', style: context.typography.greetingLabel),
-          const SizedBox(height: 2),
-          Text(state.greetingTitle, style: context.typography.greetingTitle),
+          Text(state.timeGreeting, style: context.typography.greetingLabel),
+          const SizedBox(height: 3),
+          AnimatedSwitcher(
+            duration: FortiqMotion.of(context, FortiqMotion.fast),
+            layoutBuilder: (currentChild, previousChildren) => Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                ...previousChildren,
+                if (currentChild != null) currentChild,
+              ],
+            ),
+            child: Text(
+              state.greetingTitle,
+              key: ValueKey<String>(state.greetingTitle),
+              style: context.typography.greetingTitle,
+            ),
+          ),
+          if (hallCount > 0) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                _StatPill(
+                  label: '$hallCount ${state.village.hallPrefix} '
+                      '${state.hallLevel} layouts',
+                ),
+                if (reviewed > 0 && state.village == Village.home)
+                  _StatPill(
+                    label: '$reviewed reviewed',
+                    accent: true,
+                    icon: FortiqIcons.sparkle,
+                    onTap: () => state.openExploreFromHome(
+                      allHalls: true,
+                      reviewedOnly: true,
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  const _StatPill({
+    required this.label,
+    this.accent = false,
+    this.icon,
+    this.onTap,
+  });
+
+  final String label;
+  final bool accent;
+  final List<String>? icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final pill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: accent ? palette.goldWash10 : palette.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: accent
+              ? palette.gold.withValues(alpha: 0.28)
+              : palette.borderHairline,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            FortiqIcon(
+              icon!,
+              size: 11,
+              color: accent ? palette.gold : palette.textSecondary,
+            ),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: context.typography.countBadge.copyWith(
+              fontSize: 11,
+              color: accent ? palette.gold : palette.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return pill;
+    return FortiqPressable(onTap: onTap, pressedScale: 0.95, child: pill);
   }
 }
 
@@ -208,9 +373,8 @@ class _VillageAndHallSelectors extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = StateScope.of(context);
     final isHome = state.village == Village.home;
-    final maxHall = state.village.maxHall;
-    // Reference strip: TH 18 … TH 11 (top 8 levels for Home Village).
-    final levels = [for (var l = maxHall; l > maxHall - 8 && l > 0; l--) l];
+    final levels = state.availableHallLevels;
+    final duration = FortiqMotion.of(context, FortiqMotion.standard);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,27 +388,54 @@ class _VillageAndHallSelectors extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: context.palette.borderHairline),
             ),
-            child: Row(
-              children: [
-                _villageTab(
-                  context,
-                  label: 'Home Village',
-                  selected: isHome,
-                  onTap: () => state.selectVillage(Village.home),
-                ),
-                _villageTab(
-                  context,
-                  label: 'Builder Base',
-                  selected: !isHome,
-                  onTap: () => state.selectVillage(Village.builder),
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final pillWidth = constraints.maxWidth / 2;
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    AnimatedPositioned(
+                      duration: duration,
+                      curve: FortiqMotion.easeOut,
+                      left: isHome ? 0 : pillWidth,
+                      top: 3,
+                      bottom: 3,
+                      width: pillWidth,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: context.palette.segmentSelected,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(
+                            color: context.palette.borderGoldSoft,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        _villageTab(
+                          context,
+                          label: 'Home Village',
+                          selected: isHome,
+                          onTap: () => state.selectVillage(Village.home),
+                        ),
+                        _villageTab(
+                          context,
+                          label: 'Builder Base',
+                          selected: !isHome,
+                          onTap: () => state.selectVillage(Village.builder),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: 10),
         SizedBox(
-          height: 44,
+          height: 48,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -252,10 +443,13 @@ class _VillageAndHallSelectors extends StatelessWidget {
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (context, i) {
               final level = levels[i];
+              final count = state.countForHall(state.village, level);
               return Center(
                 child: HallChip(
                   label: '${state.village.hallPrefix} $level',
                   selected: level == state.hallLevel,
+                  count: count > 0 ? count : null,
+                  height: 38,
                   onTap: () => state.selectHallLevel(level),
                 ),
               );
@@ -292,23 +486,16 @@ class _VillageAndHallSelectors extends StatelessWidget {
             child: Center(
               child: Container(
                 height: 38,
-                decoration: BoxDecoration(
-                  color:
-                      selected ? context.palette.segmentSelected : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                  border: selected
-                      ? Border.all(color: context.palette.borderGoldSoft)
-                      : null,
-                ),
                 alignment: Alignment.center,
-                child: Text(
-                  label,
+                child: AnimatedDefaultTextStyle(
+                  duration: FortiqMotion.of(context, FortiqMotion.fast),
                   style: context.typography.chipUnselected.copyWith(
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: selected
                         ? context.palette.textPrimary
                         : context.palette.textSecondary,
                   ),
+                  child: Text(label),
                 ),
               ),
             ),
@@ -319,9 +506,6 @@ class _VillageAndHallSelectors extends StatelessWidget {
   }
 }
 
-/// Shown when the Builder Base is selected but the catalogue carries no
-/// official layout for that Builder Hall yet. Another hall's layouts are never
-/// substituted, because a wrong base cannot be copied into the game.
 class _BuilderHallEmptyState extends StatelessWidget {
   const _BuilderHallEmptyState();
 
@@ -376,18 +560,27 @@ class _FeaturedSection extends StatelessWidget {
     final state = StateScope.of(context);
     final featured = state.featured;
     if (featured == null) return const SizedBox.shrink();
+    final heroTag = 'home-featured-${featured.id}';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: FeaturedBaseCard(
-        base: featured,
-        onTap: () => _openDetail(context, featured),
+      child: AnimatedSwitcher(
+        duration: FortiqMotion.of(context, FortiqMotion.standard),
+        switchInCurve: FortiqMotion.easeOut,
+        child: FeaturedBaseCard(
+          key: ValueKey<String>(featured.id),
+          base: featured,
+          heroTag: heroTag,
+          onTap: () => _openDetail(context, featured, heroTag: heroTag),
+        ),
       ),
     );
   }
 }
 
-void _openDetail(BuildContext context, BaseLayout base) {
-  Navigator.of(context).push(BaseDetailScreen.route(base: base));
+void _openDetail(BuildContext context, BaseLayout base, {String? heroTag}) {
+  Navigator.of(context).push(
+    BaseDetailScreen.route(base: base, heroTag: heroTag),
+  );
 }
 
 class _SectionHeaderSlot extends StatelessWidget {
@@ -398,7 +591,7 @@ class _SectionHeaderSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 44,
+      height: 46,
       child: Stack(
         children: [
           Positioned(top: 22, left: 0, right: 0, child: child),
@@ -409,10 +602,15 @@ class _SectionHeaderSlot extends StatelessWidget {
 }
 
 class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({required this.name, required this.paths});
+  const _CategoryPill({
+    required this.name,
+    required this.paths,
+    this.count,
+  });
 
   final String name;
   final List<String> paths;
+  final int? count;
 
   @override
   Widget build(BuildContext context) {
@@ -426,9 +624,25 @@ class _CategoryPill extends StatelessWidget {
       ),
       child: Row(
         children: [
-          FortiqIcon(paths, size: 18, color: context.palette.gold),
+          FortiqIcon(paths, size: 17, color: context.palette.gold),
           const SizedBox(width: 9),
           Text(name, style: context.typography.categoryChip),
+          if (count != null && count! > 0) ...[
+            const SizedBox(width: 7),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+              decoration: BoxDecoration(
+                color: context.palette.surface,
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Text(
+                '$count',
+                style: context.typography.countBadge.copyWith(
+                  color: context.palette.textSecondary,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -444,7 +658,11 @@ class _CategoriesSection extends StatelessWidget {
     ('Trophy', 'Trophy', FortiqIcons.trophy),
     ('Farming', 'Farming', FortiqIcons.farming),
     ('Hybrid', 'Hybrid', FortiqIcons.hybrid),
+    ('Progress', 'Progress', FortiqIcons.progress),
+    ('Anti 3 Star', 'Anti 3 Star', FortiqIcons.shieldCheck),
+    ('Anti Air', 'Anti Air', FortiqIcons.wind),
     ('Legend', 'Legend League', FortiqIcons.legend),
+    ('Fun', 'Fun', FortiqIcons.fun),
   ];
 
   @override
@@ -459,26 +677,40 @@ class _CategoriesSection extends StatelessWidget {
             onViewAll: () => state.openExploreFromHome(),
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 6),
         SizedBox(
           height: 48,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(left: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: _cats.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (context, i) => Semantics(
-              key: ValueKey('home-category-${_cats[i].$1}'),
-              container: true,
-              excludeSemantics: true,
-              button: true,
-              label: 'Explore ${_cats[i].$2} bases',
-              child: GestureDetector(
-                onTap: () => state.openExploreFromHome(category: _cats[i].$2),
-                behavior: HitTestBehavior.opaque,
-                child: _CategoryPill(name: _cats[i].$1, paths: _cats[i].$3),
-              ),
-            ),
+            itemBuilder: (context, i) {
+              final (label, filterValue, iconPaths) = _cats[i];
+              final count = state.countForCategory(
+                state.village,
+                filterValue,
+                hall: state.hallLevel,
+              );
+              return Semantics(
+                key: ValueKey('home-category-$label'),
+                container: true,
+                excludeSemantics: true,
+                button: true,
+                label: 'Explore $filterValue bases',
+                child: FortiqPressable(
+                  pressedScale: 0.95,
+                  haptic: true,
+                  onTap: () =>
+                      state.openExploreFromHome(category: filterValue),
+                  child: _CategoryPill(
+                    name: label,
+                    paths: iconPaths,
+                    count: count,
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -514,6 +746,7 @@ class _TrendingSectionState extends State<_TrendingSection> {
   void _updateActiveDot() {
     if (!_scrollController.hasClients) return;
     final count = StateScope.of(context).trending.length;
+    if (count == 0) return;
     final page = (_scrollController.offset / 268).round().clamp(0, count - 1);
     if (page != _activeDot) setState(() => _activeDot = page);
   }
@@ -534,22 +767,112 @@ class _TrendingSectionState extends State<_TrendingSection> {
             onViewAll: () => state.openExploreFromHome(),
           ),
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 8),
         SizedBox(
-          height: 262, // 192 preview + 10 gap + 60 caption
+          height: 262,
           child: ListView.separated(
             controller: _scrollController,
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(left: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: trending.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, i) => TrendingCard(
-              base: trending[i],
-              onTap: () => _openDetail(context, trending[i]),
-            ),
+            itemBuilder: (context, i) {
+              final base = trending[i];
+              final heroTag = 'home-trending-${base.id}';
+              return TrendingCard(
+                base: base,
+                heroTag: heroTag,
+                onTap: () => _openDetail(context, base, heroTag: heroTag),
+              );
+            },
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ClanCastleBanner extends StatelessWidget {
+  const _ClanCastleBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = StateScope.of(context);
+    final th = state.hallLevel;
+    final cap = state.clanCastleDataset?.capacityFor(th);
+    if (cap == null) return const SizedBox.shrink();
+    final presets = state.clanCastleDataset?.compositionsFor(th).length ?? 0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+      child: FortiqPressable(
+        pressedScale: 0.98,
+        haptic: true,
+        onTap: () => Navigator.of(context).push(
+          ClanCastleGuideScreen.route(initialTownHall: th),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: context.palette.card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: context.palette.gold.withValues(alpha: 0.25),
+            ),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                context.palette.goldWash10,
+                context.palette.card,
+              ],
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: context.palette.goldWash12,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Center(
+                  child: FortiqIcon(
+                    FortiqIcons.castle,
+                    size: 20,
+                    color: context.palette.gold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'TH $th Clan Castle Guide',
+                      style: context.typography.cardTitle,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Lv. ${cap.clanCastleLevel} · '
+                      '${cap.housingCapacity} spaces'
+                      '${presets > 0 ? ' · $presets preset${presets == 1 ? '' : 's'}' : ''}',
+                      style: context.typography.cardSubtitle,
+                    ),
+                  ],
+                ),
+              ),
+              FortiqIcon(
+                FortiqIcons.chevronRight,
+                size: 18,
+                color: context.palette.gold,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -561,14 +884,18 @@ class _RecentItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = StateScope.of(context);
+    final reviewed = state.isReviewed(base.id);
+    final heroTag = 'home-recent-${base.id}';
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: context.palette.surface,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
+      child: FortiqPressable(
+        pressedScale: 0.985,
+        onTap: () => _openDetail(context, base, heroTag: heroTag),
+        child: Material(
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(14),
-          onTap: () => _openDetail(context, base),
           child: Stack(
             children: [
               Container(
@@ -584,7 +911,35 @@ class _RecentItem extends StatelessWidget {
                       child: SizedBox(
                         width: 72,
                         height: 72,
-                        child: LayoutPreview(base: base),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Hero(
+                              tag: heroTag,
+                              child: LayoutPreview(base: base),
+                            ),
+                            if (reviewed)
+                              Positioned(
+                                left: 4,
+                                top: 4,
+                                child: Container(
+                                  width: 16,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    color: context.palette.badgeBackdrop,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Center(
+                                    child: FortiqIcon(
+                                      FortiqIcons.sparkle,
+                                      size: 10,
+                                      color: context.palette.gold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -598,15 +953,31 @@ class _RecentItem extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 4),
                           Text(
                             '${base.hallBadge} · ${base.categoriesLabel} · ${base.creatorHandle}',
                             style: context.typography.cardSubtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 3),
-                          Text(base.updatedText, style: context.typography.cardTime),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Text(
+                                base.updatedText != '—'
+                                    ? base.updatedText
+                                    : base.sourceDisplayName,
+                                style: context.typography.cardTime,
+                              ),
+                              if (base.isWarSlot && !base.isSample) ...[
+                                const SizedBox(width: 8),
+                                OverlayMetaBadge(
+                                  label: 'War slot',
+                                  color: context.palette.gold,
+                                ),
+                              ],
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -625,8 +996,8 @@ class _RecentItem extends StatelessWidget {
                   button: true,
                   label: 'Open ${base.name} in game',
                   onTap: () => GameActions.openInGame(context, base),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  child: FortiqPressable(
+                    pressedScale: 0.9,
                     onTap: () => GameActions.openInGame(context, base),
                     child: SizedBox(
                       width: 44,
@@ -647,7 +1018,7 @@ class _RecentItem extends StatelessWidget {
                                     color: context.palette.borderStrong,
                                   ),
                                 ),
-                                child:  Center(
+                                child: Center(
                                   child: FortiqIcon(
                                     FortiqIcons.external,
                                     size: 17,
@@ -690,7 +1061,7 @@ class _RecentSection extends StatelessWidget {
               onViewAll: () => state.openExploreFromHome(),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           for (final base in recent) _RecentItem(base: base),
         ],
       ),

@@ -176,18 +176,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final categoriesList = find.ancestor(
-      of: find.text('Legend'),
+    final categoriesScroll = find.ancestor(
+      of: find.byKey(const ValueKey('home-category-War')),
       matching: find.byWidgetPredicate(
         (widget) =>
             widget is Scrollable && widget.axisDirection == AxisDirection.right,
       ),
     );
-    await tester.ensureVisible(find.text('Legend'));
+    await tester.ensureVisible(categoriesScroll);
     await tester.pumpAndSettle();
-    await tester.drag(categoriesList, const Offset(-300, 0));
+    final stableCategoriesScroll = find.byWidget(
+      tester.widget(categoriesScroll),
+    );
+    final legend = find.byKey(const ValueKey('home-category-Legend'));
+    await tester.scrollUntilVisible(
+      legend,
+      160,
+      scrollable: stableCategoriesScroll,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Legend'));
+    await tester.tap(legend);
     await tester.pumpAndSettle();
 
     expect(state.tabIndex, 1);
@@ -434,7 +442,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_paragraph(tester, currentMeta).didExceedMaxLines, isFalse);
 
-    final results = find.text('Show Results');
+    final results = find.textContaining('Result');
     expect(tester.getRect(results).bottom, lessThanOrEqualTo(568 - 24));
     expect(_paragraph(tester, results).didExceedMaxLines, isFalse);
     await tester.tap(results);

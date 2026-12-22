@@ -64,11 +64,14 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('War'));
     await tester.pump();
-    await tester.ensureVisible(find.byType(ToggleSwitch));
+    final verifiedSwitch = find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.label == 'Verified builders only',
+    );
+    await tester.ensureVisible(verifiedSwitch);
     await tester.pump();
-    await tester.tap(find.byType(ToggleSwitch));
+    await tester.tap(verifiedSwitch);
     await tester.pump();
-    await tester.tap(find.text('Show Results'));
+    await tester.tap(find.textContaining('Result'));
     await tester.pumpAndSettle();
 
     expect(state.filters.hallLevels, {17});
@@ -98,7 +101,7 @@ void main() {
     expect(state.filters.village, isNull,
         reason: 'sheet edits remain a draft until Show Results');
 
-    await tester.tap(find.text('Show Results'));
+    await tester.tap(find.textContaining('Result'));
     await tester.pumpAndSettle();
     expect(state.filters.village, Village.builder);
   });
@@ -115,7 +118,7 @@ void main() {
     expect(find.text('Trophy'), findsWidgets);
     await tester.tap(find.text('Reset'));
     await tester.pump();
-    await tester.tap(find.text('Show Results'));
+    await tester.tap(find.textContaining('Result'));
     await tester.pumpAndSettle();
 
     expect(state.filters.categories, isEmpty);
@@ -211,7 +214,7 @@ void main() {
       isTrue,
     );
     semantics.dispose();
-    await tester.tap(find.text('Show Results'));
+    await tester.tap(find.textContaining('Result'));
     await tester.pumpAndSettle();
 
     expect(state.filters.verifiedOnly, isTrue);

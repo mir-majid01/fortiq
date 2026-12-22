@@ -10,9 +10,9 @@ import '../../core/widgets/state_scope.dart';
 import '../../data/models/base_layout.dart';
 import '../../data/models/filters.dart';
 
-/// The Filters bottom sheet: village, town hall, category, layout style,
-/// freshness, verified toggle, Reset / Show Results. Edits a draft copy of
-/// the filters; "Show Results" commits them to Explore.
+/// Filters bottom sheet with live result count preview, OpenLayout slot filter,
+/// source filter, reviewed-intelligence toggle, complete hall chips, and clean
+/// wrapping freshness chips.
 class FiltersSheet extends StatefulWidget {
   const FiltersSheet({super.key});
 
@@ -26,7 +26,6 @@ class _FiltersSheetState extends State<FiltersSheet> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Inherited lookups belong here, not initState.
     _draft ??= StateScope.of(context).filters.copy();
   }
 
@@ -71,9 +70,11 @@ class _FiltersSheetState extends State<FiltersSheet> {
           ]
         : sourceStyles.toList()
       ..sort();
+    final availableSources = state.catalogueSources;
+    final matchCount = state.countMatchingFilters(_d, query: state.query);
+    final activeDraftCount = _d.activeGroupCount;
 
     return Container(
-      // Reference: sheet starts 64px below the status-bar top.
       margin: EdgeInsets.only(
         top: MediaQuery.of(context).padding.top + 8 + kToolbarHeight,
       ),
@@ -90,7 +91,6 @@ class _FiltersSheetState extends State<FiltersSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Drag handle.
                   Center(
                     child: Container(
                       width: 36,
@@ -105,6 +105,21 @@ class _FiltersSheetState extends State<FiltersSheet> {
                   Row(
                     children: [
                       Text('Filters', style: context.typography.filtersTitle),
+                      if (activeDraftCount > 0) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: context.palette.goldWash18,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '$activeDraftCount active',
+                            style: context.typography.countBadge,
+                          ),
+                        ),
+                      ],
                       const Spacer(),
                       _CloseButton(onTap: () => Navigator.of(context).pop()),
                     ],
@@ -120,8 +135,24 @@ class _FiltersSheetState extends State<FiltersSheet> {
                       containerColor: context.palette.card,
                       selectedColor: context.palette.segmentSelectedSheet,
                       showContainerBorder: false,
+                      showSelectedBorder: true,
                     ),
                   ),
+                  if (isHome)
+                    _Group(
+                      label: 'LAYOUT SLOT',
+                      child: SegmentedToggle(
+                        options: LayoutSlot.values.map((s) => s.label).toList(),
+                        selected: _d.slot.index,
+                        onSelect: (i) =>
+                            setState(() => _d.slot = LayoutSlot.values[i]),
+                        height: 36,
+                        containerColor: context.palette.card,
+                        selectedColor: context.palette.segmentSelectedSheet,
+                        showContainerBorder: false,
+                        showSelectedBorder: true,
+                      ),
+                    ),
                   _Group(
                     label: isHome ? 'TOWN HALL' : 'BUILDER HALL',
                     child: Wrap(
@@ -172,21 +203,57 @@ class _FiltersSheetState extends State<FiltersSheet> {
                       ],
                     ),
                   ),
+                  if (availableSources.length > 1)
+                    _Group(
+                      label: 'SOURCE',
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final src in availableSources)
+                            PillChip(
+                              label: switch (src) {
+                                'clash-bases' => 'Clash Bases',
+                                'basemelon' => 'BaseMelon',
+                                'user-import' => 'Imported',
+                                _ => src,
+                              },
+                              selected: _d.sourceIds.contains(src),
+                              onTap: () => _toggleSet(_d.sourceIds, src),
+                            ),
+                        ],
+                      ),
+                    ),
                   _Group(
                     label: 'FRESHNESS',
-                    child: SegmentedToggle(
-                      options: Freshness.values.map((f) => f.label).toList(),
-                      selected: _d.freshness.index,
-                      onSelect: (i) =>
-                          setState(() => _d.freshness = Freshness.values[i]),
-                      height: 36,
-                      containerColor: context.palette.card,
-                      selectedColor: context.palette.segmentSelectedSheet,
-                      showContainerBorder: false,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final f in Freshness.values)
+                          PillChip(
+                            label: f.label,
+                            selected: _d.freshness == f,
+                            onTap: () => setState(() => _d.freshness = f),
+                          ),
+                      ],
                     ),
                   ),
+                  if (state.curatedIntelligenceCount > 0) ...[
+                    _ToggleRow(
+                      icon: FortiqIcons.sparkle,
+                      iconColor: context.palette.gold,
+                      label: 'Reviewed intelligence only',
+                      value: _d.reviewedOnly,
+                      onChanged: (v) => setState(() => _d.reviewedOnly = v),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   if (state.bases.any((base) => base.creator.verified))
-                    _VerifiedRow(
+                    _ToggleRow(
+                      icon: FortiqIcons.shieldCheck,
+                      iconColor: context.palette.success,
+                      label: 'Verified builders only',
                       value: _d.verifiedOnly,
                       onChanged: (v) => setState(() => _d.verifiedOnly = v),
                     ),
@@ -194,13 +261,11 @@ class _FiltersSheetState extends State<FiltersSheet> {
               ),
             ),
           ),
-          // Fixed action area. Keep the approved 30px visual spacing while
-          // moving farther up the screen when the device has a bottom inset.
           SafeArea(
             top: false,
             minimum: const EdgeInsets.only(bottom: 30),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               decoration: BoxDecoration(
                 color: context.palette.surface,
                 border: Border(top: BorderSide(color: context.palette.border)),
@@ -214,7 +279,8 @@ class _FiltersSheetState extends State<FiltersSheet> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: PrimaryButton(
-                      label: 'Show Results',
+                      label:
+                          'Show $matchCount Result${matchCount == 1 ? '' : 's'}',
                       height: 52,
                       onTap: () {
                         state.applyFilters(_d);
@@ -254,9 +320,18 @@ class _Group extends StatelessWidget {
   }
 }
 
-class _VerifiedRow extends StatelessWidget {
-  const _VerifiedRow({required this.value, required this.onChanged});
+class _ToggleRow extends StatelessWidget {
+  const _ToggleRow({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
 
+  final List<String> icon;
+  final Color iconColor;
+  final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -265,32 +340,38 @@ class _VerifiedRow extends StatelessWidget {
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: 'Verified builders only',
+      label: label,
       toggled: value,
       enabled: true,
       onTap: () => onChanged(!value),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: context.palette.card,
+      child: Material(
+        color: context.palette.card,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: context.palette.border),
         ),
-        child: Row(
-          children: [
-            FortiqIcon(FortiqIcons.shieldCheck,
-                size: 18, color: context.palette.success),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Verified builders only',
-                style: context.typography.switchLabel,
-                maxLines: 2,
-              ),
+        child: InkWell(
+          onTap: () => onChanged(!value),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              children: [
+                FortiqIcon(icon, size: 18, color: iconColor),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: context.typography.switchLabel,
+                    maxLines: 2,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ToggleSwitch(value: value, onChanged: onChanged),
+              ],
             ),
-            const SizedBox(width: 8),
-            ToggleSwitch(value: value, onChanged: onChanged),
-          ],
+          ),
         ),
       ),
     );
@@ -323,7 +404,7 @@ class _CloseButton extends StatelessWidget {
               child: InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(10),
-                child:  SizedBox(
+                child: SizedBox(
                   width: 36,
                   height: 36,
                   child: Center(

@@ -14,6 +14,8 @@ import '../../core/widgets/chips.dart';
 import '../../core/widgets/state_scope.dart';
 import '../../data/models/base_layout.dart';
 import '../../data/models/filters.dart';
+import '../../core/widgets/fortiq_motion.dart';
+import '../clan_castle/clan_castle_guide_screen.dart';
 import 'about_screen.dart';
 import 'widgets/settings_rows.dart';
 
@@ -452,6 +454,10 @@ class _CatalogueSectionState extends State<_CatalogueSection> {
             ),
           ],
         ),
+        if (state.isLoaded && state.bases.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _CatalogueBreakdownCard(state: state),
+        ],
         const SizedBox(height: 10),
         PrimaryButton(
           label: state.isRefreshingCatalogue
@@ -479,6 +485,19 @@ class _CatalogueSectionState extends State<_CatalogueSection> {
                   'update downloads.',
               icon: FortiqIcons.trash,
               onTap: _clearingTemp ? () {} : _clearTemp,
+            ),
+            const SettingsDivider(),
+            SettingsActionRow(
+              semanticKey: const Key('settings-clear-history'),
+              label: 'Clear recently viewed',
+              description: 'Clears your local browsing history and recent '
+                  'searches without affecting saved bases.',
+              icon: FortiqIcons.clock,
+              onTap: () async {
+                await state.clearRecentlyViewed();
+                await state.clearRecentSearches();
+                if (mounted) _toast('Browsing history cleared.');
+              },
             ),
           ],
         ),
@@ -524,11 +543,7 @@ class _BehaviourSection extends StatelessWidget {
       options: BaseSort.values,
       selected: state.settings.defaultExploreSort,
       label: (sort) => sort.label,
-      description: (sort) => switch (sort) {
-        BaseSort.topRated => 'Highest rated layouts first.',
-        BaseSort.mostCopied => 'Most copied layouts first.',
-        BaseSort.newest => 'Recently added layouts first.',
-      },
+      description: (sort) => sort.description,
     );
     if (choice != null) await state.setDefaultExploreSort(choice);
   }
@@ -783,3 +798,190 @@ String _bytes(int value) {
   if (value >= 1024) return '${(value / 1024).toStringAsFixed(1)} KB';
   return '$value B';
 }
+
+class _CatalogueBreakdownCard extends StatelessWidget {
+  const _CatalogueBreakdownCard({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final home = state.villageCount(Village.home);
+    final builder = state.villageCount(Village.builder);
+    final total = (home + builder).clamp(1, 1 << 30);
+    final reviewed = state.curatedIntelligenceCount;
+    final imported = state.importedCount;
+    final breakdown = state.hallBreakdown(Village.home);
+    final topHalls = breakdown.entries.toList()
+      ..sort((a, b) => b.key.compareTo(a.key));
+    final maxHallCount = topHalls.isEmpty
+        ? 1
+        : topHalls.map((e) => e.value).reduce((a, b) => a > b ? a : b).clamp(1, 1 << 30);
+
+    return SettingsCard(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('Catalogue breakdown', style: context.typography.cardTitle),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _MiniStat(label: 'Home', value: '$home', accent: true),
+            const SizedBox(width: 8),
+            _MiniStat(label: 'Builder', value: '$builder'),
+            const SizedBox(width: 8),
+            _MiniStat(label: 'Reviewed', value: '$reviewed'),
+            if (imported > 0) ...[
+              const SizedBox(width: 8),
+              _MiniStat(label: 'Imported', value: '$imported'),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 6,
+            child: Row(
+              children: [
+                if (home > 0)
+                  Expanded(
+                    flex: home,
+                    child: ColoredBox(color: palette.gold),
+                  ),
+                if (builder > 0)
+                  Expanded(
+                    flex: builder,
+                    child: ColoredBox(color: palette.success),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '${((home / total) * 100).round()}% Home Village · '
+          '${((builder / total) * 100).round()}% Builder Base',
+          style: context.typography.cardSubtitle.copyWith(fontSize: 11),
+        ),
+        if (topHalls.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          for (final entry in topHalls.take(6))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 42,
+                    child: Text(
+                      'TH ${entry.key}',
+                      style: context.typography.countBadge.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(
+                          begin: 0,
+                          end: entry.value / maxHallCount,
+                        ),
+                        duration:
+                            FortiqMotion.of(context, FortiqMotion.emphasized),
+                        curve: FortiqMotion.easeOut,
+                        builder: (context, value, _) => LinearProgressIndicator(
+                          value: value,
+                          minHeight: 5,
+                          color: palette.gold,
+                          backgroundColor: palette.surface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 34,
+                    child: Text(
+                      '${entry.value}',
+                      textAlign: TextAlign.right,
+                      style: context.typography.countBadge.copyWith(
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        if (state.clanCastleDataset != null) ...[
+          const SizedBox(height: 8),
+          const SettingsDivider(),
+          SettingsActionRow(
+            semanticKey: const Key('settings-cc-guide'),
+            label: 'Clan Castle reference guide',
+            description: 'Verified levels, capacities, and defensive presets '
+                'for TH1–TH19.',
+            icon: FortiqIcons.castle,
+            onTap: () => Navigator.of(context).push(
+              ClanCastleGuideScreen.route(initialTownHall: state.hallLevel),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    this.accent = false,
+  });
+
+  final String label;
+  final String value;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        decoration: BoxDecoration(
+          color: accent
+              ? context.palette.goldWash10
+              : context.palette.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: accent
+                ? context.palette.gold.withValues(alpha: 0.25)
+                : context.palette.border,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: context.typography.statStrong.copyWith(
+                color: accent
+                    ? context.palette.gold
+                    : context.palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: context.typography.cardSubtitle.copyWith(fontSize: 10),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

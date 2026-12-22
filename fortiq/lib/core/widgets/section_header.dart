@@ -3,29 +3,35 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
 import 'expanded_tap_area.dart';
+import 'fortiq_motion.dart';
 
-/// Section title row ("Categories", "Trending", "Recently added"):
-/// Manrope 17/700 title + optional page dots + gold "View all" action.
+/// Section title row with animated page dots, optional subtitle/count, and
+/// tactile "View all" action.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
     required this.title,
+    this.subtitle,
+    this.count,
     this.onViewAll,
+    this.viewAllLabel = 'View all',
     this.dots,
     this.dotsKey,
     this.activeDot = 0,
   });
 
   final String title;
+  final String? subtitle;
+  final int? count;
   final VoidCallback? onViewAll;
-
-  /// Page-dot count (Trending uses 3 dots, first active).
+  final String viewAllLabel;
   final int? dots;
   final Key? dotsKey;
   final int activeDot;
 
   @override
   Widget build(BuildContext context) {
+    final duration = FortiqMotion.of(context, FortiqMotion.fast);
     final viewAll = onViewAll == null
         ? null
         : Semantics(
@@ -33,21 +39,54 @@ class SectionHeader extends StatelessWidget {
             container: true,
             excludeSemantics: true,
             button: true,
-            label: 'View all $title',
-            child: GestureDetector(
+            label: '$viewAllLabel $title',
+            child: FortiqPressable(
+              pressedScale: 0.94,
               onTap: onViewAll,
-              behavior: HitTestBehavior.opaque,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text('View all', style: context.typography.sectionAction),
+                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                child: Text(viewAllLabel, style: context.typography.sectionAction),
               ),
             ),
           );
     final header = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(title, style: context.typography.sectionTitle),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    title,
+                    style: context.typography.sectionTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (count != null) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: context.palette.card,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: context.palette.border),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: context.typography.countBadge.copyWith(
+                        color: context.palette.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
           const Spacer(),
           if (dots != null) ...[
             Semantics(
@@ -58,8 +97,10 @@ class SectionHeader extends StatelessWidget {
               child: Row(
                 children: [
                   for (var i = 0; i < dots!; i++)
-                    Container(
-                      width: i == activeDot ? 14 : 4,
+                    AnimatedContainer(
+                      duration: duration,
+                      curve: FortiqMotion.easeOut,
+                      width: i == activeDot ? 16 : 4,
                       height: 4,
                       margin: const EdgeInsets.only(right: 4),
                       decoration: BoxDecoration(

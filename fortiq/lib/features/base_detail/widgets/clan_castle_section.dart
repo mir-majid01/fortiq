@@ -2,18 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_palette.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../core/icons/fortiq_icons.dart';
+import '../../../core/widgets/fortiq_motion.dart';
 import '../../../core/widgets/troop_glyph.dart';
 import '../../../data/models/base_layout.dart';
 import '../../../data/models/clan_castle_defence.dart';
 import 'expandable_info_section.dart';
 
-/// The Defending Clan Castle panel.
-///
-/// A Clash of Clans share link does not carry the defending troops, so this
-/// panel never claims to describe what sits inside this particular layout's
-/// Clan Castle. It reports the verified housing-space capacity for this
-/// base's Town Hall and the compositions published for that Town Hall, with
-/// the source and verification level of every number.
+/// Defending Clan Castle panel with animated housing-space fill bars,
+/// geometric troop glyphs, exact wiki behaviour copy, and honest empty state.
 class ClanCastleSection extends StatelessWidget {
   const ClanCastleSection({
     super.key,
@@ -22,11 +19,8 @@ class ClanCastleSection extends StatelessWidget {
   });
 
   final BaseLayout base;
-
-  /// The versioned Clan Castle dataset, or null while it is unavailable.
   final ClanCastleDataset? dataset;
 
-  /// The exact copy shown when no composition exists for this base.
   static const String emptyStateMessage =
       'No verified defensive Clan Castle composition has been added for this '
       'base yet.';
@@ -48,8 +42,9 @@ class ClanCastleSection extends StatelessWidget {
           : '${compositions.length} published composition'
               '${compositions.length == 1 ? '' : 's'} for this Town Hall.',
       badge: _badge(townHall, capacity),
+      icon: FortiqIcons.castle,
       children: [
-        InfoGroupHeading(title: 'Capacity'),
+        const InfoGroupHeading(title: 'Capacity'),
         InfoLine(
           label: 'Town Hall',
           value: townHall == null ? 'Unavailable' : 'Town Hall $townHall',
@@ -79,11 +74,19 @@ class ClanCastleSection extends StatelessWidget {
           unavailable: capacity == null,
         ),
         const SizedBox(height: 10),
-        Text(
-          'A Clash of Clans share link does not include the defending troops. '
-          'The compositions below are published Clan Castle presets for this '
-          'Town Hall — they are not a reading of this layout’s Clan Castle.',
-          style: context.typography.cardSubtitle.copyWith(height: 1.5),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: context.palette.surface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: context.palette.border),
+          ),
+          child: Text(
+            'A Clash of Clans share link does not include the defending troops. '
+            'The compositions below are published Clan Castle presets for this '
+            'Town Hall — they are not a reading of this layout’s Clan Castle.',
+            style: context.typography.cardSubtitle.copyWith(height: 1.45),
+          ),
         ),
         if (compositions.isEmpty) ...[
           const SizedBox(height: 14),
@@ -107,17 +110,28 @@ class ClanCastleSection extends StatelessWidget {
             ),
         ],
         const SizedBox(height: 12),
-        Text(
-          'Clan Castle behaviour, from the Clash of Clans Wiki: housed troops '
-          'deploy lowest housing space first; troops with the same housing '
-          'space deploy in an internal order, with troops added to the game '
-          'earlier leaving first, and lower levels of the same troop leaving '
-          'before higher ones. Guard Mode makes the housed troops defend the '
-          'village; Sleep Mode keeps them safe. Heroes use a Hero Banner and '
-          'occupy no housing space; the Hero Hall grants up to four Hero '
-          'Slots, which take the form of Hero Banners when defending from '
-          'Town Hall 7.',
-          style: context.typography.cardTime.copyWith(height: 1.5),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: context.palette.surface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: context.palette.border),
+          ),
+          child: Text(
+            'Clan Castle behaviour, from the Clash of Clans Wiki: housed troops '
+            'deploy lowest housing space first; troops with the same housing '
+            'space deploy in an internal order, with troops added to the game '
+            'earlier leaving first, and lower levels of the same troop leaving '
+            'before higher ones. Guard Mode makes the housed troops defend the '
+            'village; Sleep Mode keeps them safe. Heroes use a Hero Banner and '
+            'occupy no housing space; the Hero Hall grants up to four Hero '
+            'Slots, which take the form of Hero Banners when defending from '
+            'Town Hall 7.',
+            style: context.typography.cardTime.copyWith(
+              height: 1.5,
+              color: context.palette.textSecondary,
+            ),
+          ),
         ),
       ],
     );
@@ -143,6 +157,9 @@ class _CompositionCard extends StatelessWidget {
     final capacity = composition.capacityHousingSpace;
     final remaining =
         (total != null && capacity != null) ? capacity - total : null;
+    final fill = (total != null && capacity != null && capacity > 0)
+        ? (total / capacity).clamp(0.0, 1.0)
+        : 0.0;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -178,7 +195,7 @@ class _CompositionCard extends StatelessWidget {
             total: total,
             capacity: capacity,
             remaining: remaining,
-            totalStatus: composition.totalStatus,
+            fill: fill,
           ),
           if (composition.explanation != null &&
               composition.explanation!.trim().isNotEmpty) ...[
@@ -225,26 +242,35 @@ class _UnitRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          TroopGlyph(troopId: unit.troopId, kind: troop?.kind, size: 26),
+          TroopGlyph(troopId: unit.troopId, kind: troop?.kind, size: 28),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               name,
               style: context.typography.cardSubtitle.copyWith(
                 color: context.palette.textPrimary,
+                fontWeight: FontWeight.w500,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            '×${unit.quantity}',
-            style: context.typography.statStrong,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: context.palette.card,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: context.palette.border),
+            ),
+            child: Text(
+              '×${unit.quantity}',
+              style: context.typography.statStrong,
+            ),
           ),
           const SizedBox(width: 10),
           SizedBox(
-            width: 54,
+            width: 48,
             child: Text(
               housing == null ? '—' : '$housing sp.',
               textAlign: TextAlign.right,
@@ -262,13 +288,13 @@ class _TotalRow extends StatelessWidget {
     required this.total,
     required this.capacity,
     required this.remaining,
-    required this.totalStatus,
+    required this.fill,
   });
 
   final int? total;
   final int? capacity;
   final int? remaining;
-  final String totalStatus;
+  final double fill;
 
   @override
   Widget build(BuildContext context) {
@@ -276,26 +302,49 @@ class _TotalRow extends StatelessWidget {
         ? 'Housing total unavailable'
         : '$total of $capacity housing spaces used';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: context.palette.goldWash10,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(9),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Expanded(
-            child: Text(text, style: context.typography.statLabel),
+          Row(
+            children: [
+              Expanded(
+                child: Text(text, style: context.typography.statLabel),
+              ),
+              if (remaining != null)
+                Text(
+                  remaining == 0
+                      ? 'Capacity filled'
+                      : '$remaining sp. remaining',
+                  style: context.typography.statLabel.copyWith(
+                    color: context.palette.gold,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
           ),
-          if (remaining != null)
-            Text(
-              remaining == 0
-                  ? 'Capacity filled'
-                  : '$remaining sp. remaining',
-              style: context.typography.statLabel.copyWith(
-                color: context.palette.gold,
-                fontWeight: FontWeight.w700,
+          if (total != null && capacity != null && capacity! > 0) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: fill),
+                duration: FortiqMotion.of(context, FortiqMotion.emphasized),
+                curve: FortiqMotion.easeOut,
+                builder: (context, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 6,
+                  color: remaining == 0
+                      ? context.palette.success
+                      : context.palette.gold,
+                  backgroundColor: context.palette.card,
+                ),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -322,7 +371,7 @@ class _VerificationTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: context.palette.goldWash12,
+        color: colour.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
