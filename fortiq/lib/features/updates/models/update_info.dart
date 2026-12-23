@@ -98,6 +98,33 @@ Uri validateUpdateUrl(String rawUrl) {
   return uri;
 }
 
+/// One verified downloadable APK asset attached to a GitHub release.
+class ApkAssetOption {
+  const ApkAssetOption({
+    required this.name,
+    required this.size,
+    required this.url,
+    required this.checksumUrl,
+    required this.sha256,
+    this.abi,
+    required this.label,
+    required this.subtitle,
+    this.isDebug = false,
+    this.isRecommended = false,
+  });
+
+  final String name;
+  final int size;
+  final String url;
+  final String checksumUrl;
+  final String sha256;
+  final String? abi;
+  final String label;
+  final String subtitle;
+  final bool isDebug;
+  final bool isRecommended;
+}
+
 /// Immutable metadata for one stable public GitHub release.
 class UpdateInfo {
   const UpdateInfo({
@@ -112,9 +139,14 @@ class UpdateInfo {
     required this.checksumUrl,
     required this.apkSha256,
     required this.releaseUrl,
+    this.apkOptions = const [],
+    this.detectedAbi,
   });
 
-  factory UpdateInfo.fromJson(Map<String, dynamic> json) {
+  factory UpdateInfo.fromJson(
+    Map<String, dynamic> json, {
+    List<String> supportedAbis = const [],
+  }) {
     try {
       if (json['draft'] != false || json['prerelease'] != false) {
         throw const UpdateException(
@@ -148,9 +180,13 @@ class UpdateInfo {
           .whereType<Map>()
           .map((asset) => Map<String, dynamic>.from(asset))
           .toList(growable: false);
-      final apkName = _preferredApkName(assets);
-      final apk = _assetNamed(assets, apkName);
-      final checksum = _assetNamed(assets, '$apkName.sha256');
+      final releaseUrl = _requiredString(json, 'html_url');
+      validateUpdateUrl(releaseUrl);
+
+      final options = _parseApkOptions(assets, supportedAbis);
+      final preferredName = _preferredApkName(assets, supportedAbis);
+      final apk = _assetNamed(assets, preferredName);
+      final checksum = _assetNamed(assets, '$preferredName.sha256');
       final apkSize = apk['size'];
       if (apkSize is! int || apkSize <= 0) {
         throw const FormatException('APK byte count is missing or invalid');
@@ -158,10 +194,13 @@ class UpdateInfo {
 
       final apkUrl = _requiredString(apk, 'browser_download_url');
       final checksumUrl = _requiredString(checksum, 'browser_download_url');
-      final releaseUrl = _requiredString(json, 'html_url');
       validateUpdateUrl(apkUrl);
       validateUpdateUrl(checksumUrl);
-      validateUpdateUrl(releaseUrl);
+
+      final recommendedAbi = options
+          .where((o) => o.name == preferredName)
+          .map((o) => o.abi)
+          .firstOrNull;
 
       final rawName = json['name'];
       final rawNotes = json['body'];
@@ -180,12 +219,15 @@ class UpdateInfo {
             ? rawName
             : versionName,
         notes: rawNotes as String? ?? '',
-        apkName: apkName,
+        apkName: preferredName,
         apkSize: apkSize,
         apkUrl: apkUrl,
         checksumUrl: checksumUrl,
         apkSha256: _advertisedDigest(apk['digest']),
         releaseUrl: releaseUrl,
+        apkOptions: options,
+        detectedAbi: recommendedAbi ??
+            (supportedAbis.isNotEmpty ? supportedAbis.first : null),
       );
     } on UpdateException {
       rethrow;
@@ -213,7 +255,30 @@ class UpdateInfo {
   final String apkSha256;
   final String releaseUrl;
 
+  /// Verified APK builds published on the release, ordered with the
+  /// recommended build for this device first.
+  final List<ApkAssetOption> apkOptions;
+
+  /// Primary device ABI matched (when reported by Android).
+  final String? detectedAbi;
+
   AppVersion get semanticVersion => AppVersion.parse(versionName);
+
+  UpdateInfo copyWithSelectedAsset(ApkAssetOption option) => UpdateInfo(
+        versionName: versionName,
+        versionCode: versionCode,
+        publishedAt: publishedAt,
+        releaseName: releaseName,
+        notes: notes,
+        apkName: option.name,
+        apkSize: option.size,
+        apkUrl: option.url,
+        checksumUrl: option.checksumUrl,
+        apkSha256: option.sha256,
+        releaseUrl: releaseUrl,
+        apkOptions: apkOptions,
+        detectedAbi: detectedAbi,
+      );
 }
 
 class UpdateCheckResult {
@@ -230,15 +295,113 @@ class UpdateCheckResult {
   final bool isUpdateAvailable;
 }
 
-/// The release-signed APK is preferred: release builds are signed with the
-/// stable Fortiq release key, so one release can install over the previous
-/// one. An older release that published only the debug APK still parses, and
-/// a release APK without its mandatory checksum asset is never selected.
-String _preferredApkName(List<Map<String, dynamic>> assets) {
-  bool has(String name) => assets.any((asset) => asset['name'] == name);
+const _abiToApkName = <String, String>{
+  'arm64-v8a': 'app-arm64-v8a-release.apk',
+  'armeabi-v7a': 'app-armeabi-v7a-release.apk',
+};
+
+/// Chooses the best verified APK for the device's supported ABIs:
+/// 1. Exact ABI split release APK (smallest download, ~17-19 MB)
+/// 2. Universal ARM-only release APK (`app-release.apk`)
+/// 3. Legacy debug APK (`app-debug.apk`)
+String _preferredApkName(
+  List<Map<String, dynamic>> assets,
+  List<String> supportedAbis,
+) {
+  bool hasPair(String name) =>
+      assets.any((a) => a['name'] == name) &&
+      assets.any((a) => a['name'] == '$name.sha256');
+
+  for (final abi in supportedAbis) {
+    final splitName = _abiToApkName[abi];
+    if (splitName != null && hasPair(splitName)) return splitName;
+  }
   const release = 'app-release.apk';
-  if (has(release) && has('$release.sha256')) return release;
+  if (hasPair(release)) return release;
   return 'app-debug.apk';
+}
+
+List<ApkAssetOption> _parseApkOptions(
+  List<Map<String, dynamic>> assets,
+  List<String> supportedAbis,
+) {
+  final byName = <String, Map<String, dynamic>>{};
+  for (final asset in assets) {
+    final name = asset['name'];
+    if (name is String) byName[name] = asset;
+  }
+  final preferredName = _preferredApkName(assets, supportedAbis);
+  const candidateOrder = <String>[
+    'app-arm64-v8a-release.apk',
+    'app-armeabi-v7a-release.apk',
+    'app-release.apk',
+    'app-debug.apk',
+  ];
+  final parsed = <ApkAssetOption>[];
+  for (final name in candidateOrder) {
+    final apk = byName[name];
+    final checksum = byName['$name.sha256'];
+    if (apk == null || checksum == null) continue;
+    final size = apk['size'];
+    final url = apk['browser_download_url'];
+    final checksumUrl = checksum['browser_download_url'];
+    if (size is! int || size <= 0 || url is! String || checksumUrl is! String) {
+      continue;
+    }
+    try {
+      validateUpdateUrl(url);
+      validateUpdateUrl(checksumUrl);
+    } on UpdateException {
+      continue;
+    }
+    final meta = switch (name) {
+      'app-arm64-v8a-release.apk' => (
+          'arm64-v8a',
+          '64-bit ARM (arm64-v8a)',
+          'Smallest download for modern Android phones',
+          false,
+        ),
+      'app-armeabi-v7a-release.apk' => (
+          'armeabi-v7a',
+          '32-bit ARM (armeabi-v7a)',
+          'Smallest download for older 32-bit phones',
+          false,
+        ),
+      'app-release.apk' => (
+          null,
+          'Universal ARM release',
+          'Works on both 32-bit and 64-bit ARM phones',
+          false,
+        ),
+      _ => (
+          null,
+          'Debug build',
+          'Legacy unoptimized build (larger download)',
+          true,
+        ),
+    };
+    parsed.add(
+      ApkAssetOption(
+        name: name,
+        size: size,
+        url: url,
+        checksumUrl: checksumUrl,
+        sha256: _advertisedDigest(apk['digest']),
+        abi: meta.$1,
+        label: meta.$2,
+        subtitle: meta.$3,
+        isDebug: meta.$4,
+        isRecommended: name == preferredName,
+      ),
+    );
+  }
+  parsed.sort((a, b) {
+    if (a.isRecommended != b.isRecommended) {
+      return a.isRecommended ? -1 : 1;
+    }
+    return a.size.compareTo(b.size);
+  });
+  return List.unmodifiable(parsed);
 }
 
 Map<String, dynamic> _assetNamed(

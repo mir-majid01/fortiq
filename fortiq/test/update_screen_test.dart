@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fortiq/app/theme/app_theme.dart';
 import 'package:fortiq/features/updates/controllers/update_controller.dart';
@@ -138,6 +137,87 @@ void main() {
     expect(find.text('Open release page'), findsOneWidget);
   });
 
+  testWidgets(
+      'update page highlights recommended device build and collapses other builds',
+      (tester) async {
+    const multiAbiUpdate = UpdateInfo(
+      versionName: '1.2.4',
+      versionCode: 5,
+      publishedAt: null,
+      releaseName: 'Fortiq 1.2.4',
+      notes: 'Smaller split APKs',
+      apkName: 'app-arm64-v8a-release.apk',
+      apkSize: 19 * 1024 * 1024,
+      apkUrl:
+          'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-arm64-v8a-release.apk',
+      checksumUrl:
+          'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-arm64-v8a-release.apk.sha256',
+      apkSha256: 'abc123',
+      releaseUrl: 'https://github.com/mir-majid01/fortiq/releases/tag/v1.2.4',
+      detectedAbi: 'arm64-v8a',
+      apkOptions: [
+        ApkAssetOption(
+          name: 'app-arm64-v8a-release.apk',
+          size: 19 * 1024 * 1024,
+          url:
+              'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-arm64-v8a-release.apk',
+          checksumUrl:
+              'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-arm64-v8a-release.apk.sha256',
+          sha256: 'abc123',
+          abi: 'arm64-v8a',
+          label: '64-bit ARM (arm64-v8a)',
+          subtitle: 'Smallest download for modern Android phones',
+          isRecommended: true,
+        ),
+        ApkAssetOption(
+          name: 'app-armeabi-v7a-release.apk',
+          size: 17 * 1024 * 1024,
+          url:
+              'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-armeabi-v7a-release.apk',
+          checksumUrl:
+              'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-armeabi-v7a-release.apk.sha256',
+          sha256: 'def456',
+          abi: 'armeabi-v7a',
+          label: '32-bit ARM (armeabi-v7a)',
+          subtitle: 'Smallest download for older 32-bit phones',
+        ),
+        ApkAssetOption(
+          name: 'app-release.apk',
+          size: 35 * 1024 * 1024,
+          url:
+              'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-release.apk',
+          checksumUrl:
+              'https://github.com/mir-majid01/fortiq/releases/download/v1.2.4/app-release.apk.sha256',
+          sha256: '7890ab',
+          label: 'Universal ARM release',
+          subtitle: 'Works on both 32-bit and 64-bit ARM phones',
+        ),
+      ],
+    );
+
+    final controller = _controller(
+      _FakeUpdateService(available: true, update: multiAbiUpdate),
+    );
+    await controller.initialize();
+    await _pumpScreen(tester, controller);
+
+    expect(find.text('Recommended for your device'), findsOneWidget);
+    expect(find.text('64-bit ARM (arm64-v8a)'), findsOneWidget);
+    expect(find.text('abc123'), findsOneWidget);
+    expect(find.text('Other builds (2)'), findsOneWidget);
+    expect(find.text('32-bit ARM (armeabi-v7a)'), findsNothing);
+
+    await tester.tap(find.text('Other builds (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('32-bit ARM (armeabi-v7a)'), findsOneWidget);
+    expect(find.text('Universal ARM release'), findsOneWidget);
+
+    await tester.tap(find.text('32-bit ARM (armeabi-v7a)'));
+    await tester.pumpAndSettle();
+    expect(controller.latestUpdate?.apkName, 'app-armeabi-v7a-release.apk');
+    expect(find.text('Selected build'), findsOneWidget);
+  });
+
   test('Android manifest declares network and package installer permissions',
       () {
     final manifest =
@@ -194,16 +274,21 @@ Future<void> _pumpScreen(
 }
 
 class _FakeUpdateService extends UpdateService {
-  _FakeUpdateService({required this.available, this.error});
+  _FakeUpdateService({
+    required this.available,
+    this.error,
+    this.update = _update,
+  });
 
   final bool available;
   final UpdateException? error;
+  final UpdateInfo update;
 
   @override
   Future<UpdateCheckResult> checkLatest({PackageInfo? installed}) async {
     if (error != null) throw error!;
     return UpdateCheckResult(
-      latest: _update,
+      latest: update,
       installedVersion: _installed.version,
       installedBuild: int.parse(_installed.buildNumber),
       isUpdateAvailable: available,

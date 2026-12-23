@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui' show SemanticsFlag;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ import 'package:fortiq/app/theme/app_theme.dart';
 import 'package:fortiq/core/widgets/base_preview_image.dart';
 import 'package:fortiq/core/widgets/buttons.dart';
 import 'package:fortiq/core/widgets/state_scope.dart';
+import 'package:fortiq/data/clan_castle/clan_castle_dataset.dart';
+import 'package:fortiq/data/intelligence/intelligence_repository.dart';
 import 'package:fortiq/data/models/base_layout.dart';
 import 'package:fortiq/data/sources/sample_base_source.dart';
 import 'package:fortiq/features/base_detail/base_detail_screen.dart';
@@ -281,4 +284,111 @@ void main() {
     expect(viewer.transformationController!.value, Matrix4.identity());
     semantics.dispose();
   });
+
+  testWidgets(
+      'BaseDetailScreen hides Base Intelligence and Defending CC when unavailable',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final bundle = _DiskAssetBundle();
+    final state = AppState(
+      repository: SampleBaseRepository(),
+      intelligenceRepository: IntelligenceRepository(assetBundle: bundle),
+      clanCastleLoader: ClanCastleDatasetLoader(assetBundle: bundle),
+    );
+    addTearDown(state.dispose);
+    await state.load();
+    await tester.pumpAndSettle();
+    expect(state.clanCastleDataset, isNotNull);
+
+    const th18WithoutInfo = BaseLayout(
+      id: 'no-intel-no-cc-th18',
+      name: 'Plain TH18 Layout',
+      village: Village.home,
+      hallLevel: 18,
+      categories: ['War'],
+      layoutStyle: '',
+      previewSeed: 5,
+      creator: Creator(name: ''),
+      isSample: false,
+      gameLink:
+          'https://link.clashofclans.com/en?action=OpenLayout&id=TH18%3AHV%3AAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAA',
+    );
+
+    await tester.pumpWidget(
+      StateScope(
+        state: state,
+        child: MaterialApp(
+          theme: buildFortiqTheme(),
+          home: const BaseDetailScreen(base: th18WithoutInfo),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('base-intelligence-section')), findsNothing);
+    expect(find.byKey(const Key('clan-castle-section')), findsNothing);
+  });
+
+  testWidgets(
+      'BaseDetailScreen shows Defending CC when the Town Hall has published compositions',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final bundle = _DiskAssetBundle();
+    final state = AppState(
+      repository: SampleBaseRepository(),
+      intelligenceRepository: IntelligenceRepository(assetBundle: bundle),
+      clanCastleLoader: ClanCastleDatasetLoader(assetBundle: bundle),
+    );
+    addTearDown(state.dispose);
+    await state.load();
+    await tester.pumpAndSettle();
+    expect(state.clanCastleDataset, isNotNull);
+
+    const th17Base = BaseLayout(
+      id: 'has-cc-th17',
+      name: 'TH17 War Layout',
+      village: Village.home,
+      hallLevel: 17,
+      categories: ['War'],
+      layoutStyle: '',
+      previewSeed: 7,
+      creator: Creator(name: ''),
+      isSample: false,
+      gameLink:
+          'https://link.clashofclans.com/en?action=OpenLayout&id=TH17%3AHV%3AAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAA',
+    );
+
+    await tester.pumpWidget(
+      StateScope(
+        state: state,
+        child: MaterialApp(
+          theme: buildFortiqTheme(),
+          home: const BaseDetailScreen(base: th17Base),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('base-intelligence-section')), findsNothing);
+    expect(find.byKey(const Key('clan-castle-section')), findsOneWidget);
+  });
+}
+
+class _DiskAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    final bytes = File(key).readAsBytesSync();
+    return ByteData.sublistView(bytes);
+  }
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async {
+    return File(key).readAsStringSync();
+  }
 }

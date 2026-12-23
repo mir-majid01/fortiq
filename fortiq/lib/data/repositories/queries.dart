@@ -60,9 +60,30 @@ List<BaseLayout> queryBases(
   return limit > 0 ? merged.take(limit).toList() : merged;
 }
 
+final RegExp _noveltiesPattern = RegExp(
+  r'\b(fwa|farm war alliance|rising dawn|free win|troll|art base|letter|spelling|meme|joke|funny|emoji|heart shape)\b',
+  caseSensitive: false,
+);
+
+const Set<String> _freshTopSources = {
+  'cocbases',
+  'clashofclanslayouts',
+  'clashofclans-layouts',
+  'basemelon',
+};
+
+bool _isNoveltyBase(BaseLayout b) {
+  if (b.categories.length == 1 && b.categories.first == 'Fun') return true;
+  final text = '${b.name} ${b.description ?? ''} ${b.sourceTags.join(' ')}';
+  return _noveltiesPattern.hasMatch(text);
+}
+
 int _richnessScore(BaseLayout b, Set<String> reviewedIds) {
   var score = 0;
-  if (reviewedIds.contains(b.id)) score += 100;
+  final isNovelty = _isNoveltyBase(b);
+  if (isNovelty) score -= 200;
+  if (_freshTopSources.contains(b.sourceId) && !isNovelty) score += 80;
+  if (reviewedIds.contains(b.id) && !isNovelty) score += 60;
   if (b.verified) score += 20;
   if (b.layoutStyle.isNotEmpty) score += 8;
   score += b.categories.length * 4;
@@ -92,9 +113,11 @@ Comparator<BaseLayout> _comparator(BaseSort sort, Set<String> reviewedIds) {
         final rich = _richnessScore(b, reviewedIds)
             .compareTo(_richnessScore(a, reviewedIds));
         if (rich != 0) return rich;
+        final dateCmp = _compareNewest(a, b);
+        if (dateCmp != 0) return dateCmp;
         final h = (b.hallLevel ?? -1).compareTo(a.hallLevel ?? -1);
         if (h != 0) return h;
-        return _compareNewest(a, b);
+        return a.name.compareTo(b.name);
       };
     case BaseSort.mostCopied:
       return (a, b) {

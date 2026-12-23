@@ -85,6 +85,43 @@ class UpdateController extends ChangeNotifier {
   int? get installedBuild => _installedBuild;
   bool get hasUpdate => _checkResult?.isUpdateAvailable ?? false;
   bool get supportsApk => _isAndroid();
+  ApkAssetOption? get selectedAsset {
+    final latest = _checkResult?.latest;
+    if (latest == null || latest.apkOptions.isEmpty) return null;
+    for (final option in latest.apkOptions) {
+      if (option.name == latest.apkName) return option;
+    }
+    return latest.apkOptions.first;
+  }
+
+  /// Switches the APK build to download (e.g. if a user manually expands
+  /// "Other builds"). Clears cached downloads only if the chosen asset differs.
+  void selectAsset(ApkAssetOption option) {
+    final result = _checkResult;
+    if (_disposed || result == null || isBusy) return;
+    if (result.latest.apkName == option.name &&
+        result.latest.apkUrl == option.url) {
+      return;
+    }
+    final nextInfo = result.latest.copyWithSelectedAsset(option);
+    _checkResult = UpdateCheckResult(
+      latest: nextInfo,
+      installedVersion: result.installedVersion,
+      installedBuild: result.installedBuild,
+      isUpdateAvailable: result.isUpdateAvailable,
+    );
+    if (_downloaded != null && !_sameRelease(_downloadedFor, nextInfo)) {
+      _downloaded = null;
+      _downloadedFor = null;
+      _progress = null;
+      if (result.isUpdateAvailable) {
+        _setStatus(UpdateStatus.available);
+        return;
+      }
+    }
+    notifyListeners();
+  }
+
   bool get isBusy =>
       _status == UpdateStatus.checking ||
       _status == UpdateStatus.downloading ||

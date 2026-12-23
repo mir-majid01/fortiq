@@ -143,19 +143,85 @@ void main() {
       expect(hallSorted.map((x) => x.id), ['t-2', 't-1']);
     });
 
-    test('packaged catalogue includes updated 5,599 real records', () async {
+    test('queryBases ranks fresh top-site bases above reviewed and FWA novelty bases',
+        () {
+      const fwa = BaseLayout(
+        id: 'fwa-1',
+        name: 'FWA Rising Dawn TH17',
+        village: Village.home,
+        hallLevel: 17,
+        categories: ['War'],
+        layoutStyle: '',
+        previewSeed: 1,
+        creator: Creator(name: ''),
+        isSample: false,
+        gameLink: _homeLink,
+        sourceId: 'clash-bases',
+      );
+      const legacyReviewed = BaseLayout(
+        id: 'leg-1',
+        name: 'May Showcase War',
+        village: Village.home,
+        hallLevel: 17,
+        categories: ['War'],
+        layoutStyle: '',
+        previewSeed: 2,
+        creator: Creator(name: ''),
+        isSample: false,
+        gameLink: _homeLink,
+        sourceId: 'clash-bases',
+      );
+      final freshTop = BaseLayout(
+        id: 'cb-1',
+        name: 'TH17 Anti-3 War Base',
+        village: Village.home,
+        hallLevel: 17,
+        categories: const ['War'],
+        layoutStyle: '',
+        previewSeed: 3,
+        creator: const Creator(name: ''),
+        isSample: false,
+        gameLink: _homeLink,
+        sourceId: 'cocbases',
+        addedAt: DateTime.utc(2026, 12, 20),
+      );
+      final letterWall = BaseLayout(
+        id: 'fun-1',
+        name: 'TH17 Letter S Art Base',
+        village: Village.home,
+        hallLevel: 17,
+        categories: const ['Fun'],
+        layoutStyle: '',
+        previewSeed: 4,
+        creator: const Creator(name: ''),
+        isSample: false,
+        gameLink: _homeLink,
+        sourceId: 'cocbases',
+        addedAt: DateTime.utc(2026, 12, 21),
+      );
+
+      final ranked = queryBases(
+        [fwa, letterWall, legacyReviewed, freshTop],
+        filters: ExploreFilters(village: Village.home),
+        reviewedIds: const {'fwa-1', 'leg-1'},
+      );
+      expect(ranked.map((b) => b.id).toList(),
+          ['cb-1', 'leg-1', 'fun-1', 'fwa-1']);
+    });
+
+    test('packaged catalogue includes updated 6,213 real records', () async {
       final repo = ClashBasesCatalogRepository();
       final bases = await repo.loadAll();
-      expect(bases.length, 5599);
+      expect(bases.length, 6213);
       expect(
         bases.where((b) => b.village == Village.home && b.hallLevel == 19).length,
-        263,
+        262,
       );
       expect(bases.where((b) => b.village == Village.builder).length, 171);
       expect(bases.where((b) => b.categories.contains('Progress')).length,
           greaterThanOrEqualTo(400));
       expect(bases.where((b) => b.categories.contains('Fun')).length,
-          greaterThanOrEqualTo(120));
+          greaterThanOrEqualTo(115));
     });
   });
 

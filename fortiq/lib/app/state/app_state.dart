@@ -784,9 +784,29 @@ class AppState extends ChangeNotifier {
   bool get _useCuratedHomePicks =>
       baseById(repository.featuredId)?.isSample ?? false;
 
+  static final RegExp _noveltyPattern = RegExp(
+    r'\b(fwa|farm war alliance|rising dawn|free win|troll|art base|letter|spelling|meme|joke|funny|emoji|heart shape)\b',
+    caseSensitive: false,
+  );
+  static const Set<String> _freshTopSources = {
+    'cocbases',
+    'clashofclanslayouts',
+    'clashofclans-layouts',
+    'basemelon',
+  };
+
+  bool _isNoveltyBase(BaseLayout b) {
+    if (b.categories.length == 1 && b.categories.first == 'Fun') return true;
+    final text = '${b.name} ${b.description ?? ''} ${b.sourceTags.join(' ')}';
+    return _noveltyPattern.hasMatch(text);
+  }
+
   int _homeQualityScore(BaseLayout b) {
     var score = 0;
-    if (reviewedIds.contains(b.id)) score += 100;
+    final novelty = _isNoveltyBase(b);
+    if (novelty) score -= 200;
+    if (_freshTopSources.contains(b.sourceId) && !novelty) score += 80;
+    if (reviewedIds.contains(b.id) && !novelty) score += 60;
     if (b.layoutStyle.isNotEmpty) score += 12;
     score += b.categories.length * 6;
     score += b.displayTags.length.clamp(0, 4) * 3;
@@ -821,6 +841,12 @@ class AppState extends ChangeNotifier {
         (base) => base.village == Village.home && base.hallLevel == _hallLevel,
       ),
     ]..sort((a, b) {
+        final na = _isNoveltyBase(a) ? 1 : 0;
+        final nb = _isNoveltyBase(b) ? 1 : 0;
+        if (na != nb) return na.compareTo(nb);
+        final sa = _freshTopSources.contains(a.sourceId) ? 0 : 1;
+        final sb = _freshTopSources.contains(b.sourceId) ? 0 : 1;
+        if (sa != sb) return sa.compareTo(sb);
         final at = a.updatedAt ?? a.addedAt;
         final bt = b.updatedAt ?? b.addedAt;
         if (at == null && bt == null) return a.id.compareTo(b.id);

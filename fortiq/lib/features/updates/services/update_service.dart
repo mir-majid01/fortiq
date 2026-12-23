@@ -3,20 +3,26 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:fortiq/features/updates/models/update_info.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Fetches and validates the latest stable public Fortiq release.
 class UpdateService {
-  UpdateService({Dio? dio, PackageInfo? packageInfo})
-      : _dio = dio ?? Dio(),
-        _packageInfo = packageInfo {
+  UpdateService({
+    Dio? dio,
+    PackageInfo? packageInfo,
+    Future<List<String>> Function()? getSupportedAbis,
+  })  : _dio = dio ?? Dio(),
+        _packageInfo = packageInfo,
+        _getSupportedAbis = getSupportedAbis ?? _readDeviceAbis {
     final adapter = _dio.httpClientAdapter;
     if (adapter is! TrustedRedirectAdapter) {
       _dio.httpClientAdapter = TrustedRedirectAdapter(adapter);
     }
   }
 
+  static const _deviceChannel = MethodChannel('fortiq/device_info');
   static const latestReleaseUrl =
       'https://api.github.com/repos/mir-majid01/fortiq/releases/latest';
   static const requestHeaders = <String, String>{
@@ -26,6 +32,17 @@ class UpdateService {
 
   final Dio _dio;
   final PackageInfo? _packageInfo;
+  final Future<List<String>> Function() _getSupportedAbis;
+
+  static Future<List<String>> _readDeviceAbis() async {
+    try {
+      final result =
+          await _deviceChannel.invokeListMethod<String>('supportedAbis');
+      return result ?? const [];
+    } catch (_) {
+      return const [];
+    }
+  }
 
   Future<UpdateCheckResult> checkLatest({PackageInfo? installed}) async {
     final package =
@@ -44,6 +61,7 @@ class UpdateService {
     }
 
     try {
+      final abis = await _getSupportedAbis();
       final response = await _dio.get<dynamic>(
         latestReleaseUrl,
         options: Options(
@@ -54,7 +72,10 @@ class UpdateService {
           sendTimeout: const Duration(seconds: 15),
         ),
       );
-      final latest = UpdateInfo.fromJson(_responseMap(response.data));
+      final latest = UpdateInfo.fromJson(
+        _responseMap(response.data),
+        supportedAbis: abis,
+      );
       final versionOrder = latest.semanticVersion.compareTo(installedVersion);
       final buildOrder = latest.versionCode == null || installedBuild == null
           ? 0

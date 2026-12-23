@@ -38,6 +38,24 @@ Latest device-test build (TH19 + real Builder Base + fast previews):
 <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.3-test7>.
 Previous build: <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.2-test6>.
 
+### Maintenance update — 2026-12-23 (round 2: 6,213 bases, top-site prioritization, header/splash polish, empty-section hiding, device-matched updater)
+
+- **Top-site catalogue expansion (`5,599 → 6,213` validated bases, +614 net-new playable layouts)**:
+  - Expanded latest playable layouts (skipping FWA, letter-wall, meme, and troll art; removed leftover `cclc-th19-troll_3`) using `tool/fetch_latest_top_sites.py` and `tool/fetch_org_and_com.py`, preserving real sitemap `<lastmod>` dates (`2026-12`).
+  - Final counts across **5 credited sources**: `clash-bases` (5,162), `clashofclanslayouts` (454, +340 new TH18/TH17/TH16), `cocbases` (379, +275 new TH18/TH17/TH16), `basemelon` (211), and `clashofclans-layouts` (7). That is **840 layouts from the three newest top sites** (**1,051 combined with `basemelon`**).
+  - Village breakdown: **6,042 Home Village** (TH4–TH19, incl. **262 TH19**, **803 TH18**, **700 TH17**, **419 TH16**), **171 Builder Base** (BH4–BH10), **6,207 distinct lighter thumbnails**. All `verify_apk.py` checks pass (`(6213, 5)`, `56`, `(22, 49, 6)`), and **24/24** sampled live image/thumbnail HEAD checks returned HTTP 200.
+- **Playable top-site prioritization & FWA/letter-wall demotion**:
+  - Updated `lib/data/repositories/queries.dart` and `lib/app/state/app_state.dart` to demote novelty/FWA/wall-art layouts (`-200`) and prioritize non-novelty fresh top-site layouts (`+80`) ahead of older reviewed entries (`+60`), breaking ties by newest date and hall level. Top 12 Explore `Top rated` results are now all `2026-12-22` playable TH18 Legend/CWL/War layouts.
+- **Header & Splash polish**:
+  - Shifted Home header Settings & Update buttons further right (`EdgeInsets.fromLTRB(20, 0, 10, 0)`, visual right edge at `12px` while keeping `44×44` tap targets).
+  - Replaced the Splash screen's thin loading line with `_DetailedLoadingBar` (`196×8` bordered track, tactical tick marks, multi-stop gold sweep + sheen when motion is enabled, phase text, and tabular percentage).
+- **Hide empty Base Intelligence & Defending CC panels**:
+  - Wrapped `BaseIntelligenceSection` and `ClanCastleSection` in `BaseDetailScreen` so either panel (and its spacing) is omitted when no curated/creator strategy or published Town Hall CC composition exists (e.g., TH18 and Builder Base no longer show empty CC accordions).
+- **Device ABI-matched in-app updater**:
+  - Added `MethodChannel("fortiq/device_info")` (`supportedAbis` → `Build.SUPPORTED_ABIS`) in `MainActivity.kt`.
+  - Updated `UpdateInfo`, `UpdateService`, `UpdateController`, and `UpdateScreen` to parse all verified APK+`.sha256` pairs, highlight the single **Recommended for your device** build (`arm64-v8a` / `armeabi-v7a` split → universal ARM → debug), hide extras behind a collapsible **`Other builds (N)`** section, guard short SHA-256 truncation, and wrap headers cleanly at 320px / 2× text scale.
+- **Verification**: `flutter analyze --no-fatal-infos` exits 0 (**0 errors, 0 warnings, 118 infos**). **323 non-golden tests** pass (including new ABI selection, `UpdateScreen`, empty-panel `BaseDetailScreen`, novelty-ranking, and `6,213`-base catalogue tests; `test/goldens_test.dart` remains a Windows baseline gate).
+
 ### Maintenance update — 2026-12-23 (nav/header fixes, lightweight release APKs, top-site catalogue expansion)
 
 - **UI glitch fixes**:

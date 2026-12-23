@@ -42,7 +42,7 @@ class UpdateScreen extends StatelessWidget {
               _StatusCard(controller: controller),
               if (controller.latestUpdate case final update?) ...[
                 const SizedBox(height: 16),
-                _ReleaseCard(update: update),
+                _ReleaseCard(update: update, controller: controller),
                 const SizedBox(height: 16),
                 Card(
                   color: context.palette.card,
@@ -227,38 +227,234 @@ class _StatusCard extends StatelessWidget {
       };
 }
 
-class _ReleaseCard extends StatelessWidget {
-  const _ReleaseCard({required this.update});
+class _ReleaseCard extends StatefulWidget {
+  const _ReleaseCard({required this.update, required this.controller});
 
   final UpdateInfo update;
+  final UpdateController controller;
+
+  @override
+  State<_ReleaseCard> createState() => _ReleaseCardState();
+}
+
+class _ReleaseCardState extends State<_ReleaseCard> {
+  bool _showOtherBuilds = false;
 
   @override
   Widget build(BuildContext context) {
+    final update = widget.update;
+    final palette = context.palette;
+    final selected = widget.controller.selectedAsset;
+    final otherOptions = update.apkOptions
+        .where((option) => option.name != update.apkName)
+        .toList(growable: false);
+    final isMatchedForDevice = selected != null && selected.isRecommended;
+    final deviceLabel = selected?.label ?? update.apkName;
+
     return Card(
-      color: context.palette.surface,
+      color: palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: context.palette.border),
+        side: BorderSide(color: palette.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Latest release', style: context.typography.statLabel),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 2,
+                children: [
+                  Text('Latest release', style: context.typography.statLabel),
+                  Text(
+                    _date(update.publishedAt),
+                    style: context.typography.cardTime,
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 4),
             Text('Fortiq ${update.versionName}',
                 style: context.typography.cardTitle),
-            const SizedBox(height: 8),
-            _Detail(label: 'Published', value: _date(update.publishedAt)),
-            _Detail(label: 'APK size', value: _bytes(update.apkSize)),
-            _Detail(label: 'Asset', value: update.apkName),
+            const SizedBox(height: 12),
+            // Highlighted single build card tailored to this device.
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: palette.goldWash10,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: palette.gold.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: palette.goldWash12,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Center(
+                      child: FortiqIcon(
+                        FortiqIcons.check,
+                        size: 16,
+                        color: palette.gold,
+                        strokeWidth: 2.2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 2,
+                            children: [
+                              Text(
+                                isMatchedForDevice
+                                    ? 'Recommended for your device'
+                                    : 'Selected build',
+                                style: context.typography.countBadge.copyWith(
+                                  fontSize: 10.5,
+                                  color: palette.gold,
+                                ),
+                              ),
+                              Text(
+                                _bytes(update.apkSize),
+                                style: context.typography.cardTitle.copyWith(
+                                  fontSize: 13,
+                                  color: palette.gold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          deviceLabel,
+                          style: context.typography.cardTitle.copyWith(
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        if (selected != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            selected.subtitle,
+                            style: context.typography.cardTime,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            _Detail(label: 'File', value: update.apkName),
             _Detail(
               label: 'SHA-256',
               value: update.apkSha256.isEmpty
                   ? 'Required checksum asset will be fetched before install'
-                  : update.apkSha256,
+                  : update.apkSha256.length > 12
+                      ? '${update.apkSha256.substring(0, 12)}…'
+                      : update.apkSha256,
             ),
+            if (otherOptions.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () =>
+                    setState(() => _showOtherBuilds = !_showOtherBuilds),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Other builds (${otherOptions.length})',
+                          style: context.typography.statLabel.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        _showOtherBuilds
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        size: 16,
+                        color: palette.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_showOtherBuilds)
+                for (final option in otherOptions)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: widget.controller.isBusy
+                          ? null
+                          : () => widget.controller.selectAsset(option),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.card,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: palette.border),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    option.label,
+                                    style:
+                                        context.typography.cardSubtitle.copyWith(
+                                      color: palette.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    option.subtitle,
+                                    style: context.typography.cardTime,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              _bytes(option.size),
+                              style: context.typography.statLabel,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+            ],
           ],
         ),
       ),

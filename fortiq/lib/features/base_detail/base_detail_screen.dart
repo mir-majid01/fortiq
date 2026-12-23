@@ -16,6 +16,7 @@ import '../../core/widgets/creator_avatar.dart';
 import '../../core/widgets/fortiq_motion.dart';
 import '../../core/widgets/game_actions.dart';
 import '../../core/widgets/state_scope.dart';
+import '../../data/models/base_intelligence.dart';
 import '../../data/models/base_layout.dart';
 import '../base_preview/layout_preview.dart';
 import '../compare/compare_bases_screen.dart';
@@ -665,14 +666,41 @@ class _BaseDetailScreenState extends State<BaseDetailScreen> {
                             ],
                           ),
                         ],
-                        const SizedBox(height: 16),
-                        BaseIntelligenceSection(
-                          intelligence: state.intelligenceFor(base),
-                        ),
-                        const SizedBox(height: 10),
-                        ClanCastleSection(
-                          base: base,
-                          dataset: state.clanCastleDataset,
+                        Builder(
+                          builder: (context) {
+                            final intelligence = state.intelligenceFor(base);
+                            final showIntel =
+                                intelligence.hasCuratedIntelligence ||
+                                    intelligence.defensiveStrategy.provenance ==
+                                        IntelligenceProvenance.creatorSupplied;
+                            final th = base.hallLevel;
+                            final ccData = state.clanCastleDataset;
+                            final hasCcInfo = base.village == Village.home &&
+                                th != null &&
+                                ccData != null &&
+                                ccData.compositionsFor(th).isNotEmpty;
+                            if (!showIntel && !hasCcInfo) {
+                              return const SizedBox.shrink();
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (showIntel) ...[
+                                  const SizedBox(height: 16),
+                                  BaseIntelligenceSection(
+                                    intelligence: intelligence,
+                                  ),
+                                ],
+                                if (hasCcInfo) ...[
+                                  SizedBox(height: showIntel ? 10 : 16),
+                                  ClanCastleSection(
+                                    base: base,
+                                    dataset: ccData,
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
                         ),
                         if (related.isNotEmpty) ...[
                           const SizedBox(height: 24),

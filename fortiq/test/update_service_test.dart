@@ -496,6 +496,85 @@ void main() {
       );
       expect(adapter.requests, hasLength(1));
     });
+
+    test('selects the matching split APK for supported device ABIs', () {
+      List<Map<String, dynamic>> splitAssets() => [
+            {
+              'name': 'app-arm64-v8a-release.apk',
+              'size': 19,
+              'browser_download_url':
+                  'https://github.com/mir-majid01/fortiq/releases/download/v1.2.3/app-arm64-v8a-release.apk',
+              'digest': 'sha256:$_abcDigest',
+            },
+            {
+              'name': 'app-arm64-v8a-release.apk.sha256',
+              'size': 90,
+              'browser_download_url':
+                  'https://github.com/mir-majid01/fortiq/releases/download/v1.2.3/app-arm64-v8a-release.apk.sha256',
+            },
+            {
+              'name': 'app-armeabi-v7a-release.apk',
+              'size': 17,
+              'browser_download_url':
+                  'https://github.com/mir-majid01/fortiq/releases/download/v1.2.3/app-armeabi-v7a-release.apk',
+              'digest': 'sha256:$_defDigest',
+            },
+            {
+              'name': 'app-armeabi-v7a-release.apk.sha256',
+              'size': 92,
+              'browser_download_url':
+                  'https://github.com/mir-majid01/fortiq/releases/download/v1.2.3/app-armeabi-v7a-release.apk.sha256',
+            },
+            ...releaseAssets(),
+          ];
+
+      final json = releaseJson(includeApk: false, includeChecksum: false);
+      json['assets'] = splitAssets();
+
+      final arm64 = UpdateInfo.fromJson(
+        json,
+        supportedAbis: const ['arm64-v8a', 'armeabi-v7a'],
+      );
+      expect(arm64.apkName, 'app-arm64-v8a-release.apk');
+      expect(arm64.detectedAbi, 'arm64-v8a');
+      expect(arm64.apkOptions.first.isRecommended, isTrue);
+      expect(arm64.apkOptions, hasLength(3));
+
+      final armv7 = UpdateInfo.fromJson(
+        json,
+        supportedAbis: const ['armeabi-v7a'],
+      );
+      expect(armv7.apkName, 'app-armeabi-v7a-release.apk');
+      expect(armv7.detectedAbi, 'armeabi-v7a');
+
+      final fallback = UpdateInfo.fromJson(
+        json,
+        supportedAbis: const ['x86_64'],
+      );
+      expect(fallback.apkName, 'app-release.apk');
+      expect(fallback.apkOptions.first.name, 'app-release.apk');
+    });
+
+    test('skips split APK options without a matching checksum file', () {
+      final json = releaseJson(includeApk: false, includeChecksum: false);
+      json['assets'] = [
+        {
+          'name': 'app-arm64-v8a-release.apk',
+          'size': 19,
+          'browser_download_url':
+              'https://github.com/mir-majid01/fortiq/releases/download/v1.2.3/app-arm64-v8a-release.apk',
+          'digest': 'sha256:$_abcDigest',
+        },
+        ...releaseAssets(),
+      ];
+
+      final info = UpdateInfo.fromJson(
+        json,
+        supportedAbis: const ['arm64-v8a'],
+      );
+      expect(info.apkName, 'app-release.apk');
+      expect(info.apkOptions.map((o) => o.name), ['app-release.apk']);
+    });
   });
 
   group('UpdateController scheduling and handoff', () {
