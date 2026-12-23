@@ -92,6 +92,8 @@ Comparator<BaseLayout> _comparator(BaseSort sort, Set<String> reviewedIds) {
         final rich = _richnessScore(b, reviewedIds)
             .compareTo(_richnessScore(a, reviewedIds));
         if (rich != 0) return rich;
+        final h = (b.hallLevel ?? -1).compareTo(a.hallLevel ?? -1);
+        if (h != 0) return h;
         return _compareNewest(a, b);
       };
     case BaseSort.mostCopied:
@@ -115,6 +117,8 @@ Comparator<BaseLayout> _comparator(BaseSort sort, Set<String> reviewedIds) {
         final rich = _richnessScore(b, reviewedIds)
             .compareTo(_richnessScore(a, reviewedIds));
         if (rich != 0) return rich;
+        final h = (b.hallLevel ?? -1).compareTo(a.hallLevel ?? -1);
+        if (h != 0) return h;
         return _compareNewest(a, b);
       };
     case BaseSort.hallHigh:

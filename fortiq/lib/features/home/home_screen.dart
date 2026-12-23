@@ -113,7 +113,7 @@ class _HomeHeader extends StatelessWidget {
         MediaQuery.sizeOf(context).width >= 350 &&
         MediaQuery.textScalerOf(context).scale(14) <= 16;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(20, 0, 18, 0),
       child: Row(
         children: [
           const FortiqEmblem(width: 23, height: 29),

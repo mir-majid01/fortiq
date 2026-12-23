@@ -193,6 +193,9 @@ class ExploreFilters {
           label: switch (src) {
             'clash-bases' => 'Clash Bases',
             'basemelon' => 'BaseMelon',
+            'cocbases' => 'CocBases',
+            'clashofclanslayouts' => 'CoC Layouts (.org)',
+            'clashofclans-layouts' => 'CoC Layouts (.com)',
             'user-import' => 'Imported',
             _ => src,
           },

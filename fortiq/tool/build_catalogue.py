@@ -265,13 +265,22 @@ def validate(records: list[dict], source_id: str) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
-    parser.add_argument("--extra", type=Path)
+    parser.add_argument(
+        "--extra",
+        action="append",
+        default=[],
+        help="Extra feed JSON path (defaults to basemelon) or source_id=path",
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
     records = validate(load_clash_bases(args.source), CLASH_BASES_SOURCE_ID)
-    if args.extra:
-        records += validate(load_basemelon(args.extra), BASEMELON_SOURCE_ID)
+    for spec in args.extra:
+        if "=" in spec:
+            source_id, raw_path = spec.split("=", 1)
+        else:
+            source_id, raw_path = BASEMELON_SOURCE_ID, spec
+        records += validate(load_basemelon(Path(raw_path)), source_id)
     if not records:
         fail("source contains no catalogue records")
 

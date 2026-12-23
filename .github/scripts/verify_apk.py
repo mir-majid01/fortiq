@@ -13,12 +13,12 @@ REQUIRED_ENTRIES = {
     "AndroidManifest.xml",
     "classes.dex",
     "resources.arsc",
-    "lib/arm64-v8a/libflutter.so",
     RIGHTS_ENTRY,
     CATALOGUE_ENTRY,
     INTELLIGENCE_ENTRY,
     CLAN_CASTLE_ENTRY,
 }
+LIB_FLUTTER_SUFFIX = "/libflutter.so"
 FORBIDDEN_SUFFIX = "clash_bases_catalog.json"
 # Hosts that publish one multi-megabyte original and no smaller rendition.
 # Their previews must be requested through the resize proxy, otherwise a grid
@@ -292,6 +292,8 @@ def main() -> None:
             missing = sorted(REQUIRED_ENTRIES - names)
             if missing:
                 fail(f"missing required entries: {', '.join(missing)}")
+            if not any(name.startswith("lib/") and name.endswith(LIB_FLUTTER_SUFFIX) for name in names):
+                fail("missing Flutter engine library (lib/<abi>/libflutter.so)")
             rights = load_json(archive, RIGHTS_ENTRY)
             catalogue = load_json(archive, CATALOGUE_ENTRY)
             intelligence = load_json(archive, INTELLIGENCE_ENTRY)

@@ -44,7 +44,6 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scaledLabel = MediaQuery.textScalerOf(context).scale(11);
     final palette = context.palette;
     final state = StateScope.maybeOf(context);
     final savedCount = state?.favoriteIds.length ?? 0;
@@ -83,8 +82,29 @@ class AppBottomNav extends StatelessWidget {
                 ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final scrollable = scaledLabel > 11 ||
-                        constraints.maxWidth < items.length * 60;
+                    final textScaler = MediaQuery.textScalerOf(context);
+                    final painter = TextPainter(
+                      textDirection: Directionality.of(context),
+                      textScaler: textScaler,
+                      maxLines: 1,
+                    );
+                    var widestLabel = 0.0;
+                    for (final item in items) {
+                      painter.text = TextSpan(
+                        text: item.$1,
+                        style: context.typography.navLabel.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      );
+                      painter.layout();
+                      widestLabel = math.max(widestLabel, painter.width);
+                    }
+                    painter.dispose();
+
+                    final slotWidth = constraints.maxWidth / items.length;
+                    final scrollable =
+                        constraints.maxWidth < items.length * 64 ||
+                            widestLabel + 12 > slotWidth;
                     final row = Row(
                       mainAxisAlignment: scrollable
                           ? MainAxisAlignment.start
@@ -118,8 +138,8 @@ class AppBottomNav extends StatelessWidget {
                       );
                     }
 
-                    final slotWidth = constraints.maxWidth / items.length;
-                    final indicatorWidth = math.min(slotWidth - 16, 92.0);
+                    final indicatorWidth =
+                        math.min(slotWidth - 10, 108.0).clamp(0.0, slotWidth);
                     final left = currentIndex * slotWidth +
                         (slotWidth - indicatorWidth) / 2;
 
@@ -130,15 +150,15 @@ class AppBottomNav extends StatelessWidget {
                           duration: duration,
                           curve: FortiqMotion.easeOut,
                           left: left,
-                          top: 8,
-                          bottom: 8,
+                          top: 7,
+                          bottom: 7,
                           width: indicatorWidth,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: palette.goldWash10,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: palette.gold.withValues(alpha: 0.16),
+                                color: palette.gold.withValues(alpha: 0.18),
                               ),
                             ),
                           ),

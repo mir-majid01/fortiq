@@ -108,22 +108,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       excludeSemantics: true,
                       button: true,
                       label: 'Import a base',
-                      child: FortiqPressable(
-                        pressedScale: 0.91,
-                        onTap: () => _openImport(context),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: context.palette.card,
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(color: context.palette.border),
-                          ),
-                          child: Center(
-                            child: FortiqIcon(
-                              FortiqIcons.plus,
-                              size: 17,
-                              color: context.palette.gold,
+                      child: ExpandedTapArea.toTarget(
+                        size: 38,
+                        child: FortiqPressable(
+                          pressedScale: 0.91,
+                          onTap: () => _openImport(context),
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: context.palette.card,
+                              borderRadius: BorderRadius.circular(11),
+                              border: Border.all(color: context.palette.border),
+                            ),
+                            child: Center(
+                              child: FortiqIcon(
+                                FortiqIcons.plus,
+                                size: 17,
+                                color: context.palette.gold,
+                              ),
                             ),
                           ),
                         ),
@@ -135,31 +138,39 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       container: true,
                       excludeSemantics: true,
                       button: true,
-                      label: isGrid ? 'Switch to list view' : 'Switch to grid view',
-                      child: FortiqPressable(
-                        pressedScale: 0.91,
-                        haptic: true,
-                        onTap: () => state.setExploreViewMode(
-                          isGrid ? ExploreViewMode.list : ExploreViewMode.grid,
-                        ),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: context.palette.card,
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(color: context.palette.border),
+                      label: isGrid
+                          ? 'Switch to list view'
+                          : 'Switch to grid view',
+                      child: ExpandedTapArea.toTarget(
+                        size: 38,
+                        child: FortiqPressable(
+                          pressedScale: 0.91,
+                          haptic: true,
+                          onTap: () => state.setExploreViewMode(
+                            isGrid
+                                ? ExploreViewMode.list
+                                : ExploreViewMode.grid,
                           ),
-                          child: Center(
-                            child: AnimatedSwitcher(
-                              duration: FortiqMotion.of(context, FortiqMotion.fast),
-                              child: FortiqIcon(
-                                isGrid
-                                    ? FortiqIcons.listView
-                                    : FortiqIcons.gridView,
-                                key: ValueKey<bool>(isGrid),
-                                size: 17,
-                                color: context.palette.textPrimary,
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: context.palette.card,
+                              borderRadius: BorderRadius.circular(11),
+                              border: Border.all(color: context.palette.border),
+                            ),
+                            child: Center(
+                              child: AnimatedSwitcher(
+                                duration:
+                                    FortiqMotion.of(context, FortiqMotion.fast),
+                                child: FortiqIcon(
+                                  isGrid
+                                      ? FortiqIcons.listView
+                                      : FortiqIcons.gridView,
+                                  key: ValueKey<bool>(isGrid),
+                                  size: 17,
+                                  color: context.palette.textPrimary,
+                                ),
                               ),
                             ),
                           ),

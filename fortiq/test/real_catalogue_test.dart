@@ -573,8 +573,8 @@ void main() {
       jsonDecode(raw) as Map<String, dynamic>,
     );
 
-    expect(manifest.sources, hasLength(2));
-    expect(manifest.clearedSources, hasLength(2));
+    expect(manifest.sources, hasLength(5));
+    expect(manifest.clearedSources, hasLength(5));
     for (final source in manifest.sources) {
       expect(source.contentRedistribution, CatalogueRightsStatus.cleared);
       expect(source.previewRedistribution, CatalogueRightsStatus.cleared);
@@ -588,6 +588,16 @@ void main() {
     expect(baseMelon, isNotNull);
     expect(baseMelon!.licenseNotice, contains('link.clashofclans.com'));
     expect(baseMelon.evidence, contains('project owner'));
+    for (final id in const [
+      'cocbases',
+      'clashofclanslayouts',
+      'clashofclans-layouts',
+    ]) {
+      final source = manifest.sourceById(id);
+      expect(source, isNotNull);
+      expect(source!.licenseNotice, contains('link.clashofclans.com'));
+      expect(source.evidence, contains('project owner'));
+    }
     expect(manifest.unofficialDisclosure, contains('not affiliated with'));
     expect(manifest.unofficialDisclosure, contains('endorsed by Supercell'));
   });

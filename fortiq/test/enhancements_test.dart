@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fortiq/app/state/app_state.dart';
 import 'package:fortiq/app/theme/app_theme.dart';
+import 'package:fortiq/core/widgets/app_bottom_nav.dart';
 import 'package:fortiq/core/widgets/fortiq_motion.dart';
 import 'package:fortiq/core/widgets/state_scope.dart';
 import 'package:fortiq/data/models/base_layout.dart';
@@ -142,19 +143,19 @@ void main() {
       expect(hallSorted.map((x) => x.id), ['t-2', 't-1']);
     });
 
-    test('packaged catalogue includes updated 5,373 real records', () async {
+    test('packaged catalogue includes updated 5,599 real records', () async {
       final repo = ClashBasesCatalogRepository();
       final bases = await repo.loadAll();
-      expect(bases.length, 5373);
+      expect(bases.length, 5599);
       expect(
         bases.where((b) => b.village == Village.home && b.hallLevel == 19).length,
-        60,
+        263,
       );
-      expect(bases.where((b) => b.village == Village.builder).length, 151);
+      expect(bases.where((b) => b.village == Village.builder).length, 171);
       expect(bases.where((b) => b.categories.contains('Progress')).length,
-          greaterThanOrEqualTo(380));
+          greaterThanOrEqualTo(400));
       expect(bases.where((b) => b.categories.contains('Fun')).length,
-          greaterThanOrEqualTo(119));
+          greaterThanOrEqualTo(120));
     });
   });
 
@@ -277,6 +278,52 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(FortiqShimmer), findsOneWidget);
+    });
+
+    testWidgets(
+        'AppBottomNav keeps full-width tabs and active pill at scaled text',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildFortiqTheme(),
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              textScaler: TextScaler.linear(1.25),
+            ),
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: AppBottomNav(currentIndex: 2, onTap: (_) {}),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Must NOT collapse into left-aligned SingleChildScrollView at 1.25x.
+      expect(
+        find.descendant(
+          of: find.byType(AppBottomNav),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBottomNav),
+          matching: find.byType(AnimatedPositioned),
+        ),
+        findsOneWidget,
+      );
+      // Collections tab should sit on the right half of the 390px bar.
+      final collectionsCenter = tester.getCenter(find.text('Collections'));
+      expect(collectionsCenter.dx, greaterThan(260));
     });
   });
 }

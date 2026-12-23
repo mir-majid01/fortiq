@@ -38,6 +38,20 @@ Latest device-test build (TH19 + real Builder Base + fast previews):
 <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.3-test7>.
 Previous build: <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.2-test6>.
 
+### Maintenance update — 2026-12-23 (nav/header fixes, lightweight release APKs, top-site catalogue expansion)
+
+- **UI glitch fixes**:
+  - `AppBottomNav` previously flipped to left-aligned horizontal scrolling and hid the sliding active gold pill whenever system font scale exceeded `1.0` (`scaledLabel > 11`), reproducing the user's screenshots. It now measures real rendered tab label widths with `TextPainter` so tabs stay evenly spaced across the full bar with the sliding pill active at normal Android font scales (including `1.25x`).
+  - `_HomeHeader` adjusted to `EdgeInsets.fromLTRB(20, 0, 18, 0)` so the top-right `40×40` button sits flush with the `20px` right margin (removing the extra `2px` offset from the `44×44` tap box), and Explore header icon buttons gained `ExpandedTapArea.toTarget(size: 38)` without changing their `20px` flush right alignment.
+  - `queries.dart` now breaks `topRated`/`reviewed` richness ties by `hallLevel` descending before date, preventing `FWA Rising Dawn (TH10–TH15)` from crowding out higher-TH showcases.
+- **Release APK size optimization** (prior fat universal APK was **55 MB** — 19.2 MB `x86_64`, 17.9 MB `arm64-v8a`, 15.9 MB `armeabi-v7a`, 1.5 MB everything else):
+  - Enabled R8 `isMinifyEnabled = true`, `isShrinkResources = true`, `proguard-rules.pro`, `androidResources.localeFilters += "en"`, and `packaging.resources.excludes`.
+  - Updated `.github/workflows/fortiq-ci.yml` to build obfuscated, symbol-split ARM-only `app-release.apk` (dropping `x86_64`) **plus** per-ABI `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release.apk` splits; updated `.github/scripts/verify_apk.py` to accept any `lib/<abi>/libflutter.so`.
+- **Top CoC base site research & catalogue expansion (`5,373 → 5,599` validated bases)**:
+  - Researched top sites: `clashchamps.com` and `clashcodes.com` return HTTP 403 (respected, not bypassed); `cocbases.com`, `clashofclanslayouts.org`, and `clashofclans-layouts.com` serve public pages with official `link.clashofclans.com` OpenLayout links and HTTPS WebP/JPG images plus native lightweight thumbnails.
+  - Added `tool/fetch_top_sites.py` and extended `tool/build_catalogue.py` for repeatable `--extra <source_id>=<path>`. Collected **+226 net-new verified layouts**: `cocbases` (+104), `clashofclanslayouts` (+114, incl. +20 real Builder Hall layouts), `clashofclans-layouts` (+8).
+  - Total: **5,599 bases** across **5 attributed sources** (`5,428` Home Village TH4–TH19 with **263 TH19** layouts, **171 Builder Base** BH4–BH10, `5,593` lighter thumbnails). BH3 still has no official `OpenLayout` link (only `OpenGlobalChat` on `.org`). All 24 sampled live image/thumbnail HEAD checks returned HTTP 200.
+
 ### Maintenance update — 2026-12-22 (catalogue refresh, motion system, UI/feature polish)
 
 - **Catalogue refreshed to 5,373 validated bases** (`assets/data/cleared_catalogue.json`):

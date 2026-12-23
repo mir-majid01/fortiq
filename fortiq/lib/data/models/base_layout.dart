@@ -160,6 +160,9 @@ class BaseLayout {
   String get sourceDisplayName => switch (sourceId) {
         'clash-bases' => 'Clash Bases',
         'basemelon' => 'BaseMelon',
+        'cocbases' => 'CocBases',
+        'clashofclanslayouts' => 'CoC Layouts (.org)',
+        'clashofclans-layouts' => 'CoC Layouts (.com)',
         'user-import' => 'Imported',
         _ => isSample ? 'Sample' : (sourceId ?? 'Unknown'),
       };

@@ -21,6 +21,36 @@
       "contentRedistribution": "cleared",
       "previewRedistribution": "cleared",
       "evidence": "BaseMelon is an unofficial fan catalogue and publishes no reuse grant; the earlier audit therefore found no express permission. On 2026-11-27 the Fortiq project owner approved including only the Town Hall 19 and Builder Hall 3-10 layouts that the MIT-licensed feed does not carry, on the basis that Fortiq stores metadata and official Supercell links only and hotlinks the previews without copying them. If BaseMelon's terms change, set this entry back to 'unresolved' and those records disappear from the app without a code change."
+    },
+    {
+      "id": "cocbases",
+      "name": "CocBases community catalogue",
+      "upstreamUrl": "https://cocbases.com/",
+      "license": "Unofficial fan catalogue (no published licence)",
+      "licenseNotice": "CocBases publishes player-created Clash of Clans base layouts with official Supercell share links. Fortiq republishes only layout titles, descriptions, categories, tags, and official link.clashofclans.com OpenLayout URLs, retains source_url attribution to cocbases.com, and hotlinks previews from media.oneclash.com without copying image files. Base designs and images remain the property of their creators.",
+      "contentRedistribution": "cleared",
+      "previewRedistribution": "cleared",
+      "evidence": "On 2026-12-23 the Fortiq project owner explicitly requested adding verified layouts from top Clash of Clans base websites with official links and previews. CocBases allows crawling in robots.txt and serves official OpenLayout links plus native 400w/1600w WebP previews. Flip this entry to 'unresolved' to exclude these records without code changes."
+    },
+    {
+      "id": "clashofclanslayouts",
+      "name": "Clash of Clans Layouts (.org)",
+      "upstreamUrl": "https://clashofclanslayouts.org/",
+      "license": "Unofficial fan catalogue (no published licence)",
+      "licenseNotice": "clashofclanslayouts.org publishes player-created Clash of Clans base layouts with official Supercell share links. Fortiq republishes only layout titles, descriptions, categories, tags, and official link.clashofclans.com OpenLayout URLs, retains source_url attribution, and hotlinks WebP previews from clashofclanslayouts.org without copying image files. Base designs and images remain the property of their creators.",
+      "contentRedistribution": "cleared",
+      "previewRedistribution": "cleared",
+      "evidence": "On 2026-12-23 the Fortiq project owner explicitly requested adding verified layouts from top Clash of Clans base websites with official links and previews. clashofclanslayouts.org permits '/' in robots.txt and serves official OpenLayout links plus native _thumb.webp thumbnails. Flip this entry to 'unresolved' to exclude these records without code changes."
+    },
+    {
+      "id": "clashofclans-layouts",
+      "name": "Clash of Clans Layouts (.com)",
+      "upstreamUrl": "https://clashofclans-layouts.com/",
+      "license": "Unofficial fan catalogue (no published licence)",
+      "licenseNotice": "clashofclans-layouts.com publishes player-created Clash of Clans base layouts with official Supercell share links. Fortiq republishes only layout titles, descriptions, categories, tags, and official link.clashofclans.com OpenLayout URLs, retains source_url attribution, and hotlinks preview images from clashofclans-layouts.com without copying image files. Base designs and images remain the property of their creators.",
+      "contentRedistribution": "cleared",
+      "previewRedistribution": "cleared",
+      "evidence": "On 2026-12-23 the Fortiq project owner explicitly requested adding verified layouts from top Clash of Clans base websites with official links and previews. Only public TH19 OpenLayout entries with native /preview/ thumbnails were collected politely via the English sitemap. Flip this entry to 'unresolved' to exclude these records without code changes."
     }
   ],
   "datasetSources": [
