@@ -70,7 +70,12 @@ class TrendingCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          HallBadge(label: base.hallBadge, compact: true),
+                          HallBadge(
+                            label: base.hallBadge,
+                            compact: true,
+                            village: base.village,
+                            hallLevel: base.hallLevel,
+                          ),
                           if (reviewed) ...[
                             const SizedBox(width: 5),
                             OverlayMetaBadge(

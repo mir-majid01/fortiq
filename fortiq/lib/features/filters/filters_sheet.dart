@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
+import '../../core/assets/clash_assets.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/chips.dart';
@@ -61,15 +62,14 @@ class _FiltersSheetState extends State<FiltersSheet> {
         .toSet();
     final styles = sourceStyles.isEmpty
         ? const [
+            'Asymmetrical',
             'Box',
             'Diamond',
-            'Ring',
             'Island',
+            'Ring',
             'Symmetrical',
-            'Asymmetrical'
           ]
-        : sourceStyles.toList()
-      ..sort();
+        : (sourceStyles.toList()..sort());
     final availableSources = state.catalogueSources;
     final matchCount = state.countMatchingFilters(_d, query: state.query);
     final activeDraftCount = _d.activeGroupCount;
@@ -163,8 +163,12 @@ class _FiltersSheetState extends State<FiltersSheet> {
                           HallChip(
                             label: '${village.hallPrefix} $h',
                             selected: _d.hallLevels.contains(h),
-                            width: 56,
                             height: 36,
+                            leading: HallIconImage(
+                              village: village,
+                              level: h,
+                              size: 19,
+                            ),
                             onTap: () => setState(() =>
                                 _d.hallLevels.contains(h)
                                     ? _d.hallLevels.remove(h)

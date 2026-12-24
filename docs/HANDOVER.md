@@ -38,6 +38,26 @@ Latest device-test build (TH19 + real Builder Base + fast previews):
 <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.3-test7>.
 Previous build: <https://github.com/mir-majid01/fortiq-test-builds/releases/tag/v0.1.2-test6>.
 
+### Maintenance update — 2026-12-24 (updater redirect fix, Filter button fixes, real TH/BH/CC troop icons)
+
+- **Released `v0.3.0+21` (`835d650`) & release-notes extraction fix**:
+  - Published `v0.3.0+21` as Latest stable release (`app-arm64-v8a-release.apk` 19.6 MB, `app-armeabi-v7a-release.apk` 17.2 MB, `app-release.apk` 35.0 MB, `app-debug.apk` 170.8 MB + `.sha256` files).
+  - Updated live `v0.3.0+21` release notes from the full annotated tag body and patched `.github/workflows/fortiq-ci.yml` to extract annotated tag bodies via `git cat-file -p "refs/tags/$RELEASE_TAG" | sed '1,/^$/d'` (falling back to `git tag -l --format='%(contents)'` for lightweight tags).
+- **In-app updater download fix & detail spacing**:
+  - Added `release-assets.githubusercontent.com` to `trustedUpdateHosts` in `lib/features/updates/models/update_info.dart` (GitHub 302-redirects release APK and `.sha256` downloads there, previously failing with `"The update URL is not a trusted HTTPS GitHub URL."`).
+  - Widened `_Detail` label width (`76 → 82` + `8px` gap) in `lib/features/updates/update_screen.dart` so `SHA-256` no longer crowds the digest.
+  - Note: builds already running `v0.3.0+21` still hold the old host allowlist, so installing the next release (`v0.3.1+22`) once requires opening the release page; subsequent in-app updates download directly.
+- **Filter button fixes (two stacked root causes + freshness & perf)**:
+  - `lib/features/explore/explore_screen.dart` (`_ResultToolbar`): added `onTap` to `Semantics(key: Key('explore-filters'))` and replaced the static `< 350` breakpoint with exact `TextPainter` measurement plus `Flexible(child: countLabel)` so `Filters` never overflows past 390px when showing `6,042+` bases.
+  - `lib/features/filters/filters_sheet.dart`: fixed fatal `UnsupportedError: Cannot modify an unmodifiable list` caused by `..sort()` cascading onto the `const` fallback style list whenever `sourceStyles` is empty (true on all 6,213 real catalogue entries).
+  - `lib/data/models/filters.dart`: `Freshness` now checks `b.updatedAt ?? b.addedAt` so freshly harvested `2026-12` layouts match recent-date filters.
+  - `lib/data/repositories/queries.dart` & `lib/app/state/app_state.dart`: added sort-free `countBases(...)` and switched `countMatchingFilters` to it so chip taps in `FiltersSheet` skip sorting all 6,213 records.
+- **Real Town Hall, Builder Hall, and CC troop/hero icons (ClashKingAssets)**:
+  - Added `lib/core/assets/clash_assets.dart` (`ClashAssets`, `HallIconImage`) hotlinking verified Cloudflare-cached WebP icons from `https://assets.clashk.ing/` (84/84 HTTP 200: TH1–TH19, BH1–BH10, all 55 CC troops & heroes) via `CachedNetworkImage` with `memCacheWidth`/`memCacheHeight` so APK size stays lean.
+  - Updated `TroopGlyph` (retaining `TroopGlyphPainter` as placeholder/error fallback), `HallBadge` (`FeaturedBaseCard`, `TrendingCard`, `ExploreBaseCard` grid/list, `BaseDetailScreen` `_SimilarCard`, `CompareBasesScreen`), `HallChip` (`HomeScreen`), `FiltersSheet` (removed fixed `width: 56`), and `ClanCastleGuideScreen`.
+  - Added ClashKingAssets + Supercell Fan Content Policy attribution to `AboutScreen`, `NOTICE.md`, and `fortiq/README.md`.
+- **Verification**: `flutter analyze --no-fatal-infos` exits 0 (**0 errors, 0 warnings, 119 infos**). `test/explore_controls_test.dart` and `test/filters_sheet_test.dart` pass (**12/12**); end-to-end probe against the full 6,213-base `cleared_catalogue.json` at `390×844` confirmed `Filters` sits at `Rect(20.0, 227.0, 370.0, 271.0)`, opens `FiltersSheet` with 0 exceptions, filters `TH 18` to `Show 803`, and updates Explore cleanly.
+
 ### Maintenance update — 2026-12-23 (round 2: 6,213 bases, top-site prioritization, header/splash polish, empty-section hiding, device-matched updater)
 
 - **Top-site catalogue expansion (`5,599 → 6,213` validated bases, +614 net-new playable layouts)**:

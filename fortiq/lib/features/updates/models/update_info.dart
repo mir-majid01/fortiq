@@ -79,6 +79,7 @@ const trustedUpdateHosts = <String>{
   'api.github.com',
   'github.com',
   'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
 };
 
 /// Validates a URL immediately before it is handed to an HTTP client.

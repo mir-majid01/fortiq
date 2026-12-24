@@ -251,7 +251,12 @@ class _PreviewColumn extends StatelessWidget {
                     Positioned(
                       left: 8,
                       top: 8,
-                      child: HallBadge(label: base.hallBadge, compact: true),
+                      child: HallBadge(
+                        label: base.hallBadge,
+                        compact: true,
+                        village: base.village,
+                        hallLevel: base.hallLevel,
+                      ),
                     ),
                   ],
                 ),

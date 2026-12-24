@@ -982,7 +982,12 @@ class _SimilarCard extends StatelessWidget {
                     Positioned(
                       left: 6,
                       top: 6,
-                      child: HallBadge(label: base.hallBadge, compact: true),
+                      child: HallBadge(
+                        label: base.hallBadge,
+                        compact: true,
+                        village: base.village,
+                        hallLevel: base.hallLevel,
+                      ),
                     ),
                   ],
                 ),

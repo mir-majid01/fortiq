@@ -147,4 +147,81 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.filters.village, Village.home);
   });
+
+  testWidgets(
+      'Explore Filters button stays on-screen and opens sheet with 6042 bases',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final manyBases = [
+      for (var i = 0; i < 6042; i++)
+        BaseLayout(
+          id: 'bulk-$i',
+          name: 'Layout $i',
+          village: Village.home,
+          hallLevel: 18,
+          categories: const ['War'],
+          layoutStyle: '',
+          previewSeed: i,
+          creator: const Creator(name: ''),
+          isSample: false,
+          gameLink:
+              'https://link.clashofclans.com/en?action=OpenLayout&id=TH18%3AHV%3AAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAA',
+        ),
+    ];
+    final state = AppState(
+      repository: _BulkRepository(manyBases),
+    );
+    addTearDown(state.dispose);
+    await state.load();
+
+    await tester.pumpWidget(
+      StateScope(
+        state: state,
+        child: MaterialApp(
+          theme: buildFortiqTheme(),
+          home: const ExploreScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final filters = find.byKey(const Key('explore-filters'));
+    final rect = tester.getRect(filters);
+    expect(rect.left, greaterThanOrEqualTo(0));
+    expect(rect.right, lessThanOrEqualTo(390));
+
+    await tester.tap(filters);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Result'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('Freshness filter falls back to addedAt when updatedAt is null', () {
+    final fresh = BaseLayout(
+      id: 'fresh-added',
+      name: 'Fresh Layout',
+      village: Village.home,
+      hallLevel: 18,
+      categories: const ['War'],
+      layoutStyle: '',
+      previewSeed: 1,
+      creator: const Creator(name: ''),
+      isSample: false,
+      addedAt: DateTime.now().subtract(const Duration(days: 2)),
+    );
+    final filter = ExploreFilters(freshness: Freshness.sevenDays);
+    expect(filter.matches(fresh), isTrue);
+  });
+}
+
+class _BulkRepository extends SampleBaseRepository {
+  _BulkRepository(this._items);
+  final List<BaseLayout> _items;
+
+  @override
+  Future<List<BaseLayout>> loadAll() async => _items;
 }

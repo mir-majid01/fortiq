@@ -662,6 +662,7 @@ class _ResultToolbar extends StatelessWidget {
       container: true,
       excludeSemantics: true,
       button: true,
+      onTap: onFilters,
       label: activeFilters == 0
           ? 'Filters'
           : 'Filters, $activeFilters active filter'
@@ -737,13 +738,35 @@ class _ResultToolbar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final scaledLabel = MediaQuery.textScalerOf(context).scale(13);
-          final compact = constraints.maxWidth < 350 ||
-              (scaledLabel > 18 && constraints.maxWidth < 600);
+          final scaler = MediaQuery.textScalerOf(context);
+          final dir = Directionality.of(context);
+          double measure(String text, TextStyle style) {
+            final p = TextPainter(
+              text: TextSpan(text: text, style: style),
+              textDirection: dir,
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout();
+            final w = p.width;
+            p.dispose();
+            return w;
+          }
+
+          final countText = '$count${count == 1 ? ' base' : ' bases'}';
+          final needed =
+              measure(countText, context.typography.resultCount) +
+                  16 +
+                  (measure(state.sort.label, context.typography.chipUnselected) +
+                      46) +
+                  8 +
+                  (measure('Filters', context.typography.chipUnselected) +
+                      48 +
+                      (activeFilters > 0 ? 28 : 0));
+          final compact = needed > constraints.maxWidth;
           if (!compact) {
             return Row(
               children: [
-                countLabel,
+                Flexible(child: countLabel),
                 const Spacer(),
                 sortControl,
                 const SizedBox(width: 8),

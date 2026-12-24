@@ -6,17 +6,32 @@ import '../models/filters.dart';
 /// Supports multi-token search (e.g. `"th17 anti 3"`), exact-name boosting,
 /// reviewed-intelligence filtering, and deterministic tie-breaking when real
 /// catalogue entries lack live rating or copy counts.
-List<BaseLayout> queryBases(
+/// Counts bases matching [query] and [filters] without sorting (used by
+/// FiltersSheet live previews so tapping chips stays instantaneous).
+int countBases(
   List<BaseLayout> bases, {
   String query = '',
   required ExploreFilters filters,
-  BaseSort sort = BaseSort.topRated,
   Set<String> reviewedIds = const {},
-  int limit = 0,
+}) {
+  return _filterBases(
+    bases,
+    query: query,
+    filters: filters,
+    reviewedIds: reviewedIds,
+  ).length;
+}
+
+Iterable<BaseLayout> _filterBases(
+  List<BaseLayout> bases, {
+  required String query,
+  required ExploreFilters filters,
+  required Set<String> reviewedIds,
 }) {
   final q = query.trim().toLowerCase();
-  final tokens =
-      q.isEmpty ? const <String>[] : q.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+  final tokens = q.isEmpty
+      ? const <String>[]
+      : q.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
 
   Iterable<BaseLayout> result = bases.where(
     (b) => filters.matches(b, reviewedIds: reviewedIds),
@@ -43,6 +58,24 @@ List<BaseLayout> queryBases(
       return tokens.every(haystack.contains);
     });
   }
+  return result;
+}
+
+List<BaseLayout> queryBases(
+  List<BaseLayout> bases, {
+  String query = '',
+  required ExploreFilters filters,
+  BaseSort sort = BaseSort.topRated,
+  Set<String> reviewedIds = const {},
+  int limit = 0,
+}) {
+  final q = query.trim().toLowerCase();
+  final result = _filterBases(
+    bases,
+    query: query,
+    filters: filters,
+    reviewedIds: reviewedIds,
+  );
 
   final List<BaseLayout> exact, rest;
   if (q.isNotEmpty) {

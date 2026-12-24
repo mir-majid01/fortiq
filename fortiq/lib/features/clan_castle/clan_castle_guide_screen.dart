@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
+import '../../core/assets/clash_assets.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/chips.dart';
 import '../../core/widgets/fortiq_motion.dart';
 import '../../core/widgets/state_scope.dart';
 import '../../core/widgets/troop_glyph.dart';
+import '../../data/models/base_layout.dart';
 import '../../data/models/clan_castle_defence.dart';
 
 /// Interactive Clan Castle Defence reference guide covering all verified Town
@@ -123,6 +125,11 @@ class _ClanCastleGuideScreenState extends State<ClanCastleGuideScreen> {
                               HallChip(
                                 label: 'TH $th',
                                 selected: th == _selectedTh,
+                                leading: HallIconImage(
+                                  village: Village.home,
+                                  level: th,
+                                  size: 19,
+                                ),
                                 onTap: () => setState(() => _selectedTh = th),
                               ),
                               if (hasPreset)
@@ -195,10 +202,15 @@ class _ClanCastleGuideScreenState extends State<ClanCastleGuideScreen> {
                                     ),
                                   ),
                                   child: Center(
-                                    child: FortiqIcon(
-                                      FortiqIcons.castle,
-                                      size: 22,
-                                      color: palette.gold,
+                                    child: HallIconImage(
+                                      village: Village.home,
+                                      level: _selectedTh,
+                                      size: 36,
+                                      fallback: FortiqIcon(
+                                        FortiqIcons.castle,
+                                        size: 22,
+                                        color: palette.gold,
+                                      ),
                                     ),
                                   ),
                                 ),

@@ -59,4 +59,7 @@ Windows-only gate; regenerate it with `flutter test test/goldens_test.dart
 
 See `../NOTICE.md` in the publish repository for the full attribution, licence,
 and unofficial disclosure. Base designs and preview images remain the property
-of their creators.
+of their creators. Town Hall, Builder Hall, and Clan Castle troop/hero icons are
+hotlinked from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets)
+(`https://assets.clashk.ing/`) and remain the property of Supercell under its Fan
+Content Policy.

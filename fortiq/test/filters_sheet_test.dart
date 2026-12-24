@@ -62,7 +62,10 @@ void main() {
     // Select TH 17 + War, toggle verified, apply.
     await tester.tap(find.text('TH 17'));
     await tester.pump();
-    await tester.tap(find.text('War'));
+    final warChip = find.text('War');
+    await tester.ensureVisible(warChip);
+    await tester.pump();
+    await tester.tap(warChip);
     await tester.pump();
     final verifiedSwitch = find.byWidgetPredicate(
       (w) => w is Semantics && w.properties.label == 'Verified builders only',

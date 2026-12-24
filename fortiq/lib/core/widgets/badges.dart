@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
+import '../../data/models/base_layout.dart';
+import '../assets/clash_assets.dart';
 import '../icons/fortiq_icons.dart';
 import '../services/haptics.dart';
 import 'buttons.dart';
@@ -16,19 +18,28 @@ class HallBadge extends StatelessWidget {
     required this.label,
     this.compact = false,
     this.accent = true,
+    this.village,
+    this.hallLevel,
   });
 
   final String label;
   final bool compact;
   final bool accent;
+  final Village? village;
+  final int? hallLevel;
 
   @override
   Widget build(BuildContext context) {
     final style =
         compact ? context.typography.exploreBadge : context.typography.hallBadge;
+    final hasIcon = village != null &&
+        hallLevel != null &&
+        ClashAssets.hallIconUrl(village, hallLevel) != null;
     return Container(
       height: compact ? 22 : 26,
-      padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? (hasIcon ? 6 : 8) : (hasIcon ? 7 : 10),
+      ),
       decoration: BoxDecoration(
         color: context.palette.badgeBackdrop,
         borderRadius: BorderRadius.circular(compact ? 6 : 7),
@@ -39,11 +50,24 @@ class HallBadge extends StatelessWidget {
         ),
       ),
       alignment: Alignment.center,
-      child: Text(
-        label,
-        style: accent
-            ? style
-            : style.copyWith(color: context.palette.textOnImage),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (hasIcon) ...[
+            HallIconImage(
+              village: village,
+              level: hallLevel,
+              size: compact ? 14 : 17,
+            ),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: accent
+                ? style
+                : style.copyWith(color: context.palette.textOnImage),
+          ),
+        ],
       ),
     );
   }

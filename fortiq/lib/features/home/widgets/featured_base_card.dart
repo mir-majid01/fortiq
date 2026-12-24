@@ -87,7 +87,11 @@ class FeaturedBaseCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      HallBadge(label: base.hallBadge),
+                      HallBadge(
+                        label: base.hallBadge,
+                        village: base.village,
+                        hallLevel: base.hallLevel,
+                      ),
                       if (slotLabel != null && !base.isSample) ...[
                         const SizedBox(width: 6),
                         OverlayMetaBadge(label: slotLabel),

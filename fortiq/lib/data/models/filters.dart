@@ -288,7 +288,7 @@ class ExploreFilters {
     if (verifiedOnly && !b.creator.verified) return false;
     if (reviewedOnly && !reviewedIds.contains(b.id)) return false;
     if (freshness != Freshness.any) {
-      final updated = b.updatedAt;
+      final updated = b.updatedAt ?? b.addedAt;
       if (updated == null) return false;
       final age = DateTime.now().difference(updated).inDays;
       if (age > freshness.maxAgeDays) return false;

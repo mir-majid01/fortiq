@@ -497,6 +497,13 @@ void main() {
       expect(adapter.requests, hasLength(1));
     });
 
+    test('accepts GitHub release-assets CDN redirect URLs', () {
+      const cdnUrl =
+          'https://release-assets.githubusercontent.com/github-production-release-asset/123/abc?rscd=attachment';
+      expect(validateUpdateUrl(cdnUrl).host,
+          'release-assets.githubusercontent.com');
+    });
+
     test('selects the matching split APK for supported device ABIs', () {
       List<Map<String, dynamic>> splitAssets() => [
             {

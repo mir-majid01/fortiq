@@ -324,6 +324,35 @@ class _CreditsCard extends StatelessWidget {
           'shipped with the source repository.',
           style: context.typography.cardTime.copyWith(height: 1.45),
         ),
+        const SizedBox(height: 16),
+        Text(
+          'Game icons',
+          style: context.typography.cardTitle,
+        ),
+        const SizedBox(height: 6),
+        SettingsCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('ClashKingAssets', style: context.typography.cardTitle),
+                const SizedBox(height: 4),
+                Text(
+                  'https://assets.clashk.ing/',
+                  style: context.typography.cardTime,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Town Hall, Builder Hall, troop, and hero icons are '
+                  'hotlinked from ClashKingAssets. Game artwork remains the '
+                  'property of Supercell under its Fan Content Policy.',
+                  style: context.typography.cardSubtitle.copyWith(height: 1.45),
+                ),
+              ],
+            ),
+          ],
+        ),
         if (rights != null && rights!.datasetSources.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(

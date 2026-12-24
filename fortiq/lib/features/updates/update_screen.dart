@@ -476,7 +476,10 @@ class _Detail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-              width: 76, child: Text(label, style: context.typography.statLabel)),
+            width: 82,
+            child: Text(label, style: context.typography.statLabel),
+          ),
+          const SizedBox(width: 8),
           Expanded(child: Text(value, style: context.typography.cardSubtitle)),
         ],
       ),

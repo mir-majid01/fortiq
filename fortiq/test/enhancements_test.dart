@@ -1,9 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fortiq/app/state/app_state.dart';
 import 'package:fortiq/app/theme/app_theme.dart';
+import 'package:fortiq/core/assets/clash_assets.dart';
 import 'package:fortiq/core/widgets/app_bottom_nav.dart';
 import 'package:fortiq/core/widgets/fortiq_motion.dart';
 import 'package:fortiq/core/widgets/state_scope.dart';
@@ -390,6 +394,35 @@ void main() {
       // Collections tab should sit on the right half of the 390px bar.
       final collectionsCenter = tester.getCenter(find.text('Collections'));
       expect(collectionsCenter.dx, greaterThan(260));
+    });
+
+    test('ClashAssets covers TH1-19, BH1-10, and all 55 CC troops and heroes',
+        () {
+      for (var th = 1; th <= 19; th++) {
+        expect(
+          ClashAssets.hallIconUrl(Village.home, th),
+          'https://assets.clashk.ing/buildings/home-village/town_hall/level_$th.webp',
+        );
+      }
+      for (var bh = 1; bh <= 10; bh++) {
+        expect(
+          ClashAssets.hallIconUrl(Village.builder, bh),
+          'https://assets.clashk.ing/buildings/builder-base/builder_hall/level_$bh.webp',
+        );
+      }
+      final cc = jsonDecode(
+        File('assets/data/clan_castle_defence.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final troops = (cc['troops'] as List).cast<Map<String, dynamic>>();
+      expect(troops.length, 55);
+      for (final t in troops) {
+        final url = ClashAssets.unitIconUrl(
+          t['id'] as String,
+          kind: t['kind'] as String?,
+        );
+        expect(url, startsWith('https://assets.clashk.ing/'),
+            reason: 'Missing ClashKingAssets URL for ${t['id']}');
+      }
     });
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_typography.dart';
+import '../../core/assets/clash_assets.dart';
 import '../../core/icons/fortiq_emblem.dart';
 import '../../core/icons/fortiq_icons.dart';
 import '../../core/widgets/badges.dart';
@@ -416,12 +417,14 @@ class _VillageAndHallSelectors extends StatelessWidget {
                         _villageTab(
                           context,
                           label: 'Home Village',
+                          village: Village.home,
                           selected: isHome,
                           onTap: () => state.selectVillage(Village.home),
                         ),
                         _villageTab(
                           context,
                           label: 'Builder Base',
+                          village: Village.builder,
                           selected: !isHome,
                           onTap: () => state.selectVillage(Village.builder),
                         ),
@@ -450,6 +453,11 @@ class _VillageAndHallSelectors extends StatelessWidget {
                   selected: level == state.hallLevel,
                   count: count > 0 ? count : null,
                   height: 38,
+                  leading: HallIconImage(
+                    village: state.village,
+                    level: level,
+                    size: 22,
+                  ),
                   onTap: () => state.selectHallLevel(level),
                 ),
               );
@@ -463,6 +471,7 @@ class _VillageAndHallSelectors extends StatelessWidget {
   Widget _villageTab(
     BuildContext context, {
     required String label,
+    required Village village,
     required bool selected,
     required VoidCallback onTap,
   }) {
@@ -487,15 +496,33 @@ class _VillageAndHallSelectors extends StatelessWidget {
               child: Container(
                 height: 38,
                 alignment: Alignment.center,
-                child: AnimatedDefaultTextStyle(
-                  duration: FortiqMotion.of(context, FortiqMotion.fast),
-                  style: context.typography.chipUnselected.copyWith(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: selected
-                        ? context.palette.textPrimary
-                        : context.palette.textSecondary,
-                  ),
-                  child: Text(label),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HallIconImage(
+                      village: village,
+                      level: village == Village.home ? 19 : 10,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: AnimatedDefaultTextStyle(
+                        duration: FortiqMotion.of(context, FortiqMotion.fast),
+                        style: context.typography.chipUnselected.copyWith(
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w600,
+                          color: selected
+                              ? context.palette.textPrimary
+                              : context.palette.textSecondary,
+                        ),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

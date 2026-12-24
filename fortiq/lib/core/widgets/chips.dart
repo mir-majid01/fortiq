@@ -121,6 +121,7 @@ class HallChip extends StatelessWidget {
     this.width,
     this.height = 38,
     this.count,
+    this.leading,
   });
 
   final String label;
@@ -129,10 +130,34 @@ class HallChip extends StatelessWidget {
   final double? width;
   final double height;
   final int? count;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
     final duration = FortiqMotion.of(context, FortiqMotion.fast);
+    final labelColumn = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedDefaultTextStyle(
+          duration: duration,
+          style: context.typography.chipSelected.copyWith(
+            color: selected ? context.palette.gold : context.palette.textPrimary,
+          ),
+          child: Text(label, maxLines: 1),
+        ),
+        if (count != null && width == null)
+          Text(
+            '$count',
+            style: context.typography.countBadge.copyWith(
+              fontSize: 9,
+              color: selected
+                  ? context.palette.gold.withValues(alpha: 0.85)
+                  : context.palette.textSecondary,
+            ),
+            maxLines: 1,
+          ),
+      ],
+    );
     final chip = FortiqPressable(
       enabled: onTap != null,
       pressedScale: 0.94,
@@ -160,35 +185,22 @@ class HallChip extends StatelessWidget {
             child: Container(
               height: height,
               width: width,
-              padding: EdgeInsets.symmetric(horizontal: width == null ? 14 : 2),
+              padding: EdgeInsets.symmetric(
+                horizontal: width == null ? (leading != null ? 10 : 14) : 2,
+              ),
               alignment: Alignment.center,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedDefaultTextStyle(
-                      duration: duration,
-                      style: context.typography.chipSelected.copyWith(
-                        color: selected
-                            ? context.palette.gold
-                            : context.palette.textPrimary,
+                child: leading == null
+                    ? labelColumn
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          leading!,
+                          const SizedBox(width: 6),
+                          labelColumn,
+                        ],
                       ),
-                      child: Text(label, maxLines: 1),
-                    ),
-                    if (count != null && width == null)
-                      Text(
-                        '$count',
-                        style: context.typography.countBadge.copyWith(
-                          fontSize: 9,
-                          color: selected
-                              ? context.palette.gold.withValues(alpha: 0.85)
-                              : context.palette.textSecondary,
-                        ),
-                        maxLines: 1,
-                      ),
-                  ],
-                ),
               ),
             ),
           ),

@@ -1,15 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_palette.dart';
+import '../assets/clash_assets.dart';
 
-/// A small, original geometric badge for a Clan Castle troop.
-///
-/// Fortiq does not bundle or hotlink any third-party troop artwork, so every
-/// badge is painted from the palette alone. The shape is derived from the
-/// troop identifier, which makes the badge stable for a given troop without
-/// storing an image.
+/// Displays the real Clash of Clans troop/hero icon served by ClashKingAssets
+/// (`assets.clashk.ing`), falling back seamlessly to a deterministic geometric
+/// badge painted from the palette when offline, unknown, or in widget tests.
 class TroopGlyph extends StatelessWidget {
   const TroopGlyph({
     super.key,
@@ -31,14 +30,38 @@ class TroopGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final fallback = CustomPaint(
+      size: Size.square(size),
+      painter: TroopGlyphPainter(
+        troopId: troopId,
+        kind: kind,
+        palette: context.palette,
+      ),
+    );
+    final url = ClashAssets.unitIconUrl(troopId, kind: kind);
+    if (url == null) {
+      return SizedBox(width: size, height: size, child: fallback);
+    }
+    final cacheSize = (size * 3).round().clamp(48, 256);
+    final radius = BorderRadius.circular(size * 0.24);
+    return Container(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: TroopGlyphPainter(
-          troopId: troopId,
-          kind: kind,
-          palette: context.palette,
+      decoration: BoxDecoration(
+        color: context.palette.card,
+        borderRadius: radius,
+        border: Border.all(color: context.palette.border, width: 0.8),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: CachedNetworkImage(
+          imageUrl: url,
+          fit: BoxFit.cover,
+          memCacheWidth: cacheSize,
+          memCacheHeight: cacheSize,
+          fadeInDuration: const Duration(milliseconds: 140),
+          placeholder: (_, __) => fallback,
+          errorWidget: (_, __, ___) => fallback,
         ),
       ),
     );

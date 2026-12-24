@@ -154,13 +154,12 @@ class AppState extends ChangeNotifier {
   }
 
   int countMatchingFilters(ExploreFilters draft, {String query = ''}) =>
-      queryBases(
+      countBases(
         _bases,
         query: query,
         filters: draft,
-        sort: _sort,
         reviewedIds: reviewedIds,
-      ).length;
+      );
 
   BaseLayout? baseById(String? id) {
     if (id == null) return null;

@@ -28,3 +28,7 @@ Grid cards request a smaller rendition of the same public preview where the sour
 - GitHub seed repositories referenced by upstream — no separate licence or reuse grant was detected during the audit.
 
 Fortiq does not scrape these sites at runtime; it displays the attributed records supplied by the MIT-licensed upstream export and the BaseMelon records that the project owner approved.
+
+## Game icons
+
+Town Hall (TH1–TH19), Builder Hall (BH1–BH10), and Clan Castle troop/hero icons are hotlinked at runtime from [ClashKingAssets](https://github.com/ClashKingInc/ClashKingAssets) (`https://assets.clashk.ing/`) and cached on device without bundling third-party sprites into the APK. All Clash of Clans artwork remains the property of Supercell and is used under Supercell's Fan Content Policy.
